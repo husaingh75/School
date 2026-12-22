@@ -10,7 +10,7 @@ jobs:
   test-and-package:
     runs-on: ubuntu-latest
     env:
-      SQLITE_PATH: ${{ runner.temp }}/ci.sqlite3
+      SQLITE_PATH: /tmp/ci.sqlite3
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
