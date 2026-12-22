@@ -1,0 +1,41 @@
+name: School Accounting CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-package:
+    runs-on: ubuntu-latest
+    env:
+      SQLITE_PATH: ${{ runner.temp }}/ci.sqlite3
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Check, migrate, seed, and test
+        run: |
+          mkdir -p data
+          python manage.py check
+          python manage.py migrate
+          python manage.py seed
+          python manage.py test
+
+      - name: Build clean ZIP artifact
+        run: git archive --format=zip --prefix=school_accounting/ -o school_accounting.zip HEAD
+
+      - name: Upload ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: school_accounting
+          path: school_accounting.zip
