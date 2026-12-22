@@ -1,0 +1,3 @@
+{% load i18n ui %}{% if ux.multi_section %}{% ms "section" _("Section") sections F.sections %}{% endif %}
+{% if not no_grade %}{% ms "grade" _("Grade level") grades F.grades %}{% endif %}
+{% if not ux.hide_term and not no_term %}{% ms "term" _("Term") terms F.terms %}{% endif %}

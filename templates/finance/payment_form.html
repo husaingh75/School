@@ -1,0 +1,49 @@
+{% extends "base.html" %}{% load i18n l10n %}
+{% block content %}
+<h4 class="mb-3">{% if editing %}{% trans "Edit receivable" %}{% else %}{% trans "New receivable" %}{% endif %}</h4>
+{% if not has_books %}<div class="alert alert-warning">{% trans "Register an active receipt book first." %} <a href="{% url 'book_new' %}">{% trans "Register book" %}</a></div>{% endif %}
+<form method="post">{% csrf_token %}{% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+<div class="row g-3">
+ <div class="col-lg-6"><div class="card h-100"><div class="card-header">{% trans "Receivable details" %}</div><div class="card-body"><div class="row g-3">
+  <div class="col-12"><div class="small text-muted mb-1"><span class="text-danger">*</span> {% trans "Required field" %}</div><label class="form-label" for="id_student">{{ form.student.label }} <span class="text-danger">*</span></label>{{ form.student }}
+    <datalist id="students">{% for s in students %}<option value="{{ s.pick_label }}">{{ s.grade }}</option>{% endfor %}</datalist>
+    {% for e in form.student.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    <div id="sinfo" class="small text-muted mt-1"></div></div>
+  <div class="col-md-6"><label class="form-label" for="id_date">{{ form.date.label }}{% if "date" in req %} <span class="text-danger">*</span>{% endif %}</label>{{ form.date }}{% for e in form.date.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+  <div class="col-md-6"><label class="form-label" for="id_method">{{ form.method.label }}{% if "method" in req %} <span class="text-danger">*</span>{% endif %}</label>{{ form.method }}{% for e in form.method.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+  <div class="col-md-6"><label class="form-label" for="id_receipt_book">{{ form.receipt_book.label }}{% if "receipt_book" in req %} <span class="text-danger">*</span>{% endif %}</label>{{ form.receipt_book }}{% for e in form.receipt_book.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+  <div class="col-md-6"><label class="form-label" for="id_receipt_no">{{ form.receipt_no.label }}{% if "receipt_no" in req %} <span class="text-danger">*</span>{% endif %}</label>{{ form.receipt_no }}<div class="form-text" id="rhint"></div>{% for e in form.receipt_no.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+  <div class="col-md-6"><label class="form-label" for="id_reference">{{ form.reference.label }}{% if "reference" in req %} <span class="text-danger">*</span>{% endif %}</label>{{ form.reference }}{% for e in form.reference.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+  <div class="col-md-6"><label class="form-label" for="id_notes">{{ form.notes.label }}{% if "notes" in req %} <span class="text-danger">*</span>{% endif %}</label>{{ form.notes }}{% for e in form.notes.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+  <div class="col-md-6"><label class="form-label" for="id_cashbox">{{ form.cashbox.label }}{% if "cashbox" in req %} <span class="text-danger">*</span>{% endif %}</label>{{ form.cashbox }}<div class="form-text">{{ form.cashbox.help_text }}</div>{% for e in form.cashbox.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+ </div></div></div></div>
+ <div class="col-lg-6"><div class="card h-100"><div class="card-header">{% trans "Allocate the amount" %} <span class="text-danger">*</span></div><div class="card-body">
+  <table class="table align-middle mb-2"><thead><tr><th>{% trans "Category" %}</th><th class="num">{% trans "Remaining" %}</th><th style="width:150px">{% trans "Amount" %}</th></tr></thead><tbody>
+  {% for a in amounts %}<tr><td>{{ a.cat }}</td><td class="num"><a href="#" class="due text-decoration-none" data-cat="{{ a.cat.pk }}" title="{% trans 'Fill remaining' %}">—</a></td>
+   <td><input name="amt_{{ a.cat.pk }}" value="{{ a.value|unlocalize }}" class="form-control form-control-sm amt text-end" inputmode="decimal" data-cat="{{ a.cat.pk }}"></td></tr>{% endfor %}
+  </tbody><tfoot><tr class="table-light fw-bold"><td colspan="2">{% trans "Total received" %}</td><td class="text-end" id="total">0.00</td></tr></tfoot></table>
+  <div class="text-muted small">{% trans "Click a remaining balance to fill that category." %}</div>
+  <button class="btn btn-success mt-3 w-100" {% if not has_books %}disabled{% endif %}><i class="bi bi-check2-circle"></i> {% trans "Save receivable" %}</button>
+ </div></div></div>
+</div></form>
+{{ data|json_script:"pdata" }}
+{% endblock %}
+{% block scripts %}<script>
+const D=JSON.parse(document.getElementById('pdata').textContent), $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const st=$('#id_student'), book=$('#id_receipt_book'), no=$('#id_receipt_no');
+function fmt(n){return (+n).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function showDues(){
+  const id=D.labels[st.value.trim()]||D.codes[(st.value.split(' | ')[0].split(' - ')[0]||'').trim()], dues=id?D.dues[id]:null;
+  $$('.due').forEach(a=>{const v=dues?(dues[a.dataset.cat]??'0'):null; a.dataset.v=v??''; a.textContent=v===null?'—':fmt(v);
+    a.classList.toggle('text-danger',v!==null&&+v>0);});
+  $('#sinfo').textContent=dues?'':'';
+}
+function total(){$('#total').textContent=fmt($$('.amt').reduce((s,i)=>s+(+i.value.replace(/,/g,'')||0),0));}
+function bookHint(){const b=D.books[book.value]; if(!b){$('#rhint').textContent='';return;}
+  $('#rhint').textContent='{% trans "Range" %}: '+b.start+' – '+b.end+(b.next?'  |  {% trans "Next free" %}: '+b.next:'  |  {% trans "Book is full" %}');}
+book.addEventListener('change',()=>{const b=D.books[book.value]; if(b&&b.next)no.value=b.next; bookHint();});
+st.addEventListener('input',showDues); st.addEventListener('change',showDues);
+$$('.due').forEach(a=>a.addEventListener('click',e=>{e.preventDefault(); if(+a.dataset.v>0){$(`.amt[data-cat="${a.dataset.cat}"]`).value=(+a.dataset.v).toFixed(2); total();}}));
+$$('.amt').forEach(i=>i.addEventListener('input',total));
+showDues(); total(); bookHint();
+</script>{% endblock %}

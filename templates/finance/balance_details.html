@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% load i18n ui %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3 no-print"><h4>{% trans "Balance details" %}</h4>
+ <div><a class="btn btn-outline-secondary" href="{% url 'balances' %}"><i class="bi bi-arrow-left-right"></i> {% trans "Balances" %}</a>
+ {% if rows != None %}<button class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer"></i> {% trans "Print" %}</button>
+ <a class="btn btn-outline-success" href="?account={{ sel }}&from={{ d1|date:'Y-m-d' }}&to={{ d2|date:'Y-m-d' }}&export=xlsx"><i class="bi bi-file-earmark-excel"></i> Excel</a>{% endif %}</div></div>
+<form class="row g-2 mb-3 no-print align-items-end" method="get">
+ <div class="col-md-4"><label class="form-label small text-muted mb-0">{% trans "Account" %}</label>
+  <select name="account" class="form-select" onchange="this.form.submit()">{% for c in choices %}{% ifchanged c.2 %}{% if not forloop.first %}</optgroup>{% endif %}<optgroup label="{{ c.2 }}">{% endifchanged %}<option value="{{ c.0 }}" {% if c.0 == sel %}selected{% endif %}>{{ c.1 }}</option>{% if forloop.last %}</optgroup>{% endif %}{% endfor %}</select></div>
+ <div class="col-auto"><label class="form-label small text-muted mb-0">{% trans "From" %}</label><input type="date" name="from" value="{{ d1|date:'Y-m-d' }}" class="form-control"></div>
+ <div class="col-auto"><label class="form-label small text-muted mb-0">{% trans "To" %}</label><input type="date" name="to" value="{{ d2|date:'Y-m-d' }}" class="form-control"></div>
+ <div class="col-auto"><button class="btn btn-outline-primary"><i class="bi bi-funnel"></i> {% trans "Apply" %}</button></div></form>
+{% if rows == None %}<div class="alert alert-info">{% trans "No cashbox found. Add cashboxes in Settings." %}</div>{% else %}
+<div class="row g-3 mb-3">
+ <div class="col-6 col-lg-3"><div class="kpi" style="--c:#667085"><div class="label">{% trans "Opening balance" %}</div><div class="value fs-4">{{ opening|money }}</div></div></div>
+ <div class="col-6 col-lg-3"><div class="kpi" style="--c:#12b76a"><div class="label">{% trans "Incoming" %}</div><div class="value fs-4">{{ totals.in|money }}</div></div></div>
+ <div class="col-6 col-lg-3"><div class="kpi" style="--c:#f04438"><div class="label">{% trans "Outgoing" %}</div><div class="value fs-4">{{ totals.out|money }}</div></div></div>
+ <div class="col-6 col-lg-3"><div class="kpi" style="--c:#1f4e79"><div class="label">{% trans "Closing balance" %}</div><div class="value fs-4 {% if closing < 0 %}text-danger{% endif %}">{{ closing|money }}</div></div></div></div>
+<div class="card"><div class="card-header">{{ obj_name }} <span class="text-muted small">{{ d1|date }} → {{ d2|date }}</span></div><div class="table-responsive"><table class="table table-sm table-hover align-middle mb-0">
+<thead><tr><th>{% trans "Date" %}</th><th>{% trans "Type" %}</th><th>{% trans "Reference" %}</th><th>{% trans "Description" %}</th><th class="num">{% trans "Incoming" %}</th><th class="num">{% trans "Outgoing" %}</th><th class="num">{% trans "Balance" %}</th></tr></thead>
+<tbody><tr class="table-light"><td colspan="6" class="fw-semibold">{% trans "Opening balance" %}</td><td class="num fw-semibold">{{ opening|money }}</td></tr>
+{% for r in rows %}<tr><td class="text-nowrap">{{ r.date|date }}</td><td><span class="badge text-bg-{% if r.in %}success{% else %}danger{% endif %}">{{ r.label }}</span></td><td>{{ r.ref }}</td><td>{{ r.desc }}</td>
+<td class="num text-success">{% if r.in %}{{ r.in|money }}{% endif %}</td><td class="num text-danger">{% if r.out %}{{ r.out|money }}{% endif %}</td><td class="num fw-semibold {% if r.balance < 0 %}text-danger{% endif %}">{{ r.balance|money }}</td></tr>
+{% empty %}<tr><td colspan="7" class="text-center text-muted py-4">{% trans "No transactions in this period." %}</td></tr>{% endfor %}
+<tr class="table-light fw-bold"><td colspan="4">{% trans "Closing balance" %}</td><td class="num">{{ totals.in|money }}</td><td class="num">{{ totals.out|money }}</td><td class="num">{{ closing|money }}</td></tr></tbody></table></div></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,37 @@
+{% load i18n %}
+<form method="post" enctype="multipart/form-data" class="card mb-3">{% csrf_token %}
+ <div class="card-header">{% if editing %}{% trans "Edit expense" %}{% else %}{% trans "Record an expense" %}{% endif %}</div><div class="card-body">
+ {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+ <div class="row g-3">
+  <div class="col-md-3"><label class="form-label" for="id_category">{{ form.category.label }}</label>{{ form.category }}{% for e in form.category.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+  <div class="col-md-3"><label class="form-label" for="id_item">{{ form.item.label }}</label>
+   <select name="item" id="id_item" class="form-select" required><option value="">---------</option>
+   {% for i in items %}<option value="{{ i.pk }}" data-cat="{{ i.category_id }}" {% if form.item.value|stringformat:'s' == i.pk|stringformat:'s' %}selected{% endif %}>{{ i.label }}</option>{% endfor %}</select>
+   {% for e in form.item.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+  <div class="col-md-3"><label class="form-label" for="id_method">{{ form.method.label }}</label>{{ form.method }}{% for e in form.method.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+  <div class="col-md-3"><label class="form-label" for="id_cashbox">{{ form.cashbox.label }} <span class="text-danger d-none" id="cbreq">*</span></label>{{ form.cashbox }}{% for e in form.cashbox.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+  <div class="col-md-2"><label class="form-label" for="id_date">{{ form.date.label }}</label>{{ form.date }}{% for e in form.date.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+  <div class="col-md-2"><label class="form-label" for="id_amount">{{ form.amount.label }}</label>{{ form.amount }}{% for e in form.amount.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+  <div class="col-md-2"><label class="form-label" for="id_vat_amount">{{ form.vat_amount.label }}</label>{{ form.vat_amount }}{% for e in form.vat_amount.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+  <div class="col-md-3"><label class="form-label" for="id_revenue_item">{{ form.revenue_item.label }}</label>{{ form.revenue_item }}</div>
+  {% if form.section %}<div class="col-md-3"><label class="form-label" for="id_section">{{ form.section.label }}</label>{{ form.section }}{% for e in form.section.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>{% endif %}
+  <div class="col-md-5"><label class="form-label" for="id_description">{% trans "Notes / description" %}</label>{{ form.description }}</div>
+  <div class="col-md-4"><label class="form-label" for="id_attachment">{{ form.attachment.label }}</label>{{ form.attachment }}{% for e in form.attachment.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+  <div class="col-md-3 d-flex align-items-end"><button class="btn btn-success w-100"><i class="bi bi-check2"></i> {% trans "Save" %}</button></div>
+ </div></div></form>
+{{ cash_ids|json_script:"cashids" }}{{ item_revenue|json_script:"itemrev" }}
+<script>
+(function(){
+const cashIds=JSON.parse(document.getElementById('cashids').textContent).map(String), itemRev=JSON.parse(document.getElementById('itemrev').textContent);
+const cat=document.getElementById('id_category'), item=document.getElementById('id_item'), meth=document.getElementById('id_method'),
+      req=document.getElementById('cbreq'), rev=document.getElementById('id_revenue_item');
+function filterItems(){ let keep=false;
+  [...item.options].forEach(o=>{ if(!o.value)return; const ok=o.dataset.cat===cat.value; o.hidden=!ok; o.disabled=!ok; if(ok&&o.selected)keep=true;});
+  if(!keep)item.value=''; }
+function toggleCash(){ req.classList.toggle('d-none', !cashIds.includes(meth.value)); }
+// the revenue item follows the expense item's link until the user picks one
+let revTouched=!!rev.value; rev.addEventListener('change',()=>revTouched=true);
+item.addEventListener('change',()=>{ if(!revTouched) rev.value=itemRev[item.value]||''; });
+cat.addEventListener('change',filterItems); meth.addEventListener('change',toggleCash); filterItems(); toggleCash();
+})();
+</script>

@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% load i18n ui %}
+{% block content %}<div class="day-sheet">
+<div class="d-flex flex-wrap justify-content-between gap-2 mb-2"><div><h4 class="mb-0">{% trans "Day sheet" %} — {{ box }}</h4><div class="text-muted">{{ d|date:"l" }} {{ d|date }}</div></div>
+ <form class="no-print d-flex flex-wrap gap-1 align-items-center" method="get" action="">
+  <a class="btn btn-light" href="?date={{ prev|date:'Y-m-d' }}" title="{% trans 'Previous day' %}"><i class="bi bi-chevron-left flip-rtl"></i></a>
+  <input type="date" name="date" value="{{ d|date:'Y-m-d' }}" class="form-control" style="width:auto" onchange="this.form.submit()">
+  <a class="btn btn-light" href="?date={{ next|date:'Y-m-d' }}" title="{% trans 'Next day' %}"><i class="bi bi-chevron-right flip-rtl"></i></a>
+  <select class="form-select" style="width:auto" onchange="location.href=this.value+'?date={{ d|date:'Y-m-d' }}'" aria-label="{% trans 'Cashbox' %}">{% for b in boxes %}<option value="{% url 'day_sheet' b.pk %}"{% if b.pk == box.pk %} selected{% endif %}>{{ b }}</option>{% endfor %}</select>
+  <button type="button" class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer"></i> {% trans "Print" %}</button>
+  <a class="btn btn-outline-success" href="?date={{ d|date:'Y-m-d' }}&export=xlsx"><i class="bi bi-file-earmark-excel"></i> Excel</a></form></div>
+<div class="row g-2 mb-2">
+ <div class="col-6 col-md-3"><div class="border rounded p-2"><div class="small text-muted">{% trans "Opening balance" %}</div><div class="fw-bold">{{ s.opening|money }}</div></div></div>
+ <div class="col-6 col-md-3"><div class="border rounded p-2"><div class="small text-muted">{% trans "Money in" %}</div><div class="fw-bold text-success">{{ s.flows.in|money }}</div></div></div>
+ <div class="col-6 col-md-3"><div class="border rounded p-2"><div class="small text-muted">{% trans "Money out" %}</div><div class="fw-bold text-danger">{{ s.flows.out|money }}</div></div></div>
+ <div class="col-6 col-md-3"><div class="border rounded p-2"><div class="small text-muted">{% trans "Closing balance" %}</div><div class="fw-bold">{{ s.closing|money }}</div></div></div></div>
+{% if s.count %}<div class="alert alert-{% if s.count.difference %}warning{% else %}success{% endif %} py-1 small">{% trans "Counted cash" %}: {{ s.count.counted|money }} · {% trans "Difference" %}: {{ s.count.difference|money }}{% if s.count.reason %} ({{ s.count.reason }}){% endif %} · {{ s.count.get_status_display }} — {{ s.count.closed_by.username }}</div>{% endif %}
+<h6 class="mt-2">{% trans "Receivables" %} ({{ s.payments|length }})</h6>
+<table class="table table-sm table-bordered mb-2"><thead><tr><th>{% trans "Receipt" %}</th><th>{% trans "Student" %}</th><th>{% trans "Payment method" %}</th><th class="num">{% trans "Amount" %}</th></tr></thead>
+<tbody>{% for p in s.payments %}<tr><td>{{ p.receipt_book.book_number }}/{{ p.receipt_no }}</td><td>{{ p.student.full_name }}</td><td>{{ p.method }}</td><td class="num">{{ p.t|money }}</td></tr>{% empty %}<tr><td colspan="4" class="text-muted text-center">—</td></tr>{% endfor %}</tbody>
+<tfoot><tr class="fw-bold"><td colspan="3">{% trans "Total" %}{% for m in s.by_method %} · {{ m.method }}: {{ m.amount|money }}{% endfor %}</td><td class="num">{{ s.flows.receipts|money }}</td></tr></tfoot></table>
+<h6>{% trans "Expenses" %} ({{ s.expenses|length }})</h6>
+<table class="table table-sm table-bordered mb-2"><thead><tr><th>{% trans "Number" %}</th><th>{% trans "Expense category" %}</th><th>{% trans "Description" %}</th><th class="num">{% trans "Amount" %}</th></tr></thead>
+<tbody>{% for e in s.expenses %}<tr><td>{{ e.number }}</td><td>{{ e.category }}</td><td>{{ e.description }}</td><td class="num">{{ e.amount|money }}</td></tr>{% empty %}<tr><td colspan="4" class="text-muted text-center">—</td></tr>{% endfor %}</tbody>
+<tfoot><tr class="fw-bold"><td colspan="3">{% trans "Total" %}</td><td class="num">{{ s.flows.expenses|money }}</td></tr></tfoot></table>
+{% if s.transfers or s.advances or s.returns %}<h6>{% trans "Transfers & advances" %}</h6>
+<table class="table table-sm table-bordered mb-2"><tbody>
+{% for t in s.transfers %}<tr><td>{{ t.number }}</td><td>{{ t.from_box }} → {{ t.to_box }}</td><td>{{ t.get_status_display }}</td><td class="num {% if t.to_box_id == box.pk %}text-success{% else %}text-danger{% endif %}">{{ t.amount|money }}</td></tr>{% endfor %}
+{% for a in s.advances %}<tr><td>{{ a.reference }}</td><td>{% trans "Advance issued" %}: {{ a.custodian.get_full_name|default:a.custodian.username }}</td><td></td><td class="num text-danger">{{ a.amount|money }}</td></tr>{% endfor %}
+{% for r in s.returns %}<tr><td>{{ r.advance.reference }}</td><td>{% trans "Advances returned" %}</td><td></td><td class="num text-success">{{ r.returned_amount|money }}</td></tr>{% endfor %}
+</tbody></table>{% endif %}
+<div class="row mt-4 small d-none d-print-flex"><div class="col">{% trans "Cashier signature" %}: ____________</div><div class="col">{% trans "Reviewed by" %}: ____________</div></div>
+</div>{% endblock %}

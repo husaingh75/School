@@ -1,0 +1,55 @@
+{% extends "base.html" %}{% load i18n ui %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between gap-2 mb-3"><h4 class="mb-0">{% if kind == 'monthly' %}{% trans "Income & expenses — monthly" %}{% else %}{% trans "Income & expenses — annual" %}{% endif %}</h4>{% include "core/_report_buttons.html" %}</div>
+<form class="row g-2 mb-3 no-print align-items-end" method="get">
+ {% with with_revenue=1 no_grade=1 %}{% include "reports/_filters.html" %}{% endwith %}
+ {% if F.sections %}<div class="col-auto form-check ms-2 mb-2"><input class="form-check-input" type="checkbox" name="general" value="1" id="gen"{% if general %} checked{% endif %}><label class="form-check-label small" for="gen">{% trans "Include general expenses" %}</label></div>{% endif %}
+ <div class="col-auto"><button class="btn btn-outline-primary"><i class="bi bi-funnel"></i> {% trans "Apply" %}</button></div></form>
+{% include "reports/_print_filters.html" %}
+
+<div class="row g-3 mb-3">
+ <div class="col-sm-6 col-xl-3"><div class="kpi" style="--c:#12b76a"><div class="label">{% trans "Total collected" %}</div><div class="value fs-4">{{ data.income|money }}</div><div class="small text-muted">{{ data.receipts }} {% trans "Receipts" %}</div></div></div>
+ <div class="col-sm-6 col-xl-3"><div class="kpi" style="--c:#f79009"><div class="label">{% trans "Total expenses" %}</div><div class="value fs-4">{{ data.expenses|money }}</div></div></div>
+ <div class="col-sm-6 col-xl-3"><div class="kpi" style="--c:{% if data.net < 0 %}#f04438{% else %}#1f4e79{% endif %}"><div class="label">{% trans "Net result" %}</div><div class="value fs-4 {% if data.net < 0 %}text-danger{% endif %}">{{ data.net|money }} <small class="fs-6">{{ school.currency_symbol }}</small></div>{% if rv.margin is not None %}<div class="small text-muted">{% trans "Margin" %} {{ rv.margin|floatformat:1 }}%</div>{% endif %}</div></div>
+ <div class="col-sm-6 col-xl-3"><div class="kpi" style="--c:#6941c6"><div class="label">{% if kind == 'monthly' %}{% trans "Best day" %}{% else %}{% trans "Best month" %}{% endif %}</div>
+  <div class="value fs-5">{% if data.best %}{% if kind == 'monthly' %}{{ data.best.key|date }}{% else %}{{ data.best.key|date:"Y-m" }}{% endif %}{% else %}—{% endif %}</div>
+  <div class="small text-muted">{% if data.best %}{{ data.best.net|money }}{% endif %}</div></div></div>
+</div>
+
+<div class="card mb-3"><div class="card-header d-flex justify-content-between"><span><i class="bi bi-diagram-3"></i> {% trans "Revenue vs linked expenses" %}</span><span class="small text-muted">{% trans "Link expense categories / items to revenue items in Settings → Revenue links." %}</span></div>
+<div class="table-responsive"><table class="table table-sm table-hover align-middle mb-0">
+<thead><tr><th>{% trans "Revenue item" %}</th><th class="num">{% trans "Collected" %}</th><th class="num">{% trans "Linked expenses" %}</th><th class="num">{% trans "Net" %}</th><th class="num">{% trans "Margin" %} %</th><th style="width:28%" class="d-none d-md-table-cell">{% trans "Comparison" %}</th></tr></thead>
+<tbody>{% for r in rv.rows %}<tr><td class="fw-semibold">{{ r.item }}</td>
+ <td class="num">{% if perms.finance.view_payment %}<a href="{% url 'payment_list' %}?from={{ d1|date:'Y-m-d' }}&to={{ d2|date:'Y-m-d' }}&category={{ r.item.pk }}{% for s in F.sections %}&section={{ s }}{% endfor %}">{{ r.income|money }}</a>{% else %}{{ r.income|money }}{% endif %}</td>
+ <td class="num">{% if perms.finance.view_expense %}<a href="{% url 'expense_page' %}?from={{ d1|date:'Y-m-d' }}&to={{ d2|date:'Y-m-d' }}&revenue={{ r.item.pk }}{% for s in F.sections %}&section={{ s }}{% endfor %}">{{ r.expenses|money }}</a>{% else %}{{ r.expenses|money }}{% endif %}</td>
+ <td class="num fw-bold {% if r.net < 0 %}text-danger{% else %}text-success{% endif %}">{{ r.net|money }}</td><td class="num">{% if r.margin is not None %}{{ r.margin|floatformat:1 }}%{% else %}—{% endif %}</td>
+ <td class="d-none d-md-table-cell"><div class="cmp"><span class="cmp-in" style="width:{{ r.ih|floatformat:1 }}%"></span></div><div class="cmp"><span class="cmp-out" style="width:{{ r.eh|floatformat:1 }}%"></span></div></td></tr>{% endfor %}
+<tr class="text-muted"><td>{% trans "Expenses not linked to a revenue item" %}</td><td class="num">—</td>
+ <td class="num">{% if perms.finance.view_expense %}<a href="{% url 'expense_page' %}?from={{ d1|date:'Y-m-d' }}&to={{ d2|date:'Y-m-d' }}&revenue=0">{{ rv.unlinked|money }}</a>{% else %}{{ rv.unlinked|money }}{% endif %}</td><td class="num">-{{ rv.unlinked|money }}</td><td></td>
+ <td class="d-none d-md-table-cell"><div class="cmp"><span class="cmp-out" style="width:{{ rv.unlinked_h|floatformat:1 }}%"></span></div></td></tr></tbody>
+<tfoot><tr class="table-light fw-bold"><td>{% trans "Grand total" %}</td><td class="num">{{ rv.income|money }}</td><td class="num">{{ rv.expenses|money }}</td><td class="num {% if rv.net < 0 %}text-danger{% endif %}">{{ rv.net|money }}</td><td class="num">{% if rv.margin is not None %}{{ rv.margin|floatformat:1 }}%{% else %}—{% endif %}</td><td class="d-none d-md-table-cell small text-muted"><span class="legend-in"></span> {% trans "Collected" %} <span class="legend-out ms-2"></span> {% trans "Expenses" %}</td></tr></tfoot></table></div></div>
+
+{% if data.budget %}<div class="card mb-3"><div class="card-header"><i class="bi bi-bullseye"></i> {% trans "Budget vs actual" %}</div><div class="table-responsive"><table class="table table-sm mb-0">
+<thead><tr><th>{% trans "Expense category" %}</th><th class="num">{% trans "Budget" %}</th><th class="num">{% trans "Actual" %}</th><th class="num">{% trans "Variance" %}</th><th style="width:22%">{% trans "Usage" %} %</th></tr></thead>
+<tbody>{% for b in data.budget %}<tr><td>{{ b.category }}</td><td class="num">{{ b.budget|money }}</td><td class="num">{{ b.actual|money }}</td><td class="num {% if b.variance < 0 %}text-danger{% endif %}">{{ b.variance|money }}</td>
+<td><div class="progress" style="height:8px"><div class="progress-bar {% if b.used > 100 %}bg-danger{% else %}bg-success{% endif %}" style="width:{% if b.used > 100 %}100{% else %}{{ b.used|floatformat:0 }}{% endif %}%"></div></div><small>{{ b.used|floatformat:1 }}%</small></td></tr>{% endfor %}</tbody></table></div></div>{% endif %}
+
+<div class="row g-3 mb-3">
+ <div class="col-md-6"><div class="card h-100"><div class="card-header">{% trans "Income by category" %}</div><table class="table table-sm mb-0"><tbody>
+  {% for c,a in data.income_by_cat %}<tr><td>{{ c }}</td><td class="num">{{ a|money }}</td></tr>{% empty %}<tr><td class="text-muted text-center py-3">—</td></tr>{% endfor %}</tbody></table></div></div>
+ <div class="col-md-6"><div class="card h-100"><div class="card-header">{% trans "Expenses by category" %}</div><table class="table table-sm mb-0"><tbody>
+  {% for c,a in data.expense_by_cat %}<tr><td>{% if perms.finance.view_expense %}<a href="{% url 'expense_page' %}?from={{ d1|date:'Y-m-d' }}&to={{ d2|date:'Y-m-d' }}&category={{ c.pk }}">{{ c }}</a>{% else %}{{ c }}{% endif %}</td><td class="num">{{ a|money }}</td></tr>{% empty %}<tr><td class="text-muted text-center py-3">—</td></tr>{% endfor %}</tbody></table></div></div>
+</div>
+
+<div class="card"><div class="card-header">{% if kind == 'monthly' %}{% trans "Daily results" %}{% else %}{% trans "Monthly results" %}{% endif %}</div>
+<div class="table-responsive"><table class="table table-sm table-hover align-middle mb-0">
+ <thead><tr><th>{% trans "Period" %}</th><th class="num">{% trans "Receipts" %}</th><th class="num">{% trans "Total collected" %}</th><th class="num">{% trans "Total expenses" %}</th><th class="num">{% trans "Net result" %}</th><th style="width:22%" class="no-print"></th></tr></thead>
+ <tbody>{% for r in data.rows %}<tr class="{% if not r.income and not r.expenses %}text-muted{% endif %}">
+  <td>{% if kind == 'monthly' %}{{ r.key|date }} <small class="text-muted">{{ r.key|date:"D" }}</small>{% else %}<a href="{% url 'financial_report' 'monthly' %}?month={{ r.key|date:'Y-m' }}{% if pc.year %}&year={{ pc.year.pk }}{% endif %}{% for s in F.sections %}&section={{ s }}{% endfor %}">{{ r.key|date:"Y-m" }}</a>{% endif %}</td>
+  <td class="num">{{ r.receipts|default:"" }}</td><td class="num">{% if r.income %}{{ r.income|money }}{% endif %}</td><td class="num">{% if r.expenses %}{{ r.expenses|money }}{% endif %}</td>
+  <td class="num fw-semibold {% if r.net < 0 %}text-danger{% elif r.net > 0 %}text-success{% endif %}">{% if r.income or r.expenses %}{{ r.net|money }}{% endif %}</td>
+  <td class="no-print"><div class="d-flex flex-column gap-1"><div class="progress" style="height:5px"><div class="progress-bar bg-success" style="width:{% widthratio r.income data.max 100 %}%"></div></div>
+   <div class="progress" style="height:5px"><div class="progress-bar bg-warning" style="width:{% widthratio r.expenses data.max 100 %}%"></div></div></div></td></tr>{% endfor %}</tbody>
+ <tfoot><tr class="table-light fw-bold"><td>{% trans "Total" %}</td><td class="num">{{ data.receipts }}</td><td class="num">{{ data.income|money }}</td><td class="num">{{ data.expenses|money }}</td><td class="num {% if data.net < 0 %}text-danger{% endif %}">{{ data.net|money }}</td><td class="no-print"></td></tr></tfoot>
+</table></div></div>
+{% endblock %}

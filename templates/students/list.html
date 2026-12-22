@@ -1,0 +1,89 @@
+{% extends "base.html" %}{% load i18n ui %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between gap-2 mb-3"><h4 class="mb-0">{% trans "Students" %}</h4>
+ <div class="no-print d-flex flex-wrap gap-1">
+ <a class="btn btn-outline-secondary" target="_blank" href="?{% if qs_keep %}{{ qs_keep }}&{% endif %}print=1"><i class="bi bi-printer"></i> {% trans "Print" %}</a>
+ <a class="btn btn-outline-success" href="?{% if qs_keep %}{{ qs_keep }}&{% endif %}export=xlsx"><i class="bi bi-file-earmark-excel"></i> Excel</a>
+ <a class="btn btn-outline-secondary" target="_blank" href="{% url 'bulk_statements' %}?{{ qs_keep }}"><i class="bi bi-files"></i> {% trans "Statements" %}</a>
+ <a href="{% url 'data_template' 'students' %}" class="btn btn-outline-secondary"><i class="bi bi-download"></i> {% trans "Students template" %}</a>
+ {% if perms.students.add_student %}<a href="{% url 'data' %}" class="btn btn-outline-success"><i class="bi bi-file-earmark-excel"></i> {% trans "Import from Excel" %}</a>
+ <a href="{% url 'student_new' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> {% trans "New student" %}</a>{% endif %}</div></div>
+<div class="row g-3 mb-3">
+ <div class="col-6 col-xl"><div class="kpi" style="--c:#1f4e79"><div class="label">{% trans "Total students" %}{% if filtered %} <i class="bi bi-funnel-fill small" title="{% trans "Filtered" %}"></i>{% endif %}</div><div class="value">{{ counters.total }}</div>{% if counters.ledgers != counters.total %}<div class="small text-muted">{{ counters.ledgers }} {% trans "term ledgers" %}</div>{% endif %}</div></div>
+ <div class="col-6 col-xl"><div class="kpi" style="--c:#f04438"><div class="label">{% trans "Withdrawn students" %}</div><div class="value">{{ counters.withdrawn }}</div></div></div>
+ <div class="col-6 col-xl"><div class="kpi" style="--c:#0ba5ec"><div class="label">{% trans "Bus subscribers" %}</div><div class="value">{{ counters.bus }}</div></div></div>
+ <div class="col-6 col-xl"><div class="kpi" style="--c:#12b76a"><div class="label">{% trans "Paid" %}</div><div class="value fs-5">{{ tot.paid|money }}</div></div></div>
+ <div class="col-12 col-xl"><div class="kpi" style="--c:#f79009"><div class="label">{% trans "Remaining" %}</div><div class="value fs-5">{{ tot.balance|money }}</div><div class="small text-muted">{% trans "Expected" %} {{ tot.expected|money }}</div></div></div>
+</div>
+<form class="row g-2 mb-3 no-print align-items-end" method="get" id="filters">
+ <div class="col-md-3"><label class="form-label small text-muted mb-0">{% trans "Search" %}</label><input name="q" value="{{ F.q }}" class="form-control" placeholder="{% trans 'Search by name, ID or phone' %}"></div>
+ {% include "core/_dims.html" %}
+ {% ms "status" _("Status") statuses x.statuses %}
+ {% ms "bus_number" _("Bus number") bus_numbers x.numbers %}
+ <div class="col-md-2"><label class="form-label small text-muted mb-0">{% trans "Sort by" %}</label><select name="sort" class="form-select">
+  <option value="">{% trans "Grade, then name" %}</option>
+  <option value="code" {% if x.sort == 'code' %}selected{% endif %}>{% trans "Student ID" %} ↑</option><option value="-code" {% if x.sort == '-code' %}selected{% endif %}>{% trans "Student ID" %} ↓</option>
+  <option value="name" {% if x.sort == 'name' %}selected{% endif %}>{% trans "Full name" %} ↑</option><option value="-name" {% if x.sort == '-name' %}selected{% endif %}>{% trans "Full name" %} ↓</option></select></div>
+ <div class="col-md-2"><label class="form-label small text-muted mb-0">{% trans "Bus" %}</label><select name="bus" class="form-select"><option value="">{% trans "Bus: all" %}</option><option value="1" {% if x.bus == '1' %}selected{% endif %}>{% trans "Bus subscribers" %}</option><option value="0" {% if x.bus == '0' %}selected{% endif %}>{% trans "No bus" %}</option></select></div>
+ <div class="col-auto"><button class="btn btn-outline-primary"><i class="bi bi-funnel"></i> {% trans "Filter" %}</button>{% if filtered %} <a class="btn btn-light" href="{% url 'student_list' %}">{% trans "Clear" %}</a>{% endif %}</div>
+</form>
+{% if can_bulk and last_op and not print_mode %}<div class="alert alert-light border d-flex flex-wrap align-items-center gap-2 no-print py-2"><i class="bi bi-clock-history"></i>
+ {% trans "Last bulk operation" %}: <strong>{{ last_op.field }}</strong> → {{ last_op.value_repr }} ({{ last_op.count }}) · {{ last_op.created_at|date }}
+ <form method="post" action="{% url 'bulk_undo' last_op.pk %}" class="ms-auto">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" data-confirm="{% trans 'Undo the last bulk operation?' %}"><i class="bi bi-arrow-counterclockwise"></i> {% trans "Undo" %}</button></form></div>{% endif %}
+<form method="post" action="{% url 'bulk_preview' %}" id="bulkform" data-no-guard>{% csrf_token %}
+<input type="hidden" name="filters" value="{{ request.GET.urlencode }}"><input type="hidden" name="scope" id="bulkscope" value="ids">
+<div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+ <thead><tr>{% if can_bulk and not print_mode %}<th class="no-print" style="width:2rem"><input type="checkbox" class="form-check-input" data-select-all aria-label="{% trans 'Select all on this page' %}"></th>{% endif %}
+ <th>{% sort_link "code" _("Student ID") x.sort %}</th><th>{% sort_link "name" _("Full name") x.sort %}</th><th>{% trans "Grade level" %}</th>{% if not ux.hide_section %}<th>{% trans "Section" %}</th>{% endif %}{% if not ux.hide_term %}<th>{% trans "Term" %}</th>{% endif %}
+ <th class="num">{% trans "Net tuition" %}</th><th class="num">{% trans "Bus fee" %}</th><th class="num">{% trans "Paid" %}</th><th class="num">{% trans "Remaining" %}</th><th class="no-print"></th></tr></thead>
+ <tbody>{% for r in rows %}<tr>{% if can_bulk and not print_mode %}<td class="no-print"><input type="checkbox" class="form-check-input" name="ids" value="{{ r.student.pk }}" data-row-check aria-label="{{ r.student.full_name }}"></td>{% endif %}
+  <td>{{ r.student.code }}</td><td>{{ r.student.full_name }}{% if r.student.status != "active" %} <span class="badge bg-{% if r.student.status == "withdrawn" %}secondary{% else %}warning text-dark{% endif %}">{{ r.student.get_status_display }}</span>{% endif %}</td><td>{{ r.student.grade }}</td>
+  {% if not ux.hide_section %}<td class="small">{{ r.student.section }}</td>{% endif %}{% if not ux.hide_term %}<td class="small text-muted">{{ r.student.term_labels|default:"—" }}{% if r.student.term_links.all %} <i class="bi bi-link-45deg" title="{% trans 'Shared ledger' %}"></i>{% endif %}</td>{% endif %}
+  <td class="num">{{ r.tuition|money }}</td><td class="num">{{ r.bus|money }}</td><td class="num">{{ r.paid|money }}</td>
+  <td class="num fw-semibold {% if r.balance > 0 %}text-danger{% else %}text-success{% endif %}">{{ r.balance|money }}</td>
+  <td class="text-end text-nowrap no-print"><a class="btn btn-sm btn-outline-secondary" title="{% trans 'Statement of account' %}" href="{% url 'student_statement' r.student.pk %}"><i class="bi bi-file-text"></i></a>
+  {% if perms.finance.add_payment %}<a class="btn btn-sm btn-outline-success" title="{% trans 'Record new receivable' %}" href="{% url 'payment_new' %}?student={{ r.student.pk }}"><i class="bi bi-cash"></i></a>{% endif %}
+  {% if perms.students.change_student %}<a class="btn btn-sm btn-outline-primary" title="{% trans 'Edit' %}" href="{% url 'student_edit' r.student.pk %}"><i class="bi bi-pencil"></i></a>{% endif %}</td></tr>
+ {% empty %}<tr><td colspan="11" class="text-center text-muted py-4">{% trans "No students found." %}</td></tr>{% endfor %}</tbody>
+ <tfoot><tr class="table-light fw-bold">{% if can_bulk and not print_mode %}<td class="no-print"></td>{% endif %}<td colspan="{% if ux.hide_section and ux.hide_term %}3{% elif ux.hide_section or ux.hide_term %}4{% else %}5{% endif %}">{% trans "Total" %} ({{ counters.ledgers }})</td>
+  <td class="num">{{ tot.tuition|money }}</td><td class="num">{{ tot.bus|money }}</td><td class="num">{{ tot.paid|money }}</td><td class="num">{{ tot.balance|money }}</td><td class="no-print"></td></tr></tfoot></table></div></div>
+{% include "core/_pager.html" %}
+{% if can_bulk and not print_mode %}
+<div class="bulk-bar no-print mt-3 d-none" id="bulkbar"><div class="row g-2 align-items-end">
+ <div class="col-12 col-lg-auto small"><strong id="bulkcount">0</strong> {% trans "selected" %}
+  {% if page.paginator.count > 0 %}<label class="ms-2"><input type="checkbox" class="form-check-input" id="bulkall"> {% trans "All filtered results" %} ({{ page.paginator.count }})</label>{% endif %}</div>
+ <div class="col-md-3"><label class="form-label small text-muted mb-0">{% trans "Field to change" %}</label><select name="field" id="bulkfield" class="form-select form-select-sm">
+  <option value="">---------</option>{% for k, l, t in bulk_fields %}<option value="{{ k }}" data-kind="{{ t }}">{{ l }}</option>{% endfor %}
+  {% if perms.finance.add_studentcharge %}<option value="add_charge" data-kind="charge">{% trans "Add a fee to each student" %}</option>{% endif %}</select></div>
+ <div class="col-md-4" id="bulkvalue"></div>
+ <div class="col-auto"><button class="btn btn-sm btn-primary" id="bulkgo"><i class="bi bi-eye"></i> {% trans "Preview" %}</button></div>
+</div></div>
+<template id="tpl-text"><label class="form-label small text-muted mb-0">{% trans "New value" %}</label><input name="value" class="form-control form-control-sm" maxlength="20"></template>
+<template id="tpl-money"><label class="form-label small text-muted mb-0">{% trans "New value" %}</label><input name="value" class="form-control form-control-sm" inputmode="decimal" required></template>
+<template id="tpl-date"><label class="form-label small text-muted mb-0">{% trans "New value" %}</label><input name="value" type="date" class="form-control form-control-sm" required></template>
+<template id="tpl-bool"><label class="form-label small text-muted mb-0">{% trans "New value" %}</label><select name="value" class="form-select form-select-sm"><option value="1">{% trans "Yes" %}</option><option value="0">{% trans "No" %}</option></select></template>
+<template id="tpl-status"><label class="form-label small text-muted mb-0">{% trans "New value" %}</label><select name="value" class="form-select form-select-sm">{% for v, l in statuses %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></template>
+<template id="tpl-grade"><label class="form-label small text-muted mb-0">{% trans "New value" %}</label><select name="value" class="form-select form-select-sm">{% for g in grades %}<option value="{{ g.pk }}">{{ g }}</option>{% endfor %}</select></template>
+<template id="tpl-section"><label class="form-label small text-muted mb-0">{% trans "New value" %}</label><select name="value" class="form-select form-select-sm">{% for g in sections %}{% if g.is_active %}<option value="{{ g.pk }}">{{ g }}</option>{% endif %}{% endfor %}</select></template>
+<template id="tpl-term"><label class="form-label small text-muted mb-0">{% trans "New value" %}</label><select name="value" class="form-select form-select-sm">{% for g in terms %}<option value="{{ g.pk }}">{{ g }}</option>{% endfor %}</select></template>
+<template id="tpl-academic_year"><label class="form-label small text-muted mb-0">{% trans "New value" %}</label><select name="value" class="form-select form-select-sm">{% for g in years %}<option value="{{ g.pk }}">{{ g }}</option>{% endfor %}</select></template>
+<template id="tpl-charge"><div class="row g-1"><div class="col-6"><select name="category" class="form-select form-select-sm" aria-label="{% trans 'Fee item' %}">{% for c in charge_cats %}<option value="{{ c.pk }}">{{ c }}</option>{% endfor %}</select></div>
+ <div class="col-3"><input name="amount" class="form-control form-control-sm" placeholder="{% trans 'Amount' %}" inputmode="decimal" required></div><div class="col-3"><input name="date" type="date" class="form-control form-control-sm" value="{% now 'Y-m-d' %}" required></div>
+ <div class="col-12"><input name="description" class="form-control form-control-sm" placeholder="{% trans 'Description' %}"></div></div></template>
+{% endif %}
+</form>
+{% endblock %}
+{% block scripts %}{% if print_mode %}<style>.table-responsive{max-height:none!important}</style><script>window.addEventListener("load",function(){setTimeout(function(){window.print()},300)});</script>{% endif %}
+{% if can_bulk and not print_mode %}<script>
+(function(){
+  const bar=document.getElementById('bulkbar'), cnt=document.getElementById('bulkcount'), all=document.getElementById('bulkall'),
+        field=document.getElementById('bulkfield'), box=document.getElementById('bulkvalue'), scope=document.getElementById('bulkscope');
+  function checks(){ return [...document.querySelectorAll('[data-row-check]')]; }
+  function sync(){ const n=checks().filter(c=>c.checked).length; cnt.textContent=(all&&all.checked)?'{{ page.paginator.count }}':n;
+    bar.classList.toggle('d-none', n===0 && !(all&&all.checked)); scope.value=(all&&all.checked)?'all':'ids'; }
+  document.addEventListener('change', e=>{ if(e.target.matches('[data-row-check],[data-select-all],#bulkall')) sync(); });
+  field.addEventListener('change', ()=>{ const o=field.selectedOptions[0]; let k=o?o.dataset.kind:'';
+    let id={fk:'tpl-'+field.value, choice:'tpl-status'}[k]||('tpl-'+k); const t=document.getElementById(id); box.innerHTML=''; if(t) box.appendChild(t.content.cloneNode(true)); });
+  sync();
+})();
+</script>{% endif %}{% endblock %}

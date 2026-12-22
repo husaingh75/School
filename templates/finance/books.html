@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load i18n %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3"><h4>{% trans "Receipt books" %}</h4>
+ {% if perms.finance.add_receiptbook %}<a href="{% url 'book_new' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> {% trans "Register book" %}</a>{% endif %}</div>
+<div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+<thead><tr><th>{% trans "Book number" %}</th><th>{% trans "Starting receipt no." %}</th><th>{% trans "Ending receipt no." %}</th><th>{% trans "Total receipts" %}</th><th>{% trans "Used" %}</th><th>{% trans "Next free no." %}</th><th>{% trans "Recipient" %}</th><th></th></tr></thead>
+<tbody>{% for b in books %}<tr><td>{% if perms.finance.change_receiptbook %}<a class="fw-bold text-decoration-none" href="{% url 'book_edit' b.pk %}">{{ b.book_number }}</a>{% else %}<strong>{{ b.book_number }}</strong>{% endif %} {% if not b.is_active %}<span class="badge text-bg-light">{% trans "Inactive" %}</span>{% endif %}</td>
+<td>{{ b.start_no }}</td><td>{{ b.end_no }}</td><td>{{ b.total_count }}</td>
+<td><div class="progress" style="height:8px;width:90px"><div class="progress-bar" style="width:{% widthratio b.used_count b.total_count 100 %}%"></div></div><small>{{ b.used_count }}/{{ b.total_count }}</small></td>
+<td>{{ b.next_no|default:"—" }}</td><td>{% if b.collector %}{{ b.collector.get_full_name|default:b.collector.username }}{% else %}—{% endif %}</td>
+<td class="text-end text-nowrap">{% if perms.finance.change_receiptbook %}<a class="btn btn-sm btn-outline-primary" href="{% url 'book_edit' b.pk %}"><i class="bi bi-pencil"></i></a>{% endif %}
+{% if perms.finance.delete_receiptbook %}<form class="d-inline" method="post" action="{% url 'book_delete' b.pk %}" onsubmit="return confirm('{% trans 'Delete this item?' %}')">{% csrf_token %}<button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="8" class="text-center text-muted py-4">{% trans "No receipt books registered yet." %}</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

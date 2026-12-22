@@ -1,0 +1,1 @@
+{% load i18n %}<div class="small text-muted mb-2">{{ d1|date }}{% if d1 != d2 %} → {{ d2|date }}{% endif %}{% if pc.terms_sel and not ux.hide_term %} · {% trans "Term" %}: {{ pc.terms_sel|join:", " }}{% endif %}{% if sec_label and not ux.hide_section %} · {% trans "Section" %}: {{ sec_label }}{% endif %}</div>

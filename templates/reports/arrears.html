@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load i18n ui %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3 no-print"><h4>{% trans "Arrears report" %}</h4>
+ <div><button class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer"></i> {% trans "Print" %}</button>
+ <a class="btn btn-outline-success" href="?{{ request.GET.urlencode }}{% if request.GET %}&{% endif %}export=xlsx"><i class="bi bi-file-earmark-excel"></i> Excel</a></div></div>
+<div class="row g-3 mb-3">
+ <div class="col-md-4"><div class="kpi" style="--c:#6941c6"><div class="label">{% trans "Total due" %}</div><div class="value">{{ tot.due|money }} <small class="fs-6">{{ school.currency_symbol }}</small></div></div></div>
+ <div class="col-md-4"><div class="kpi" style="--c:#12b76a"><div class="label">{% trans "Total collected" %}</div><div class="value">{{ tot.paid|money }} <small class="fs-6">{{ school.currency_symbol }}</small></div></div></div>
+ <div class="col-md-4"><div class="kpi" style="--c:#f04438"><div class="label">{% trans "Remaining balance" %}</div><div class="value">{{ tot.balance|money }} <small class="fs-6">{{ school.currency_symbol }}</small></div><div class="small text-muted">{{ tot.count }} {% trans "students with balances" %}</div></div></div>
+</div>
+<form class="row g-2 mb-3 no-print align-items-end" method="get">
+ {% with kind='yearly' with_q=1 %}{% include "reports/_filters.html" %}{% endwith %}
+ {% ms "age" _("Ageing (days since last payment)") age_opts sel_age %}
+ <div class="col-auto"><button class="btn btn-outline-primary"><i class="bi bi-funnel"></i> {% trans "Apply" %}</button></div></form>
+{% include "reports/_print_filters.html" %}
+<div class="row g-2 mb-3">{% for b in tot.buckets %}<div class="col-6 col-md-3"><div class="border rounded p-2 h-100"><div class="small text-muted">{{ b.label }} {% trans "days" %}</div><div class="fw-bold text-danger">{{ b.amount|money }}</div><div class="small">{{ b.count }} {% trans "students" %}</div></div></div>{% endfor %}</div>
+<div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+<thead><tr><th>{% trans "Student ID" %}</th><th>{% trans "Student" %}</th>{% if not ux.hide_section %}<th>{% trans "Section" %}</th>{% endif %}<th>{% trans "Grade level" %}</th><th>{% trans "Guardian phone" %}</th><th class="num">{% trans "Expected" %}</th><th class="num">{% trans "Paid" %}</th><th class="num">{% trans "Remaining" %}</th><th>{% trans "Last receivable" %}</th><th class="num">{% trans "Days" %}</th><th class="no-print"></th></tr></thead>
+<tbody>{% for r in rows %}<tr><td>{{ r.student.code }}</td><td>{{ r.student.full_name }}</td>{% if not ux.hide_section %}<td class="small">{{ r.student.section }}</td>{% endif %}<td>{{ r.student.grade }}</td><td>{{ r.student.guardian_phone }}</td>
+<td class="num">{{ r.expected|money }}</td><td class="num">{{ r.paid|money }}</td><td class="num fw-semibold text-danger">{{ r.balance|money }}</td><td>{{ r.last_payment|date|default:"—" }}</td><td class="num">{{ r.days }} <span class="badge text-bg-light">{{ r.bucket }}</span></td>
+<td class="no-print text-end"><a class="btn btn-sm btn-outline-secondary" href="{% url 'student_statement' r.student.pk %}"><i class="bi bi-file-text"></i></a></td></tr>
+{% empty %}<tr><td colspan="11" class="text-center text-muted py-4">{% trans "No outstanding balances." %}</td></tr>{% endfor %}</tbody>
+<tfoot><tr class="table-light fw-bold"><td colspan="{% if ux.hide_section %}6{% else %}7{% endif %}">{% trans "Total" %} ({{ rows|length }})</td><td class="num text-danger">{{ total|money }}</td><td colspan="3"></td></tr></tfoot></table></div></div>
+{% endblock %}

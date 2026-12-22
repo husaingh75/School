@@ -1,0 +1,81 @@
+{% load i18n static ui %}{% get_current_language as LANG %}{% get_current_language_bidi as BIDI %}
+<!doctype html>
+<html lang="{{ LANG }}" dir="{% if BIDI %}rtl{% else %}ltr{% endif %}" data-bs-theme="{{ theme }}">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}{{ school.school_name }}{% endblock %}</title>
+  {% if BIDI %}<link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.rtl.min.css' %}">{% else %}<link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">{% endif %}
+  <link rel="stylesheet" href="{% static 'vendor/icons/bootstrap-icons.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <style id="font-css">{{ font_css|safe }}</style>
+  <style id="theme-css">{{ theme_css|safe }}</style>
+</head>
+<body>
+{% if user.is_authenticated %}
+<div class="backdrop" id="backdrop"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><i class="bi bi-mortarboard-fill"></i> {% if LANG == 'en' and school.school_name_en %}{{ school.school_name_en }}{% else %}{{ school.school_name }}{% endif %}</div>
+  
+  <nav class="nav flex-column pb-4">
+    <a class="nav-link {% if request.path == '/' %}active{% endif %}" href="{% url 'dashboard' %}"><i class="bi bi-speedometer2"></i>{% trans "Dashboard" %}</a>
+    <div class="nav-heading">{% trans "Operations" %}</div>
+    {% if perms.students.view_student %}<a class="nav-link {% if '/students/' in request.path and '/students/bus' not in request.path and '/students/rollover' not in request.path %}active{% endif %}" href="{% url 'student_list' %}"><i class="bi bi-people"></i>{% trans "Students" %}</a>{% endif %}
+    {% if perms.finance.view_payment %}<a class="nav-link {% if '/finance/receivables' in request.path %}active{% endif %}" href="{% url 'payment_list' %}"><i class="bi bi-cash-coin"></i>{% trans "Receivables" %}</a>{% endif %}
+    {% if perms.finance.view_expense %}<a class="nav-link {% if '/finance/expenses' in request.path %}active{% endif %}" href="{% url 'expense_page' %}"><i class="bi bi-wallet2"></i>{% trans "Expenses" %}</a>{% endif %}
+    {% if perms.students.view_student %}<a class="nav-link {% if '/students/bus' in request.path %}active{% endif %}" href="{% url 'bus_review' %}"><i class="bi bi-bus-front"></i>{% trans "Bus review" %}</a>{% endif %}
+    {% if perms.core.view_cashbox or perms.core.view_balances or perms.finance.view_cashcount or perms.finance.add_cashcount %}<a class="nav-link {% if '/finance/cashboxes/' == request.path or '/count/' in request.path or '/day/' in request.path %}active{% endif %}" href="{% url 'cashbox_list' %}"><i class="bi bi-safe"></i>{% trans "Cashboxes" %}</a>{% endif %}
+    {% if perms.core.rollover_students and perms.students.add_student %}<a class="nav-link {% if '/students/rollover' in request.path %}active{% endif %}" href="{% url 'rollover' %}"><i class="bi bi-arrow-repeat"></i>{% trans "Term rollover" %}</a>{% endif %}
+    {% if perms.finance.view_receiptbook %}<a class="nav-link {% if '/finance/books' in request.path %}active{% endif %}" href="{% url 'book_list' %}"><i class="bi bi-journal-bookmark"></i>{% trans "Receipt books" %}</a>{% endif %}
+    {% if perms.finance.view_advance %}<a class="nav-link {% if '/finance/advances' in request.path %}active{% endif %}" href="{% url 'advance_list' %}"><i class="bi bi-person-workspace"></i>{% trans "Advances" %}</a>{% endif %}
+    {% if perms.finance.view_cashboxtransfer or perms.reports.view_report_transfers %}<a class="nav-link {% if '/finance/transfers' in request.path %}active{% endif %}" href="{% url 'transfer_list' %}"><i class="bi bi-arrow-left-right"></i>{% trans "Cashbox transfers" %}</a>{% endif %}
+    {% if perms.core.view_balances %}<a class="nav-link {% if request.path == '/finance/balances/' %}active{% endif %}" href="{% url 'balances' %}"><i class="bi bi-bank"></i>{% trans "Balances" %}</a>{% endif %}
+    {% if perms.core.view_balances %}<a class="nav-link {% if '/finance/balances/details' in request.path %}active{% endif %}" href="{% url 'balance_details' %}"><i class="bi bi-list-columns-reverse"></i>{% trans "Balance details" %}</a>{% endif %}
+    {% if perms.reports.view_report_daily or perms.reports.view_report_monthly or perms.reports.view_report_yearly or perms.reports.view_report_grades or perms.reports.view_report_arrears or perms.reports.view_report_financial or perms.reports.view_report_cashboxes or perms.reports.view_report_cashcounts or perms.reports.view_report_cashier_perf %}
+    <div class="nav-heading">{% trans "Reports" %}</div>
+    {% if perms.reports.view_report_daily %}<a class="nav-link {% if '/summary/daily' in request.path %}active{% endif %}" href="{% url 'summary_report' 'daily' %}"><i class="bi bi-calendar-day"></i>{% trans "Daily summary" %}</a>{% endif %}
+    {% if perms.reports.view_report_monthly %}<a class="nav-link {% if '/summary/monthly' in request.path %}active{% endif %}" href="{% url 'summary_report' 'monthly' %}"><i class="bi bi-calendar-month"></i>{% trans "Monthly summary" %}</a>{% endif %}
+    {% if perms.reports.view_report_yearly %}<a class="nav-link {% if '/summary/yearly' in request.path %}active{% endif %}" href="{% url 'summary_report' 'yearly' %}"><i class="bi bi-calendar3"></i>{% trans "Annual summary" %}</a>{% endif %}
+    {% if perms.reports.view_report_financial %}<a class="nav-link {% if '/financial/monthly' in request.path %}active{% endif %}" href="{% url 'financial_report' 'monthly' %}"><i class="bi bi-graph-up-arrow"></i>{% trans "Income & expenses (monthly)" %}</a>
+    <a class="nav-link {% if '/financial/yearly' in request.path %}active{% endif %}" href="{% url 'financial_report' 'yearly' %}"><i class="bi bi-graph-up"></i>{% trans "Income & expenses (annual)" %}</a>{% endif %}
+    {% if perms.reports.view_report_grades %}<a class="nav-link {% if '/reports/grades' in request.path %}active{% endif %}" href="{% url 'grade_summary' %}"><i class="bi bi-diagram-3"></i>{% trans "Grade summary" %}</a>{% endif %}
+    {% if perms.reports.view_report_arrears %}<a class="nav-link {% if '/arrears' in request.path %}active{% endif %}" href="{% url 'arrears_report' %}"><i class="bi bi-exclamation-triangle"></i>{% trans "Arrears" %}</a>{% endif %}
+    {% if perms.reports.view_report_cashboxes or perms.core.view_balances %}<a class="nav-link {% if '/report/balances' in request.path %}active{% endif %}" href="{% url 'cashbox_balances' %}"><i class="bi bi-safe2"></i>{% trans "Cashbox balances" %}</a>{% endif %}
+    {% if perms.reports.view_report_cashcounts or perms.finance.view_cashcount %}<a class="nav-link {% if '/report/counts' in request.path %}active{% endif %}" href="{% url 'count_report' %}"><i class="bi bi-clipboard-check"></i>{% trans "Cash count differences" %}</a>{% endif %}
+    {% if perms.reports.view_report_cashier_perf %}<a class="nav-link {% if '/report/performance' in request.path %}active{% endif %}" href="{% url 'cashier_performance' %}"><i class="bi bi-person-badge"></i>{% trans "Cashier performance" %}</a>{% endif %}
+    {% endif %}
+    <div class="nav-heading">{% trans "Administration" %}</div>
+    <a class="nav-link {% if '/data/' in request.path %}active{% endif %}" href="{% url 'data' %}"><i class="bi bi-file-earmark-spreadsheet"></i>{% trans "Excel import & export" %}</a>
+    {% if settings_first_tab %}<a class="nav-link {% if '/settings/' in request.path %}active{% endif %}" href="{% url 'settings' settings_first_tab %}"><i class="bi bi-gear"></i>{% trans "Settings" %}</a>{% endif %}
+    {% if perms.auth.view_group %}<a class="nav-link {% if '/roles' in request.path %}active{% endif %}" href="{% url 'roles' %}"><i class="bi bi-shield-lock"></i>{% trans "Roles & permissions" %}</a>{% endif %}
+    {% if perms.core.manage_backup %}<a class="nav-link {% if '/backup/' in request.path %}active{% endif %}" href="{% url 'backup' %}"><i class="bi bi-database-down"></i>{% trans "Backup & restore" %}</a>{% endif %}
+    {% if perms.core.view_audit %}<a class="nav-link {% if '/audit/' in request.path %}active{% endif %}" href="{% url 'audit_log' %}"><i class="bi bi-clock-history"></i>{% trans "Audit log" %}</a>{% endif %}
+  </nav>
+</aside>
+<div class="main">
+  <header class="topbar d-flex align-items-center gap-3">
+    <button class="btn btn-sm btn-outline-secondary d-lg-none" onclick="document.getElementById('sidebar').classList.toggle('show')"><i class="bi bi-list"></i></button>
+    {% if not ux.hide_year or not ux.hide_term %}<div class="text-muted small">{% if not ux.hide_year %}{% trans "Academic year" %}: <strong>{{ current_year|default:"—" }}</strong>{% endif %}{% if current_term and not ux.hide_term %} <strong>{% if not ux.hide_year %}- {% endif %}{{ current_term.label }}</strong>{% endif %}</div>{% endif %}
+    {% if perms.students.view_student %}<form action="{% url 'student_list' %}" method="get" class="d-none d-md-flex topsearch"><div class="input-group input-group-sm"><span class="input-group-text bg-white"><i class="bi bi-search"></i></span><input type="search" name="q" class="form-control" placeholder="{% trans 'Search students…' %}" id="gsearch" autocomplete="off"></div></form>{% endif %}
+    <div class="ms-auto d-flex align-items-center gap-3">
+      {% if perms.finance.add_payment %}<a class="btn btn-sm btn-success" href="{% url 'payment_new' %}"><i class="bi bi-plus-lg"></i> <span class="d-none d-sm-inline">{% trans "New receivable" %}</span></a>{% endif %}
+      <button type="button" class="btn btn-sm btn-outline-secondary" id="theme-toggle" data-url="{% url 'set_theme' %}" title="{% trans 'Dark / light mode' %}"><i class="bi bi-moon-stars"></i></button>
+      <form action="{% url 'set_language' %}" method="post" class="d-flex">{% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <input type="hidden" name="language" value="{% if LANG == 'ar' %}en{% else %}ar{% endif %}">
+        <button class="btn btn-sm btn-outline-primary"><i class="bi bi-translate"></i> {% if LANG == 'ar' %}English{% else %}العربية{% endif %}</button>
+      </form>
+      <a class="small text-decoration-none text-dark" href="{% url 'profile' %}" title="{% trans 'My profile' %}"><i class="bi bi-person-circle"></i> {{ user.get_full_name|default:user.username }}</a>
+      <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="btn btn-sm btn-light" title="{% trans 'Sign out' %}"><i class="bi bi-box-arrow-right"></i></button></form>
+    </div>
+  </header>
+  <main class="content">
+    <div class="school-print"><h4 class="mb-0">{{ school.school_name }}</h4></div>
+    {% for m in messages %}<div class="alert alert-{% if m.tags == 'error' %}danger{% else %}{{ m.tags|default:'info' }}{% endif %} alert-dismissible fade show">{{ m }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% else %}{% block anon %}{% endblock %}{% endif %}
+<script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'js/app.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body></html>

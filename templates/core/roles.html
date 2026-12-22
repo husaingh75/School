@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load i18n %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3"><h4>{% trans "Roles & permissions" %}</h4>
+ {% if perms.auth.add_group %}<a class="btn btn-primary" href="{% url 'role_new' %}"><i class="bi bi-plus-lg"></i> {% trans "New role" %}</a>{% endif %}</div>
+<p class="text-muted">{% trans "A role bundles permissions (for example Accountant). Assign roles to users in Settings → Users. Use the shield icon there for extra per-user permissions." %}</p>
+<div class="card mb-4"><div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>{% trans "Role name" %}</th><th>{% trans "Permissions" %}</th><th>{% trans "Users" %}</th><th></th></tr></thead><tbody>
+{% for g in groups %}<tr><td><strong>{{ g.name }}</strong></td><td><span class="badge text-bg-secondary">{{ g.permissions.count }}</span></td><td>{% for u in g.user_set.all %}<span class="badge text-bg-light border">{{ u.username }}</span> {% empty %}<span class="text-muted">—</span>{% endfor %}</td>
+<td class="text-end text-nowrap">{% if perms.auth.change_group %}<a class="btn btn-sm btn-outline-primary" href="{% url 'role_edit' g.pk %}"><i class="bi bi-pencil"></i></a>{% endif %}
+{% if perms.auth.delete_group %}<form class="d-inline" method="post" action="{% url 'role_delete' g.pk %}" onsubmit="return confirm('{% trans 'Delete this item?' %}')">{% csrf_token %}<button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="4" class="text-center text-muted py-4">{% trans "Nothing here yet." %}</td></tr>{% endfor %}</tbody></table></div></div>
+{% if can_pw %}<div class="card" id="password"><div class="card-header"><i class="bi bi-key"></i> {% trans "Change a user's password" %}</div><div class="card-body">
+ <form method="get" class="row g-2 mb-3"><div class="col-md-5"><select name="user" class="form-select" onchange="this.form.submit()"><option value="">{% trans "Choose a user" %}</option>
+  {% for u in users %}<option value="{{ u.pk }}" {% if target and target.pk == u.pk %}selected{% endif %}>{{ u.username }}{% if u.get_full_name %} — {{ u.get_full_name }}{% endif %}</option>{% endfor %}</select></div></form>
+ {% if pw_form %}<form method="post" class="row g-3" style="max-width:640px">{% csrf_token %}<input type="hidden" name="action" value="password"><input type="hidden" name="user" value="{{ target.pk }}">
+  {% for f in pw_form %}<div class="col-md-6"><label class="form-label">{{ f.label }}</label>{{ f }}{% for e in f.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>{% endfor %}
+  <div class="col-12"><button class="btn btn-warning"><i class="bi bi-key"></i> {% trans "Change password" %}</button></div></form>{% endif %}
+</div></div>{% endif %}
+{% endblock %}

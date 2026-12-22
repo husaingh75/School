@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% load i18n ui %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between gap-2 mb-3 no-print"><h4>{% trans "Payment receipt" %}</h4>
+ <div class="d-flex flex-wrap gap-1"><button class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer"></i> {% trans "Print" %}</button>
+ {% if half %}<a class="btn btn-outline-secondary" href="?">{% trans "A4" %}</a>{% else %}<a class="btn btn-outline-secondary" href="?size=half">{% trans "Half page" %}</a>{% endif %}
+ {% if perms.finance.void_payment and not p.is_void %}<button class="btn btn-outline-warning" data-bs-toggle="collapse" data-bs-target="#voidbox"><i class="bi bi-x-octagon"></i> {% trans "Void" %}</button>{% endif %}
+ {% if perms.finance.change_payment and not p.is_void %}<a class="btn btn-outline-primary" href="{% url 'payment_edit' p.pk %}"><i class="bi bi-pencil"></i> {% trans "Edit" %}</a>{% endif %}
+ <a class="btn btn-light" href="{% url 'payment_list' %}">{% trans "Back" %}</a>
+ {% if perms.finance.delete_payment %}<form class="d-inline" method="post" action="{% url 'payment_delete' p.pk %}" onsubmit="return confirm('{% trans 'Delete this receivable?' %}')">{% csrf_token %}<button class="btn btn-outline-danger" title="{% trans 'Delete' %}"><i class="bi bi-trash"></i></button></form>{% endif %}</div></div>
+{% if perms.finance.void_payment and not p.is_void %}<div class="collapse no-print mb-3" id="voidbox"><form method="post" action="{% url 'payment_void' p.pk %}" class="card card-body d-flex flex-row gap-2 align-items-end mx-auto" style="max-width:720px">{% csrf_token %}
+ <div class="flex-grow-1"><label class="form-label small">{% trans "Void reason" %}</label><input name="reason" class="form-control" required maxlength="255"></div>
+ <button class="btn btn-warning" data-confirm="{% trans 'Void this receivable? It will no longer count in any balance.' %}">{% trans "Void" %}</button></form></div>{% endif %}
+{% if p.is_void %}<div class="alert alert-danger no-print">{% trans "This receivable is void" %}: {{ p.void_reason }} — {{ p.voided_by.get_full_name|default:p.voided_by.username }} · {{ p.voided_at|date }}</div>{% endif %}
+<div class="card mx-auto position-relative {% if half %}receipt-half{% endif %}" style="max-width:720px">{% if p.is_void %}<div class="void-stamp">{% trans "VOID" %}</div>{% endif %}<div class="card-body p-4">
+ <div class="text-center mb-3"><h5 class="mb-0">{{ school.school_name }}</h5><div class="text-muted small">{{ school.address }} {{ school.phone }}</div></div>
+ <div class="d-flex justify-content-between border-top border-bottom py-2 mb-3"><div>{% trans "Receipt no." %}: <strong>{{ p.receipt_book.book_number }} / {{ p.receipt_no }}</strong></div><div>{% trans "Date" %}: <strong>{{ p.date }}</strong></div></div>
+ <div class="row mb-3"><div class="col-6">{% trans "Student" %}: <strong>{{ p.student.full_name }}</strong><br><small class="text-muted">{{ p.student.code }} · {{ p.student.grade }}{% if not ux.hide_section %} · {{ p.student.section }}{% endif %}{% if not ux.hide_term and p.term %} · {{ p.term.label }}{% endif %}</small></div>
+ <div class="col-6">{% trans "Payment method" %}: <strong>{{ p.method }}</strong>{% if p.reference %}<br><small class="text-muted">{{ p.reference }}</small>{% endif %}</div></div>
+ <table class="table table-sm"><thead><tr><th>{% trans "Category" %}</th><th class="num">{% trans "Amount" %}</th></tr></thead><tbody>
+ {% for a in allocs %}<tr><td>{{ a.category }}</td><td class="num">{{ a.amount|money }}</td></tr>{% endfor %}
+ </tbody><tfoot><tr class="fw-bold"><td>{% trans "Total received" %}</td><td class="num">{{ p.total|money }} {{ school.currency_symbol }}</td></tr></tfoot></table>
+ {% if p.notes %}<div class="small text-muted">{{ p.notes }}</div>{% endif %}
+ <div class="d-flex justify-content-between mt-5 small text-muted"><div>{% trans "Collector" %}: {{ p.created_by.get_full_name|default:p.created_by.username }}{% if p.cashbox %} · {{ p.cashbox }}{% endif %}</div><div>{{ school.receipt_footer }}</div></div>
+</div></div>
+{% endblock %}

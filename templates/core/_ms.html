@@ -1,0 +1,13 @@
+{% load i18n %}<div class="{{ col }} ms" data-ms data-all="{% if all_label %}{{ all_label }}{% else %}{% trans 'All' %}{% endif %}" data-many="{% trans 'selected' %}">
+ <label class="form-label small text-muted mb-0" id="ms-{{ name }}-lbl">{{ label }}</label>
+ <div class="dropdown">
+  <button type="button" class="form-select ms-toggle text-start" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-labelledby="ms-{{ name }}-lbl">
+   <span class="ms-text">{% if count == 0 %}{% if all_label %}{{ all_label }}{% else %}{% trans "All" %}{% endif %}{% elif count == 1 %}{{ chosen.0 }}{% else %}{{ count }} {% trans "selected" %}{% endif %}</span>
+   <span class="badge rounded-pill text-bg-primary ms-count{% if not count %} d-none{% endif %}">{{ count }}</span></button>
+  <div class="dropdown-menu p-2 ms-menu shadow-sm">
+   <input type="search" class="form-control form-control-sm mb-2 ms-search" placeholder="{% trans 'Search…' %}" aria-label="{% trans 'Search…' %}">
+   <div class="d-flex justify-content-between mb-1 small"><button type="button" class="btn btn-link btn-sm p-0 ms-all">{% trans "Select all" %}</button><button type="button" class="btn btn-link btn-sm p-0 ms-none">{% trans "Clear" %}</button></div>
+   <div class="ms-list">{% for v, l, c in opts %}<label class="ms-item"><input type="checkbox" class="form-check-input" name="{{ name }}" value="{{ v }}"{% if c %} checked{% endif %}> <span>{{ l }}</span></label>{% empty %}<div class="text-muted small px-1">—</div>{% endfor %}</div>
+  </div></div>
+ <div class="ms-print d-none">{{ label }}: {% if count %}{{ chosen|join:", " }}{% else %}{% if all_label %}{{ all_label }}{% else %}{% trans "All" %}{% endif %}{% endif %}</div>
+</div>

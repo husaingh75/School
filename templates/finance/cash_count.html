@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% load i18n ui %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between gap-2 mb-3"><h4 class="mb-0">{% trans "Count & close day" %} — {{ box }}</h4>
+ <a class="btn btn-outline-secondary no-print" href="{% url 'day_sheet' box.pk %}?date={{ d|date:'Y-m-d' }}"><i class="bi bi-file-text"></i> {% trans "Day sheet" %}</a></div>
+{% if existing and existing.status == 'closed' %}<div class="alert alert-success"><i class="bi bi-lock"></i> {% trans "This day is already closed for this cashbox." %} {{ existing.closed_by.username }} — {{ existing.closed_at|date:"Y-m-d H:i" }}
+ {% if perms.finance.reopen_cashcount %}<form method="post" action="{% url 'cash_reopen' existing.pk %}" class="row g-2 mt-2">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><div class="col-md-6"><input name="reason" class="form-control form-control-sm" required placeholder="{% trans 'Reason for reopening' %}"></div><div class="col-auto"><button class="btn btn-sm btn-warning"><i class="bi bi-unlock"></i> {% trans "Reopen day" %}</button></div></form>{% endif %}</div>{% endif %}
+<div class="row g-3">
+<div class="col-lg-6"><form method="post" class="card">{% csrf_token %}<div class="card-body">
+ <div class="row g-2 mb-2"><div class="col-6"><label class="form-label">{{ form.date.label }}</label>{{ form.date }}{% for e in form.date.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+ <div class="col-6"><label class="form-label">{% trans "Expected balance" %}</label><div class="form-control bg-light fw-bold" id="expected" data-v="{{ expected }}">{{ expected|money }}</div></div></div>
+ {% if box.is_cash %}<details class="mb-2"><summary class="small">{% trans "Count by denomination (optional)" %}</summary><div class="row g-1 mt-1">{% for n in denoms %}<div class="col-4 col-md-3"><div class="input-group input-group-sm"><span class="input-group-text">{{ n }} ×</span><input class="form-control deno" data-n="{{ n }}" name="deno_{{ n }}" inputmode="numeric"></div></div>{% endfor %}</div></details>{% endif %}
+ <div class="row g-2"><div class="col-6"><label class="form-label">{{ form.counted.label }}</label>{{ form.counted }}{% for e in form.counted.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+ <div class="col-6"><label class="form-label">{% trans "Difference" %}</label><div class="form-control bg-light fw-bold" id="diff">—</div></div>
+ <div class="col-12"><label class="form-label">{{ form.reason.label }}</label>{{ form.reason }}{% for e in form.reason.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div></div>
+ {% if form.non_field_errors %}<div class="alert alert-danger mt-2">{{ form.non_field_errors }}</div>{% endif %}
+ <p class="small text-muted mt-2 mb-0">{% trans "Closing locks the day: receivables, expenses and transfers on or before this date can no longer be added or changed for this cashbox unless the day is reopened." %}</p></div>
+ <div class="card-footer"><button class="btn btn-primary" {% if existing.status == 'closed' %}disabled{% endif %}><i class="bi bi-lock"></i> {% trans "Close day" %}</button></div></form></div>
+<div class="col-lg-6"><div class="card"><div class="card-header">{% trans "Day summary" %} — {{ d|date }}</div><table class="table table-sm mb-0">
+ <tr><td>{% trans "Opening balance" %}</td><td class="num">{{ sheet.opening|money }}</td></tr>
+ <tr><td>{% trans "Receivables" %}</td><td class="num text-success">{{ sheet.flows.receipts|money }}</td></tr>
+ <tr><td>{% trans "Transfers in" %}</td><td class="num text-success">{{ sheet.flows.transfers_in|money }}</td></tr>
+ <tr><td>{% trans "Advances returned" %}</td><td class="num text-success">{{ sheet.flows.advances_back|money }}</td></tr>
+ <tr><td>{% trans "Expenses" %}</td><td class="num text-danger">{{ sheet.flows.expenses|money }}</td></tr>
+ <tr><td>{% trans "Transfers sent" %}</td><td class="num text-danger">{{ sheet.flows.transfers_out|money }}</td></tr>
+ <tr><td>{% trans "Advances issued" %}</td><td class="num text-danger">{{ sheet.flows.advances_out|money }}</td></tr>
+ <tr class="fw-bold"><td>{% trans "Closing balance" %}</td><td class="num">{{ sheet.closing|money }}</td></tr></table></div></div></div>
+<div class="card mt-3"><div class="card-header">{% trans "Opening / closing history" %}</div><div class="table-responsive"><table class="table table-sm align-middle mb-0">
+<thead><tr><th>{% trans "Date" %}</th><th class="num">{% trans "Expected balance" %}</th><th class="num">{% trans "Counted cash" %}</th><th class="num">{% trans "Difference" %}</th><th>{% trans "Reason for the difference" %}</th><th>{% trans "Status" %}</th><th>{% trans "Closed by" %}</th><th>{% trans "Reopened by" %}</th></tr></thead>
+<tbody>{% for c in history %}<tr><td>{{ c.date|date }}</td><td class="num">{{ c.expected|money }}</td><td class="num">{{ c.counted|money }}</td><td class="num {% if c.difference < 0 %}text-danger{% elif c.difference > 0 %}text-success{% endif %}">{{ c.difference|money }}</td><td class="small">{{ c.reason|default:"—" }}</td>
+<td><span class="badge text-bg-{% if c.status == 'closed' %}success{% else %}warning{% endif %}">{{ c.get_status_display }}</span></td><td class="small">{{ c.closed_by.username|default:"—" }}</td><td class="small">{% if c.reopened_by %}{{ c.reopened_by.username }}: {{ c.reopen_reason }}{% else %}—{% endif %}</td></tr>
+{% empty %}<tr><td colspan="8" class="text-center text-muted py-3">—</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}
+{% block scripts %}<script>(function(){var c=document.getElementById("id_counted"),e=parseFloat(document.getElementById("expected").dataset.v)||0,d=document.getElementById("diff");
+function upd(){if(!c.value){d.textContent="—";return}var v=parseFloat(c.value)-e;d.textContent=v.toFixed(2);d.className="form-control bg-light fw-bold "+(v<0?"text-danger":v>0?"text-success":"")}
+document.querySelectorAll(".deno").forEach(function(i){i.addEventListener("input",function(){var s=0;document.querySelectorAll(".deno").forEach(function(x){s+=(parseInt(x.value)||0)*parseInt(x.dataset.n)});c.value=s.toFixed(2);upd()})});
+c.addEventListener("input",upd);upd()})();</script>{% endblock %}

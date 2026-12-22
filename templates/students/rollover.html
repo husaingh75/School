@@ -1,0 +1,49 @@
+{% extends "base.html" %}{% load i18n ui %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between gap-2 mb-3"><h4 class="mb-0"><i class="bi bi-arrow-repeat"></i> {% trans "Term rollover" %}</h4></div>
+<div class="alert alert-light border small"><i class="bi bi-info-circle"></i> {% trans "Copy students from one term to another. Choose what happens to each student's account (ledger), filter the students, preview, then confirm. Students already in the target term are skipped, so running it twice is safe." %}</div>
+<form method="post" id="rollform">{% csrf_token %}
+<div class="row g-3">
+ <div class="col-lg-5"><div class="card h-100"><div class="card-header">1. {% trans "Terms and date" %}</div><div class="card-body row g-3">
+  <div class="col-md-6"><label class="form-label">{% trans "From term" %} <span class="text-danger">*</span></label><select name="source" class="form-select" required>{% for t in terms %}<option value="{{ t.pk }}" {% if source and t.pk == source.pk %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+  <div class="col-md-6"><label class="form-label">{% trans "To term" %} <span class="text-danger">*</span></label><select name="target" class="form-select" required><option value="">---------</option>{% for t in terms %}<option value="{{ t.pk }}" {% if target and t.pk == target.pk %}selected{% endif %}>{{ t }}</option>{% endfor %}</select>
+   {% if not target %}<div class="form-text"><a href="{% url 'settings' 'terms' %}">{% trans "Add the new term in Settings first" %}</a></div>{% endif %}</div>
+  <div class="col-md-6"><label class="form-label">{% trans "Start date in the new term" %}</label><input type="date" name="start" value="{{ start|date:'Y-m-d' }}" class="form-control"><div class="form-text">{% trans "Used as the enrollment date of new ledgers and the date of copied fees." %}</div></div>
+ </div></div></div>
+ <div class="col-lg-7"><div class="card h-100"><div class="card-header">2. {% trans "Transfer mode" %}</div><div class="card-body">
+  {% for k, m in modes.items %}<div class="form-check mb-2 p-2 border rounded {% if mode == k %}border-primary{% endif %}"><input class="form-check-input ms-0 me-2" type="radio" name="mode" value="{{ k }}" id="mode-{{ k }}" {% if mode == k %}checked{% endif %}>
+   <label class="form-check-label fw-semibold" for="mode-{{ k }}">{{ m.label }}</label><div class="small text-muted">{{ m.help }}</div></div>{% endfor %}
+ </div></div></div>
+ <div class="col-12"><div class="card"><div class="card-header">3. {% trans "Which students" %} <span class="text-muted small">({% trans "empty = all" %})</span></div><div class="card-body"><div class="row g-2 align-items-end">
+  {% if ux.multi_section %}{% ms "section" _("Section") sections sel.section %}{% endif %}
+  {% ms "grade" _("Grade level") grades sel.grade %}
+  {% ms "status" _("Status") statuses sel.status %}
+  <div class="col-md-2"><label class="form-label small text-muted mb-0">{% trans "Bus" %}</label><select name="bus" class="form-select"><option value="">{% trans "Bus: all" %}</option><option value="1" {% if bus == '1' %}selected{% endif %}>{% trans "Bus subscribers" %}</option><option value="0" {% if bus == '0' %}selected{% endif %}>{% trans "No bus" %}</option></select></div>
+  {% ms "bus_number" _("Bus number") bus_numbers sel.bus_number %}
+  <div class="col-auto"><button class="btn btn-primary" name="action" value="preview"><i class="bi bi-eye"></i> {% trans "Preview" %}</button></div>
+ </div></div></div></div>
+</div>
+{% if pv %}
+<div class="card mt-3 border-primary"><div class="card-header bg-primary-subtle">4. {% trans "Preview" %}: {{ pv.mode.label }} — {{ source }} → {{ target }}</div><div class="card-body">
+ <div class="row g-3 mb-3">
+  <div class="col-6 col-md-3"><div class="kpi" style="--c:#1f4e79"><div class="label">{% trans "Matching students" %}</div><div class="value">{{ pv.total }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="kpi" style="--c:#12b76a"><div class="label">{% trans "Will be copied" %}</div><div class="value">{{ pv.todo|length }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="kpi" style="--c:#f79009"><div class="label">{% trans "Skipped (already there)" %}</div><div class="value">{{ pv.skip|length }}</div></div></div>
+  {% if pv.mode.key == 'fees' %}<div class="col-6 col-md-3"><div class="kpi" style="--c:#0ba5ec"><div class="label">{% trans "Fees copied" %}</div><div class="value fs-6">{{ pv.money.tuition|money }} + {{ pv.money.bus|money }} + {{ pv.money.charges|money }}</div><div class="small text-muted">{% trans "Tuition" %} + {% trans "Bus" %} + {% trans "Other fees" %}</div></div></div>{% endif %}
+ </div>
+ <div class="row g-3 mb-2 small">{% if pv.by_grade %}<div class="col-md-6"><strong>{% trans "By grade level" %}:</strong> {% for g, n in pv.by_grade %}<span class="badge text-bg-light border">{{ g }}: {{ n }}</span> {% endfor %}</div>{% endif %}
+  {% if pv.by_section and ux.multi_section %}<div class="col-md-6"><strong>{% trans "By section" %}:</strong> {% for g, n in pv.by_section %}<span class="badge text-bg-light border">{{ g }}: {{ n }}</span> {% endfor %}</div>{% endif %}</div>
+ {% if pv.todo %}<div class="table-responsive" style="max-height:420px"><table class="table table-sm align-middle mb-2"><thead class="sticky-top bg-body"><tr><th style="width:2rem"><input type="checkbox" class="form-check-input" data-select-all checked aria-label="{% trans 'Select all' %}"></th><th>{% trans "Student ID" %}</th><th>{% trans "Full name" %}</th><th>{% trans "Grade level" %}</th>{% if ux.multi_section %}<th>{% trans "Section" %}</th>{% endif %}<th class="num">{% trans "Base tuition fee" %}</th><th class="num">{% trans "Bus fee" %}</th></tr></thead><tbody>
+ {% for s in pv.todo %}<tr><td><input type="checkbox" class="form-check-input" name="ids" value="{{ s.pk }}" data-row-check checked aria-label="{{ s.full_name }}"></td><td>{{ s.code }}</td><td>{{ s.full_name }}</td><td>{{ s.grade }}</td>{% if ux.multi_section %}<td class="small">{{ s.section }}</td>{% endif %}<td class="num">{{ s.base_tuition|money }}</td><td class="num">{% if s.bus_enabled %}{{ s.bus_fee|money }}{% endif %}</td></tr>{% endfor %}
+ </tbody></table></div>{% endif %}
+ {% if pv.skip %}<details class="mb-3"><summary class="small">{% trans "Skipped students" %} ({{ pv.skip|length }})</summary><ul class="small mb-0">{% for s, why in pv.skip %}<li>{{ s.code }} - {{ s.full_name }}: {{ why }}</li>{% endfor %}</ul></details>{% endif %}
+ {% if pv.todo %}<div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="confirm" value="1" id="confirm"><label class="form-check-label" for="confirm">{% blocktrans with n=pv.todo|length %}I confirm copying the selected students ({{ n }}) to the target term.{% endblocktrans %}</label></div>
+ <button class="btn btn-success" name="action" value="run"><i class="bi bi-check2-circle"></i> {% trans "Run the rollover" %}</button>{% else %}<div class="text-muted">{% trans "Nothing to copy." %}</div>{% endif %}
+</div></div>{% endif %}
+</form>
+<div class="card mt-3"><div class="card-header"><i class="bi bi-clock-history"></i> {% trans "Previous rollovers" %}</div><div class="table-responsive"><table class="table table-sm align-middle mb-0">
+ <thead><tr><th>{% trans "Date" %}</th><th>{% trans "From term" %}</th><th>{% trans "To term" %}</th><th>{% trans "Transfer mode" %}</th><th class="num">{% trans "Students copied" %}</th><th class="num">{% trans "Skipped" %}</th><th>{% trans "User" %}</th><th></th></tr></thead><tbody>
+ {% for r in history %}<tr><td>{{ r.created_at|date }}</td><td>{{ r.source_term }}</td><td>{{ r.target_term }}</td><td>{% for k, m in modes.items %}{% if k == r.mode %}{{ m.label }}{% endif %}{% endfor %}</td><td class="num">{{ r.processed }}</td><td class="num">{{ r.skipped }}</td><td>{{ r.created_by.username|default:"—" }}</td>
+  <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{% url 'rollover_detail' r.pk %}">{% trans "Details" %}</a>{% if r.undone_at %} <span class="badge text-bg-light">{% trans "Undone" %}</span>{% endif %}</td></tr>
+ {% empty %}<tr><td colspan="8" class="text-center text-muted py-3">{% trans "No rollovers yet." %}</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

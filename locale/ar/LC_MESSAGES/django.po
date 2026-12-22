@@ -1,0 +1,2882 @@
+#
+msgid ""
+msgstr ""
+"Language: ar\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
+
+msgid ""
+"%(k)s kept because receivables or other fees were already recorded on them."
+msgstr "تم الإبقاء على %(k)s لأنه سُجّل عليها تحصيل أو رسوم أخرى."
+
+msgid "%(n)s expenses updated."
+msgstr "تم تحديث %(n)s مصروف."
+
+msgid ""
+"%(n)s students updated. You can undo this operation from the Students "
+"screen."
+msgstr "تم تحديث %(n)s طالب. يمكنك التراجع من شاشة الطلاب."
+
+msgid "%(s)s outside your sections were left unchanged."
+msgstr "%(s)s خارج أقسامك لم يتم تعديلهم."
+
+msgid "(administrators can do everything)"
+msgstr "(مدير النظام يملك كل الصلاحيات)"
+
+msgid "(no bus number)"
+msgstr "(بدون رقم أتوبيس)"
+
+msgid "0 = same as the system font size"
+msgstr "0 = نفس حجم خط النظام"
+
+msgid "A cash box cannot receive non-cash payment methods."
+msgstr "الخزينة النقدية لا تستقبل طرق الدفع غير النقدية."
+
+msgid "A cashbox with this name already exists."
+msgstr "توجد خزينة بنفس الاسم."
+
+msgid "A fully settled advance is closed."
+msgstr "العهدة التي تمت تصفيتها بالكامل تُغلق."
+
+msgid "A rejected transfer cannot be edited."
+msgstr "لا يمكن تعديل تحويل مرفوض."
+
+msgid ""
+"A role bundles permissions (for example Accountant). Assign roles to users "
+"in Settings → Users. Use the shield icon there for extra per-user "
+"permissions."
+msgstr ""
+"الدور يجمع صلاحيات (مثل: محاسب). عيّن الأدوار للمستخدمين من الإعدادات ← "
+"المستخدمون، واستخدم أيقونة الدرع هناك لصلاحيات إضافية لمستخدم محدد."
+
+msgid "A role with this name already exists."
+msgstr "يوجد دور بهذا الاسم مسبقاً."
+
+msgid ""
+"A separate account is opened for the new term with every amount at zero. The"
+" old term's account is not touched."
+msgstr ""
+"يُفتح حساب مستقل للفصل الدراسي الجديد وكل المبالغ فيه صفر. حساب الفصل "
+"الدراسي القديم لا يتغير."
+
+msgid ""
+"A separate account is opened for the new term with the same tuition, bus fee"
+" and other fees. Discounts and receivables are not copied."
+msgstr ""
+"يُفتح حساب مستقل للفصل الدراسي الجديد بنفس المصروفات الدراسية ورسوم الأتوبيس"
+" والرسوم الأخرى. لا تُنسخ الخصومات ولا التحصيلات."
+
+msgid ""
+"A shortage or overage found at closing adjusts the book balance to the "
+"counted cash."
+msgstr ""
+"العجز أو الزيادة عند الإقفال يعدّل الرصيد الدفتري ليساوي النقدية المجرودة."
+
+msgid "A void receivable cannot be edited."
+msgstr "لا يمكن تعديل تحصيل ملغى."
+
+msgid "A4"
+msgstr "A4"
+
+msgid "Academic terms"
+msgstr "الفصول الدراسية"
+
+msgid "Academic year"
+msgstr "العام الدراسي"
+
+msgid "Academic year "
+msgstr "العام الدراسي"
+
+msgid "Academic years"
+msgstr "الأعوام الدراسية"
+
+msgid "Accent colour"
+msgstr "اللون المميز"
+
+msgid "Account"
+msgstr "الحساب"
+
+msgid "Action"
+msgstr "الإجراء"
+
+msgid "Active"
+msgstr "نشط"
+
+msgid "Active days"
+msgstr "أيام العمل"
+
+msgid "Actual"
+msgstr "الفعلي"
+
+msgid "Add"
+msgstr "إضافة"
+
+msgid "Add a fee to each student"
+msgstr "إضافة رسوم لكل طالب"
+
+msgid "Add an extra charge (uniform, books, registration form…)"
+msgstr "إضافة رسوم إضافية (زي مدرسي، كتب، استمارة تسجيل…)"
+
+msgid "Add font"
+msgstr "إضافة الخط"
+
+msgid "Add line"
+msgstr "إضافة سطر"
+
+msgid "Add new"
+msgstr "إضافة جديد"
+
+msgid "Add the new term in Settings first"
+msgstr "أضف الفصل الدراسي الجديد من الإعدادات أولاً"
+
+msgid "Address"
+msgstr "العنوان"
+
+msgid "Administration"
+msgstr "الإدارة"
+
+msgid "Administrator"
+msgstr "مدير النظام"
+
+msgid "Advance issued"
+msgstr "سلفة مصروفة"
+
+msgid "Advance received"
+msgstr "سلفة مستلمة"
+
+msgid "Advance returned"
+msgstr "سلفة مردودة"
+
+msgid "Advance saved."
+msgstr "تم حفظ العهدة."
+
+msgid "Advance settlements"
+msgstr "تصفية العهد"
+
+msgid "Advances"
+msgstr "العُهد"
+
+msgid "Advances (issue)"
+msgstr "العُهد (صرف)"
+
+msgid "Advances (petty cash)"
+msgstr "العُهد (صرف عهدة)"
+
+msgid "Advances held"
+msgstr "العُهد القائمة"
+
+msgid "Advances held by users"
+msgstr "العُهد لدى المستخدمين"
+
+msgid "Advances issued"
+msgstr "العُهد المصروفة"
+
+msgid "Advances returned"
+msgstr "العُهد المرتجعة"
+
+msgid "Ageing"
+msgstr "العمر"
+
+msgid "Ageing (days since last payment)"
+msgstr "العمر (أيام منذ آخر سداد)"
+
+msgid "All"
+msgstr "الكل"
+
+msgid "All buses"
+msgstr "كل الأتوبيسات"
+
+msgid "All filtered results"
+msgstr "كل نتائج الفلتر"
+
+msgid "All grade levels"
+msgstr "كل المراحل"
+
+msgid "All payment methods"
+msgstr "كل طرق الدفع"
+
+msgid "All reports"
+msgstr "كل التقارير"
+
+msgid "All sections"
+msgstr "كل الأقسام"
+
+msgid "All statuses"
+msgstr "كل الحالات"
+
+msgid "All terms"
+msgstr "كل الفصول"
+
+msgid "Allocate the amount"
+msgstr "توزيع المبلغ"
+
+msgid "Allocations (at least one amount)"
+msgstr "التوزيع (مبلغ واحد على الأقل)"
+
+msgid "Allow"
+msgstr "سماح"
+
+msgid "Allow with a warning"
+msgstr "السماح مع تحذير"
+
+msgid "Allowed"
+msgstr "مسموح"
+
+msgid "Alternative phone"
+msgstr "هاتف بديل"
+
+msgid "Always required"
+msgstr "إجباري دائماً"
+
+msgid "Amount"
+msgstr "المبلغ"
+
+msgid "Amount due"
+msgstr "المبلغ المستحق"
+
+msgid "Amount must be greater than zero."
+msgstr "يجب أن يكون المبلغ أكبر من صفر."
+
+msgid "Amounts cannot be negative."
+msgstr "لا يمكن أن تكون المبالغ سالبة."
+
+msgid "Annual balance"
+msgstr "الرصيد السنوي"
+
+msgid "Annual statement"
+msgstr "كشف الحساب السنوي"
+
+msgid "Annual summary"
+msgstr "الملخص السنوي"
+
+msgid "Annual summary report"
+msgstr "تقرير الملخص السنوي"
+
+msgid "Annual total"
+msgstr "الإجمالي السنوي"
+
+msgid "Appearance & formats"
+msgstr "المظهر والتنسيقات"
+
+msgid "Applies to all amounts on screens, printouts and Excel exports."
+msgstr "يُطبَّق على كل المبالغ في الشاشات والطباعة وملفات Excel."
+
+msgid "Apply"
+msgstr "تطبيق"
+
+msgid "Apply this change?"
+msgstr "تطبيق هذا التغيير؟"
+
+msgid "Arrears"
+msgstr "المتأخرات"
+
+msgid "Arrears ageing"
+msgstr "أعمار المتأخرات"
+
+msgid "Arrears report"
+msgstr "تقرير المتأخرات"
+
+msgid "Assign a revenue item to existing expenses"
+msgstr "تعيين بند إيراد للمصروفات الحالية"
+
+msgid "Assigned collector"
+msgstr "المحصّل المسؤول"
+
+msgid "Attachments"
+msgstr "المرفقات"
+
+msgid "Audit log"
+msgstr "سجل التدقيق"
+
+msgid "Automatic"
+msgstr "تلقائي"
+
+msgid "Automatic backups to keep"
+msgstr "عدد النسخ التلقائية المحفوظة"
+
+msgid "Automatic daily backup"
+msgstr "نسخ احتياطي يومي تلقائي"
+
+msgid "Available to settle"
+msgstr "المتاح للتصفية"
+
+msgid "Average receipt"
+msgstr "متوسط الإيصال"
+
+msgid "Back"
+msgstr "رجوع"
+
+msgid "Backup & restore"
+msgstr "النسخ الاحتياطي والاستعادة"
+
+msgid "Balance"
+msgstr "الرصيد"
+
+msgid "Balance at"
+msgstr "الرصيد في تاريخ"
+
+msgid "Balance details"
+msgstr "تفاصيل الأرصدة"
+
+msgid "Balances"
+msgstr "الأرصدة"
+
+msgid "Balances screen"
+msgstr "شاشة الأرصدة"
+
+msgid "Balances, rates and arrears are cumulative; flows use the period."
+msgstr "الأرصدة والنسب والمتأخرات تراكمية، والحركات حسب الفترة المختارة."
+
+msgid "Bank & wallets"
+msgstr "البنوك والمحافظ"
+
+msgid "Bank account"
+msgstr "حساب بنكي"
+
+msgid "Bank transfer & mobile wallets"
+msgstr "التحويل البنكي والمحافظ الإلكترونية"
+
+msgid "Base tuition fee"
+msgstr "المصروفات الأساسية"
+
+msgid "Best day"
+msgstr "أفضل يوم"
+
+msgid "Best month"
+msgstr "أفضل شهر"
+
+msgid "Birth date"
+msgstr "تاريخ الميلاد"
+
+msgid "Block the operation"
+msgstr "منع العملية"
+
+msgid "Book is full"
+msgstr "الدفتر مكتمل"
+
+msgid "Book number"
+msgstr "رقم الدفتر"
+
+msgid "Breakdown"
+msgstr "التفصيل"
+
+msgid "Budget"
+msgstr "الموازنة"
+
+msgid "Budget vs actual"
+msgstr "الموازنة مقابل الفعلي"
+
+msgid "Bulk operation undone: %(n)s students restored."
+msgstr "تم التراجع عن التعديل الجماعي: استُعيد %(n)s طالب."
+
+msgid "Bulk update students"
+msgstr "تعديل جماعي للطلاب"
+
+msgid "Bulk update — preview"
+msgstr "تعديل جماعي — معاينة"
+
+msgid "Bus"
+msgstr "الأتوبيس"
+
+msgid "Bus (system)"
+msgstr "أتوبيس (نظام)"
+
+msgid "Bus arrears"
+msgstr "متأخرات الأتوبيس"
+
+msgid "Bus discount"
+msgstr "خصم الأتوبيس"
+
+msgid "Bus fee"
+msgstr "رسوم الأتوبيس"
+
+msgid "Bus fees collected"
+msgstr "رسوم الأتوبيس المحصلة"
+
+msgid "Bus fees due"
+msgstr "رسوم الأتوبيس المستحقة"
+
+msgid "Bus number"
+msgstr "رقم الأتوبيس"
+
+msgid "Bus payment arrears"
+msgstr "متأخرات سداد الأتوبيس"
+
+msgid "Bus review"
+msgstr "مراجعة الأتوبيس"
+
+msgid "Bus start date"
+msgstr "تاريخ بدء الأتوبيس"
+
+msgid "Bus start date cannot be before the enrollment date."
+msgstr "تاريخ بدء الأتوبيس لا يمكن أن يسبق تاريخ الالتحاق."
+
+msgid "Bus subscribers"
+msgstr "مشتركو الأتوبيس"
+
+msgid "Bus subscribers card"
+msgstr "بطاقة مشتركي الأتوبيس"
+
+msgid "Bus subscription"
+msgstr "اشتراك الأتوبيس"
+
+msgid "Bus summary"
+msgstr "ملخص الأتوبيس"
+
+msgid "Bus: all"
+msgstr "الأتوبيس: الكل"
+
+msgid "By bus number"
+msgstr "حسب رقم الأتوبيس"
+
+msgid "By cashier"
+msgstr "حسب الكاشير"
+
+msgid "By category"
+msgstr "حسب الفئة"
+
+msgid "By day"
+msgstr "حسب اليوم"
+
+msgid "By fee category"
+msgstr "حسب فئة الرسوم"
+
+msgid "By grade level"
+msgstr "حسب المرحلة الدراسية"
+
+msgid "By payment method"
+msgstr "حسب طريقة الدفع"
+
+msgid "By section"
+msgstr "حسب القسم"
+
+msgid "Cancel"
+msgstr "إلغاء"
+
+msgid "Cash"
+msgstr "نقدي"
+
+msgid "Cash (requires a cashier)"
+msgstr "نقدي (يتطلب أمين صندوق)"
+
+msgid "Cash control & security"
+msgstr "الرقابة النقدية والأمان"
+
+msgid "Cash count & closing"
+msgstr "الجرد والإقفال اليومي"
+
+msgid "Cash count adjustment"
+msgstr "تسوية جرد"
+
+msgid "Cash count differences"
+msgstr "فروق الجرد"
+
+msgid "Cash receivables collected by this cashier's user land here."
+msgstr "التحصيلات النقدية لمستخدم هذا الكاشير تدخل هذه الخزينة."
+
+msgid "Cash received"
+msgstr "النقدية المستلمة"
+
+msgid "Cash returned to cashier"
+msgstr "النقدية المرتدة للصندوق"
+
+msgid "Cash returned to the cashbox"
+msgstr "النقدية المرتجعة للخزينة"
+
+msgid "Cashbox"
+msgstr "الخزينة"
+
+msgid "Cashbox %(b)s is closed up to %(d)s. Reopen that day first."
+msgstr "الخزينة %(b)s مُقفلة حتى %(d)s. أعد فتح ذلك اليوم أولاً."
+
+msgid "Cashbox balances"
+msgstr "أرصدة الخزائن"
+
+msgid "Cashbox balances & ledgers"
+msgstr "أرصدة الخزائن وكشوفها"
+
+msgid "Cashbox total"
+msgstr "إجمالي الخزائن"
+
+msgid "Cashbox transfers"
+msgstr "التحويلات بين الخزائن"
+
+msgid "Cashboxes"
+msgstr "الخزائن"
+
+msgid "Cashier"
+msgstr "أمين الصندوق"
+
+msgid "Cashier day sheet"
+msgstr "كشف يومية الكاشير"
+
+msgid "Cashier name"
+msgstr "اسم أمين الصندوق"
+
+msgid "Cashier performance"
+msgstr "أداء الكاشير"
+
+msgid "Cashier signature"
+msgstr "توقيع الكاشير"
+
+msgid "Cashier till"
+msgstr "خزينة كاشير"
+
+msgid "Cashier transfers"
+msgstr "التحويلات بين الصناديق"
+
+msgid "Cashiers"
+msgstr "أمناء الصندوق"
+
+msgid "Cashiers (cash)"
+msgstr "أمناء الصندوق (نقدي)"
+
+msgid "Category"
+msgstr "الفئة"
+
+msgid "Change"
+msgstr "التغيير"
+
+msgid "Change a user's password"
+msgstr "تغيير كلمة مرور مستخدم"
+
+msgid "Change password"
+msgstr "تغيير كلمة المرور"
+
+msgid "Changes"
+msgstr "التغييرات"
+
+msgid ""
+"Changing the opening balance changes every balance of this cashbox; it is "
+"recorded in the audit log."
+msgstr ""
+"تغيير الرصيد الافتتاحي يغيّر كل أرصدة هذه الخزينة ويُسجَّل في سجل التدقيق."
+
+msgid "Charge added."
+msgstr "تمت إضافة الرسوم."
+
+msgid "Charges"
+msgstr "الرسوم"
+
+msgid "Check the section settings."
+msgstr "راجع إعدادات الأقسام."
+
+msgid "Choose a fee item, an amount above zero and a date."
+msgstr "اختر بند رسوم ومبلغاً أكبر من صفر وتاريخاً."
+
+msgid "Choose a transfer mode."
+msgstr "اختر طريقة النقل."
+
+msgid "Choose a user"
+msgstr "اختر مستخدماً"
+
+msgid "Choose a user."
+msgstr "اختر مستخدماً."
+
+msgid "Choose a valid date."
+msgstr "اختر تاريخاً صحيحاً."
+
+msgid "Choose a value."
+msgstr "اختر قيمة."
+
+msgid "Choose an Excel file first."
+msgstr "اختر ملف إكسل أولاً."
+
+msgid "Choose the field to change."
+msgstr "اختر الحقل المطلوب تعديله."
+
+msgid "Choose the revenue item."
+msgstr "اختر بند الإيراد."
+
+msgid "Choose the source term and the target term."
+msgstr "اختر الفصل الدراسي المصدر والفصل الدراسي الهدف."
+
+msgid "Choose two different cashboxes."
+msgstr "اختر خزينتين مختلفتين."
+
+msgid "Choose two different cashiers."
+msgstr "اختر أمينَي صندوق مختلفين."
+
+msgid "Choose valid colours."
+msgstr "اختر ألواناً صحيحة."
+
+msgid "Clear"
+msgstr "مسح"
+
+msgid "Click a remaining balance to fill that category."
+msgstr "اضغط على الرصيد المتبقي لتعبئة الفئة."
+
+msgid "Close"
+msgstr "إغلاق"
+
+msgid "Close day"
+msgstr "إقفال اليوم"
+
+msgid "Closed"
+msgstr "مُقفل"
+
+msgid "Closed by"
+msgstr "أقفله"
+
+msgid "Closed today"
+msgstr "مُقفل اليوم"
+
+msgid "Closing balance"
+msgstr "رصيد آخر المدة"
+
+msgid ""
+"Closing locks the day: receivables, expenses and transfers on or before this"
+" date can no longer be added or changed for this cashbox unless the day is "
+"reopened."
+msgstr ""
+"الإقفال يقفل اليوم: لا يمكن إضافة أو تعديل تحصيلات أو مصروفات أو تحويلات "
+"لهذه الخزينة في هذا التاريخ أو قبله إلا بعد إعادة فتح اليوم."
+
+msgid "Closings"
+msgstr "عدد الإقفالات"
+
+msgid "Code"
+msgstr "الكود"
+
+msgid "Collected"
+msgstr "المحصّل"
+
+msgid "Collection progress"
+msgstr "تقدّم التحصيل"
+
+msgid "Collection rate"
+msgstr "نسبة التحصيل"
+
+msgid "Collection rate %"
+msgstr "نسبة التحصيل %"
+
+msgid "Collection rate per grade"
+msgstr "نسبة التحصيل لكل مرحلة"
+
+msgid "Collection rate per section"
+msgstr "نسبة التحصيل لكل قسم"
+
+msgid "Collections"
+msgstr "التحصيلات"
+
+msgid "Collections vs expenses"
+msgstr "التحصيلات مقابل المصروفات"
+
+msgid "Collections vs expenses (last 6 months)"
+msgstr "التحصيل مقابل المصروفات (آخر 6 شهور)"
+
+msgid "Collections vs expenses trend"
+msgstr "اتجاه التحصيلات مقابل المصروفات"
+
+msgid "Collector"
+msgstr "المحصّل"
+
+msgid "Colour theme"
+msgstr "ألوان القوائم (الثيم)"
+
+msgid "Comparison"
+msgstr "مقارنة"
+
+msgid "Confirm"
+msgstr "تأكيد"
+
+msgid "Confirm / reject transfers"
+msgstr "تأكيد / رفض التحويلات"
+
+msgid "Confirm and apply"
+msgstr "تأكيد وتطبيق"
+
+msgid "Confirmed"
+msgstr "مؤكد"
+
+msgid "Copied"
+msgstr "تم النسخ"
+
+msgid "Copy"
+msgstr "نسخ"
+
+msgid ""
+"Copy students from one term to another. Choose what happens to each "
+"student's account (ledger), filter the students, preview, then confirm. "
+"Students already in the target term are skipped, so running it twice is "
+"safe."
+msgstr ""
+"انسخ الطلاب من فصل دراسي إلى آخر. اختر ماذا يحدث لحساب كل طالب، وحدد الطلاب "
+"بالفلاتر، ثم راجع المعاينة وأكّد. الطالب الموجود بالفعل في الفصل الدراسي "
+"الهدف يتم تخطيه، لذلك التشغيل مرتين آمن."
+
+msgid "Could not load this widget."
+msgstr "تعذر تحميل هذا العنصر."
+
+msgid "Count"
+msgstr "العدد"
+
+msgid "Count & close day"
+msgstr "جرد وإقفال اليوم"
+
+msgid "Count adjustments"
+msgstr "تسويات الجرد"
+
+msgid "Count by denomination (optional)"
+msgstr "الجرد حسب الفئات (اختياري)"
+
+msgid "Counted cash"
+msgstr "النقدية المجرودة"
+
+msgid ""
+"Create a role, tick what it may do, then assign the role to users in "
+"Settings → Users."
+msgstr ""
+"أنشئ دوراً وحدد صلاحياته ثم عيّنه للمستخدمين من الإعدادات ← المستخدمون."
+
+msgid ""
+"Create at least one category of type Expense first (Fee & expense categories"
+" tab)."
+msgstr ""
+"أنشئ فئة واحدة على الأقل من نوع مصروف أولاً (تبويب فئات الرسوم والمصروفات)."
+
+msgid "Created by"
+msgstr "أنشئ بواسطة"
+
+msgid ""
+"Creates a consistent copy of the entire database in one file. Keep copies on"
+" a USB drive or cloud storage."
+msgstr ""
+"ينشئ نسخة متسقة من كامل قاعدة البيانات في ملف واحد. احتفظ بنسخ على فلاش أو "
+"تخزين سحابي."
+
+msgid "Currency code"
+msgstr "رمز العملة"
+
+msgid "Currency symbol"
+msgstr "رمز العملة المختصر"
+
+msgid "Current"
+msgstr "الحالي"
+
+msgid "Custodian (user)"
+msgstr "صاحب العهدة (مستخدم)"
+
+msgid "Custom colours"
+msgstr "ألوان مخصصة"
+
+msgid "Custom fonts"
+msgstr "الخطوط المضافة"
+
+msgid "Daily results"
+msgstr "النتائج اليومية"
+
+msgid "Daily summary"
+msgstr "الملخص اليومي"
+
+msgid "Daily summary report"
+msgstr "تقرير الملخص اليومي"
+
+msgid "Dark / light mode"
+msgstr "الوضع الداكن / الفاتح"
+
+msgid "Dashboard"
+msgstr "لوحة التحكم"
+
+msgid "Dashboard widgets"
+msgstr "عناصر لوحة التحكم"
+
+msgid "Data scope & display"
+msgstr "نطاق البيانات والعرض"
+
+msgid "Database restored successfully. Please sign in again."
+msgstr "تمت استعادة قاعدة البيانات بنجاح. يرجى تسجيل الدخول مجدداً."
+
+msgid "Date"
+msgstr "التاريخ"
+
+msgid "Date format"
+msgstr "تنسيق التاريخ"
+
+msgid "Day"
+msgstr "اليوم"
+
+msgid "Day %(d)s closed for %(b)s."
+msgstr "تم إقفال يوم %(d)s لخزينة %(b)s."
+
+msgid "Day %(d)s reopened for %(b)s."
+msgstr "تمت إعادة فتح يوم %(d)s لخزينة %(b)s."
+
+msgid "Day sheet"
+msgstr "كشف اليوم"
+
+msgid "Day summary"
+msgstr "ملخص اليوم"
+
+msgid "Days"
+msgstr "الأيام"
+
+msgid "Days since start"
+msgstr "أيام منذ البدء"
+
+msgid "Dear"
+msgstr "السيد/ة"
+
+msgid ""
+"Dear %(g)s, the outstanding balance of %(s)s (%(c)s) is %(a)s %(cur)s. Thank"
+" you. %(school)s"
+msgstr ""
+"السيد/ة %(g)s، الرصيد المستحق على %(s)s (%(c)s) هو %(a)s %(cur)s. شكراً لكم."
+" %(school)s"
+
+msgid "Decided by"
+msgstr "تم القرار بواسطة"
+
+msgid "Decimal places for amounts"
+msgstr "عدد الخانات العشرية للمبالغ"
+
+msgid "Decision note"
+msgstr "ملاحظة القرار"
+
+msgid "Default"
+msgstr "افتراضي"
+
+msgid "Default amount"
+msgstr "المبلغ الافتراضي"
+
+msgid "Default for new students"
+msgstr "افتراضي للطلاب الجدد"
+
+msgid "Default from the expense item"
+msgstr "افتراضي من بند المصروف"
+
+msgid "Default section"
+msgstr "القسم الافتراضي"
+
+msgid "Default section for new students"
+msgstr "القسم الافتراضي للطلاب الجدد"
+
+msgid "Default tuition"
+msgstr "المصروفات الافتراضية"
+
+msgid "Delete"
+msgstr "حذف"
+
+msgid "Delete its settlements first."
+msgstr "احذف تصفياتها أولاً."
+
+msgid "Delete student"
+msgstr "حذف الطالب"
+
+msgid "Delete this item?"
+msgstr "حذف هذا العنصر؟"
+
+msgid "Delete this receivable?"
+msgstr "حذف هذه الدفعة؟"
+
+msgid "Delete this student permanently?"
+msgstr "حذف هذا الطالب نهائياً؟"
+
+msgid "Deleted."
+msgstr "تم الحذف."
+
+msgid "Deny"
+msgstr "منع"
+
+msgid "Description"
+msgstr "البيان"
+
+msgid "Details"
+msgstr "التفاصيل"
+
+msgid "Difference"
+msgstr "الفرق"
+
+msgid "Discount"
+msgstr "خصم"
+
+msgid "Discount amount"
+msgstr "مبلغ الخصم"
+
+msgid "Discount cannot exceed the base tuition."
+msgstr "لا يمكن أن يتجاوز الخصم المصروفات الأساسية."
+
+msgid "Discounts"
+msgstr "الخصومات"
+
+msgid "Download backup"
+msgstr "تنزيل النسخة"
+
+msgid "Download full backup"
+msgstr "تنزيل نسخة احتياطية كاملة"
+
+msgid ""
+"Download the template, fill it offline, then upload it. Existing students "
+"(same ID) are updated."
+msgstr ""
+"نزّل النموذج واملأه ثم ارفعه. الطلاب الموجودون (نفس الرقم) يتم تحديثهم."
+
+msgid ""
+"Each cashier has a till cashbox; set its opening balance in Settings → "
+"Cashboxes."
+msgstr "لكل كاشير خزينة؛ اضبط رصيدها الافتتاحي من الإعدادات ← الخزائن."
+
+msgid ""
+"Each line needs a category, an item of that category and an amount above "
+"zero."
+msgstr "كل سطر يحتاج فئة وبنداً تابعاً لها ومبلغاً أكبر من صفر."
+
+msgid "Edit"
+msgstr "تعديل"
+
+msgid "Edit advance"
+msgstr "تعديل عهدة"
+
+msgid "Edit cashier transfer"
+msgstr "تعديل تحويل"
+
+msgid "Edit entries in a locked period"
+msgstr "تعديل القيود في فترة مقفلة"
+
+msgid "Edit expense"
+msgstr "تعديل مصروف"
+
+msgid "Edit receipt book"
+msgstr "تعديل دفتر إيصالات"
+
+msgid "Edit receivable"
+msgstr "تعديل التحصيل"
+
+msgid "Edit role"
+msgstr "تعديل دور"
+
+msgid "Edit student"
+msgstr "تعديل بيانات طالب"
+
+msgid "Edit transfer"
+msgstr "تعديل التحويل"
+
+msgid "Email"
+msgstr "البريد الإلكتروني"
+
+msgid "Empty = general / shared"
+msgstr "فارغ = عام / مشترك"
+
+msgid "End date"
+msgstr "تاريخ النهاية"
+
+msgid "Ending number must be ≥ starting number."
+msgstr "رقم النهاية يجب أن يكون أكبر من أو يساوي البداية."
+
+msgid "Ending receipt no."
+msgstr "رقم الإيصال الأخير"
+
+msgid "Enrollment start date"
+msgstr "تاريخ بدء الالتحاق"
+
+msgid "Enter an amount for at least one category."
+msgstr "أدخل مبلغاً لفئة واحدة على الأقل."
+
+msgid "Enter the reason for reopening."
+msgstr "اكتب سبب إعادة الفتح."
+
+msgid "Enter the reason for voiding."
+msgstr "اكتب سبب الإلغاء."
+
+msgid "Enter the spent expenses and/or the returned cash."
+msgstr "أدخل المصروفات و/أو النقدية المرتدة."
+
+msgid ""
+"Entries dated on or before this date cannot be added, edited or deleted "
+"without the 'Edit locked period' permission."
+msgstr ""
+"لا يمكن إضافة أو تعديل أو حذف القيود في هذا التاريخ أو قبله إلا بصلاحية "
+"\"تعديل الفترة المقفلة\"."
+
+msgid "Entries on or before %(d)s are locked (Settings → Cash control)."
+msgstr "القيود في %(d)s أو قبله مقفلة (الإعدادات ← الرقابة النقدية)."
+
+msgid "Excel import & export"
+msgstr "استيراد وتصدير إكسل"
+
+msgid "Executive dashboard"
+msgstr "لوحة المؤشرات التنفيذية"
+
+msgid "Existing receivables use receipt numbers outside this range."
+msgstr "توجد تحصيلات بأرقام إيصالات خارج هذا النطاق."
+
+msgid "Existing roles"
+msgstr "الأدوار الحالية"
+
+msgid "Expected"
+msgstr "المتوقع"
+
+msgid "Expected balance"
+msgstr "الرصيد الدفتري المتوقع"
+
+msgid "Expense"
+msgstr "مصروف"
+
+msgid "Expense categories only. 0 = no budget."
+msgstr "لفئات المصروفات فقط. 0 = بدون موازنة."
+
+msgid "Expense category"
+msgstr "فئة المصروف"
+
+msgid "Expense item"
+msgstr "بند المصروف"
+
+msgid "Expense items"
+msgstr "بنود المصروفات"
+
+msgid "Expense saved."
+msgstr "تم حفظ المصروف."
+
+msgid "Expenses"
+msgstr "المصروفات"
+
+msgid "Expenses by category"
+msgstr "المصروفات حسب الفئة"
+
+msgid "Expenses list"
+msgstr "قائمة المصروفات"
+
+msgid "Expenses not linked to a revenue item"
+msgstr "مصروفات غير مرتبطة ببند إيراد"
+
+msgid "Expenses paid from the advance"
+msgstr "المصروفات المدفوعة من العهدة"
+
+msgid "Expenses that will change"
+msgstr "المصروفات التي ستتغير"
+
+msgid "Explain the shortage / overage."
+msgstr "اذكر سبب العجز / الزيادة."
+
+msgid "Export all data"
+msgstr "تصدير كل البيانات"
+
+msgid ""
+"Export everything (settings, students, receipt books, charges, payments) "
+"into one Excel file. Importing such a file adds missing records and updates "
+"existing ones; it never deletes. For an exact copy of the whole system use "
+"Backup & restore."
+msgstr ""
+"صدّر كل شيء (الإعدادات، الطلاب، دفاتر الإيصالات، الرسوم، المدفوعات) في ملف "
+"إكسل واحد. الاستيراد يضيف السجلات الناقصة ويحدّث الموجودة ولا يحذف شيئاً. "
+"للحصول على نسخة طبق الأصل استخدم النسخ الاحتياطي والاستعادة."
+
+msgid "Extra charges"
+msgstr "الرسوم الإضافية"
+
+msgid "Family balance"
+msgstr "رصيد الأسرة"
+
+msgid "Fee"
+msgstr "رسوم"
+
+msgid "Fee & expense categories"
+msgstr "فئات الرسوم والمصروفات"
+
+msgid "Fee collection"
+msgstr "تحصيل رسوم"
+
+msgid "Fee item"
+msgstr "بند الرسوم"
+
+msgid "Fee schedules"
+msgstr "جداول الرسوم"
+
+msgid "Fees copied"
+msgstr "الرسوم المنسوخة"
+
+msgid "Fees due letter"
+msgstr "خطاب مطالبة بالرسوم"
+
+msgid "Fees due letters"
+msgstr "خطابات المطالبة بالرسوم"
+
+msgid ""
+"Fees, receivables and the balance of this ledger are the same in all these "
+"terms."
+msgstr "الرسوم والتحصيلات ورصيد هذا الحساب واحدة في كل هذه الفصول الدراسية."
+
+msgid "Female"
+msgstr "أنثى"
+
+msgid "Field"
+msgstr "الحقل"
+
+msgid "Field to change"
+msgstr "الحقل المطلوب تعديله"
+
+msgid "Fill remaining"
+msgstr "تعبئة المتبقي"
+
+msgid "Filled automatically with the next number; you can change it."
+msgstr "يُملأ تلقائياً بالرقم التالي، ويمكنك تغييره."
+
+msgid "Filter"
+msgstr "تصفية"
+
+msgid "Filtered"
+msgstr "مفلتر"
+
+msgid "Finance office"
+msgstr "الإدارة المالية"
+
+msgid "Financial reports"
+msgstr "التقارير المالية"
+
+msgid "Financial setup"
+msgstr "الإعداد المالي"
+
+msgid "Financial summary"
+msgstr "الملخص المالي"
+
+msgid "Financial summary cards"
+msgstr "بطاقات الملخص المالي"
+
+msgid "Font"
+msgstr "الخط"
+
+msgid "Font added. Choose it below as the system or reports font."
+msgstr "تمت إضافة الخط. اختره بالأسفل كخط للنظام أو للتقارير."
+
+msgid "Font file (TTF, OTF, WOFF, WOFF2)"
+msgstr "ملف الخط (TTF أو OTF أو WOFF أو WOFF2)"
+
+msgid "Font name"
+msgstr "اسم الخط"
+
+msgid "For security, please change your password before continuing."
+msgstr "لأمانك، يرجى تغيير كلمة المرور قبل المتابعة."
+
+msgid "From"
+msgstr "من"
+
+msgid "From cashbox"
+msgstr "من خزينة"
+
+msgid "From cashier"
+msgstr "من أمين الصندوق"
+
+msgid "From term"
+msgstr "من الفصل الدراسي"
+
+msgid "Full Excel export / import"
+msgstr "تصدير / استيراد إكسل كامل"
+
+msgid "Full data export / import"
+msgstr "تصدير / استيراد كامل البيانات"
+
+msgid "Full name"
+msgstr "الاسم الكامل"
+
+msgid "Gender"
+msgstr "النوع"
+
+msgid "General"
+msgstr "عام"
+
+msgid "General / shared"
+msgstr "عام / مشترك"
+
+msgid "General settings"
+msgstr "الإعدادات العامة"
+
+msgid "Grade"
+msgstr "المرحلة"
+
+msgid "Grade level"
+msgstr "المرحلة / الصف"
+
+msgid "Grade levels"
+msgstr "المراحل الدراسية"
+
+msgid "Grade summary"
+msgstr "ملخص المراحل الدراسية"
+
+msgid "Grade, then name"
+msgstr "الصف ثم الاسم"
+
+msgid "Graduated"
+msgstr "متخرج"
+
+msgid "Grand total"
+msgstr "الإجمالي العام"
+
+msgid "Granted by a role"
+msgstr "ممنوحة من دور"
+
+msgid "Graphite"
+msgstr "رمادي داكن"
+
+msgid "Green"
+msgstr "أخضر"
+
+msgid "Guardian name"
+msgstr "اسم ولي الأمر"
+
+msgid "Guardian phone"
+msgstr "هاتف ولي الأمر"
+
+msgid "Half page"
+msgstr "نصف صفحة"
+
+msgid ""
+"Hidden switches disappear from filters, labels and columns; the active year "
+"/ term / the default section are applied in the background."
+msgstr ""
+"الاختيارات المخفية تختفي من الفلاتر والعناوين والأعمدة، ويُطبَّق العام / "
+"الفصل الحالي والقسم الافتراضي في الخلفية."
+
+msgid "Hide academic year"
+msgstr "إخفاء العام الدراسي"
+
+msgid "Hide section"
+msgstr "إخفاء القسم"
+
+msgid "Hide term"
+msgstr "إخفاء الفصل الدراسي"
+
+msgid "I confirm copying the selected students (%(n)s) to the target term."
+msgstr "أؤكد نسخ الطلاب المحددين (%(n)s) إلى الفصل الدراسي الهدف."
+
+msgid "IP address"
+msgstr "عنوان IP"
+
+msgid "Import"
+msgstr "استيراد"
+
+msgid ""
+"Import cancelled: nothing was saved. Fix the rows below and upload again."
+msgstr "تم إلغاء الاستيراد ولم يُحفظ شيء. صحّح الصفوف أدناه وأعد الرفع."
+
+msgid "Import finished: %(c)s added, %(u)s updated, %(s)s skipped."
+msgstr "اكتمل الاستيراد: %(c)s مضاف، %(u)s محدّث، %(s)s متخطى."
+
+msgid "Import from Excel"
+msgstr "استيراد من إكسل"
+
+msgid "Import full file"
+msgstr "استيراد الملف الكامل"
+
+msgid "Import this file into the system?"
+msgstr "استيراد هذا الملف إلى النظام؟"
+
+msgid "Inactive"
+msgstr "غير نشط"
+
+msgid "Include general expenses"
+msgstr "تضمين المصروفات العامة"
+
+msgid "Include inactive"
+msgstr "تضمين غير النشطة"
+
+msgid "Income & expenses"
+msgstr "الإيرادات والمصروفات"
+
+msgid "Income & expenses (annual)"
+msgstr "الإيرادات والمصروفات (سنوي)"
+
+msgid "Income & expenses (monthly)"
+msgstr "الإيرادات والمصروفات (شهري)"
+
+msgid "Income & expenses — annual"
+msgstr "الإيرادات والمصروفات — سنوي"
+
+msgid "Income & expenses — monthly"
+msgstr "الإيرادات والمصروفات — شهري"
+
+msgid "Income by category"
+msgstr "الإيرادات حسب الفئة"
+
+msgid "Incoming"
+msgstr "الوارد"
+
+msgid "Incoming transfers"
+msgstr "التحويلات الواردة"
+
+msgid "Independent ledger"
+msgstr "حساب مستقل"
+
+msgid "Independent ledger of this term"
+msgstr "حساب مستقل خاص بهذا الفصل الدراسي"
+
+msgid "Insufficient balance. Available: %(a)s"
+msgstr "الرصيد غير كافٍ. المتاح: %(a)s"
+
+msgid "Invalid amount."
+msgstr "مبلغ غير صالح."
+
+msgid "Invalid charge."
+msgstr "رسوم غير صالحة."
+
+msgid "Invalid returned amount."
+msgstr "مبلغ مرتد غير صالح."
+
+msgid "Invalid username or password."
+msgstr "اسم المستخدم أو كلمة المرور غير صحيحة."
+
+msgid "Invoice / receipt (PDF or image)"
+msgstr "الفاتورة / الإيصال (PDF أو صورة)"
+
+msgid "Issue an advance"
+msgstr "صرف عهدة"
+
+msgid "Issued"
+msgstr "المصروف"
+
+msgid "Issued from cashbox"
+msgstr "صُرفت من خزينة"
+
+msgid "Issued from cashier"
+msgstr "مصروفة من الصندوق"
+
+msgid "Item"
+msgstr "البند"
+
+msgid "Keep the existing (shared) ledger"
+msgstr "الإبقاء على نفس الحساب (حساب مشترك)"
+
+msgid "Last bulk operation"
+msgstr "آخر تعديل جماعي"
+
+msgid "Last closing"
+msgstr "آخر إقفال"
+
+msgid "Last receivable"
+msgstr "آخر تحصيل"
+
+msgid ""
+"Later rows win. Hold Ctrl/Cmd to select several reports. Leave a row empty "
+"to ignore it."
+msgstr ""
+"الصفوف اللاحقة لها الأولوية. اضغط Ctrl/Cmd لاختيار عدة تقارير. اترك الصف "
+"فارغاً لتجاهله."
+
+msgid "Latest expenses"
+msgstr "آخر المصروفات"
+
+msgid "Latest receivables"
+msgstr "آخر التحصيلات"
+
+msgid "Learning sections"
+msgstr "الأقسام التعليمية"
+
+msgid "Leave blank to keep the current password."
+msgstr "اتركه فارغاً للإبقاء على كلمة المرور الحالية."
+
+msgid ""
+"Leave empty: cash goes to the collector's till, other methods to their "
+"account."
+msgstr "اتركه فارغاً: النقدي لخزينة المحصّل وباقي الطرق لحساباتها."
+
+msgid "Ledger"
+msgstr "كشف الحساب"
+
+msgid "Ledger opened by"
+msgstr "طريقة فتح الحساب"
+
+msgid "Ledger total"
+msgstr "إجمالي الحساب"
+
+msgid "Left unsettled"
+msgstr "المتبقي دون تصفية"
+
+msgid "Legacy views (same money, grouped as before)"
+msgstr "العرض القديم (نفس المبالغ مجمّعة كما كانت)"
+
+msgid "Light menu"
+msgstr "قائمة فاتحة"
+
+msgid ""
+"Link each kind of spending to the revenue item it serves (e.g. Bus fuel → "
+"Bus fees). A new expense takes the item's link first, then the category's "
+"link; it can always be changed on the expense. Expenses without a link are "
+"shown as 'not linked' in the Income & expenses report."
+msgstr ""
+"اربط كل نوع إنفاق ببند الإيراد الذي يخدمه (مثل: وقود الأتوبيس ← رسوم "
+"الأتوبيس). يأخذ المصروف الجديد ربط البند أولاً ثم ربط الفئة، ويمكن تغييره "
+"دائماً من المصروف. المصروفات غير المرتبطة تظهر كـ\"غير مرتبطة\" في تقرير "
+"الإيرادات والمصروفات."
+
+msgid ""
+"Link expense categories / items to revenue items in Settings → Revenue "
+"links."
+msgstr ""
+"اربط فئات / بنود المصروفات ببنود الإيراد من الإعدادات ← ربط المصروفات "
+"بالإيرادات."
+
+msgid "Linked expenses"
+msgstr "المصروفات المرتبطة"
+
+msgid "Linked revenue items"
+msgstr "بنود الإيراد المرتبطة"
+
+msgid "Linked system user"
+msgstr "مستخدم النظام المرتبط"
+
+msgid "Locked period: no changes on or before"
+msgstr "فترة مقفلة: لا تعديل في هذا التاريخ أو قبله"
+
+msgid "Main safe"
+msgstr "الخزينة الرئيسية"
+
+msgid "Male"
+msgstr "ذكر"
+
+msgid "Margin"
+msgstr "الهامش"
+
+msgid "Margin %"
+msgstr "الهامش %"
+
+msgid "Maroon"
+msgstr "عنابي"
+
+msgid "Matching students"
+msgstr "الطلاب المطابقون"
+
+msgid "Menu background"
+msgstr "خلفية القائمة"
+
+msgid "Menu text"
+msgstr "نص القائمة"
+
+msgid "Message to the guardian"
+msgstr "رسالة لولي الأمر"
+
+msgid "Money in"
+msgstr "المقبوضات"
+
+msgid "Money out"
+msgstr "المدفوعات"
+
+msgid "Month"
+msgstr "الشهر"
+
+msgid "Month to date vs previous month"
+msgstr "الشهر حتى اليوم مقابل الشهر السابق"
+
+msgid "Monthly budget"
+msgstr "الموازنة الشهرية"
+
+msgid "Monthly results"
+msgstr "النتائج الشهرية"
+
+msgid "Monthly summary"
+msgstr "الملخص الشهري"
+
+msgid "Monthly summary report"
+msgstr "تقرير الملخص الشهري"
+
+msgid "Must change password at next sign-in"
+msgstr "يجب تغيير كلمة المرور عند الدخول التالي"
+
+msgid "My profile"
+msgstr "ملفي الشخصي"
+
+msgid "Name"
+msgstr "الاسم"
+
+msgid "Name (Arabic)"
+msgstr "الاسم (بالعربية)"
+
+msgid "Name (English)"
+msgstr "الاسم (بالإنجليزية)"
+
+msgid "Navy (default)"
+msgstr "كحلي (الافتراضي)"
+
+msgid "Net"
+msgstr "الصافي"
+
+msgid "Net bus fee"
+msgstr "صافي رسوم الأتوبيس"
+
+msgid "Net difference"
+msgstr "صافي الفروق"
+
+msgid "Net result"
+msgstr "صافي النتيجة"
+
+msgid "Net tuition"
+msgstr "صافي المصروفات"
+
+msgid "Net tuition fee"
+msgstr "صافي المصروفات الدراسية"
+
+msgid "New ledger with the fees copied"
+msgstr "حساب جديد مع نسخ الرسوم فقط"
+
+msgid "New ledger with zero amounts"
+msgstr "حساب جديد بمبالغ صفرية"
+
+msgid "New ledgers"
+msgstr "الحسابات الجديدة"
+
+msgid "New receivable"
+msgstr "تحصيل جديد"
+
+msgid "New role"
+msgstr "دور جديد"
+
+msgid "New student"
+msgstr "طالب جديد"
+
+msgid "New transfer"
+msgstr "تحويل جديد"
+
+msgid "New value"
+msgstr "القيمة الجديدة"
+
+msgid "Next day"
+msgstr "اليوم التالي"
+
+msgid "Next free"
+msgstr "التالي المتاح"
+
+msgid "Next free no."
+msgstr "أول رقم متاح"
+
+msgid "No"
+msgstr "لا"
+
+msgid "No account found. Add cashiers or bank/wallet methods in Settings."
+msgstr "لا يوجد حساب. أضف كاشير أو وسيلة دفع بنكية/محفظة من الإعدادات."
+
+msgid "No advances issued yet."
+msgstr "لم تُصرف عُهد بعد."
+
+msgid "No bus"
+msgstr "بدون أتوبيس"
+
+msgid "No cashbox found. Add cashboxes in Settings."
+msgstr "لا توجد خزينة. أضف الخزائن من الإعدادات."
+
+msgid "No cashboxes defined yet. Add them in Settings → Cashboxes."
+msgstr "لا توجد خزائن بعد. أضفها من الإعدادات ← الخزائن."
+
+msgid "No cashiers defined yet. Add them in Settings → Cashiers."
+msgstr "لم يتم تعريف أمناء صندوق بعد. أضفهم من الإعدادات ← أمناء الصندوق."
+
+msgid "No custom fonts yet."
+msgstr "لا توجد خطوط مضافة بعد."
+
+msgid ""
+"No dashboard sections are enabled for your account. Ask an administrator."
+msgstr "لا توجد أقسام مفعّلة في لوحة التحكم لحسابك. اطلب من مدير النظام."
+
+msgid "No data for this period."
+msgstr "لا توجد بيانات لهذه الفترة."
+
+msgid "No difference"
+msgstr "بدون فرق"
+
+msgid "No expenses recorded."
+msgstr "لا توجد مصروفات مسجلة."
+
+msgid "No ledger in this academic year."
+msgstr "لا يوجد حساب في هذا العام الدراسي."
+
+msgid "No linked user"
+msgstr "غير مرتبط بمستخدم"
+
+msgid "No other fees assigned."
+msgstr "لا توجد رسوم أخرى."
+
+msgid "No outstanding balances."
+msgstr "لا توجد أرصدة مستحقة."
+
+msgid "No overdue bus balances."
+msgstr "لا توجد أرصدة أتوبيس متأخرة."
+
+msgid "No receipt books registered yet."
+msgstr "لم يتم تسجيل دفاتر إيصالات بعد."
+
+msgid "No receivables found."
+msgstr "لا توجد تحصيلات."
+
+msgid "No receivables in this period."
+msgstr "لا توجد تحصيلات في هذه الفترة."
+
+msgid "No rollovers yet."
+msgstr "لم يتم أي ترحيل بعد."
+
+msgid "No students found."
+msgstr "لا يوجد طلاب."
+
+msgid "No transactions in this period."
+msgstr "لا توجد حركات في هذه الفترة."
+
+msgid "No transactions."
+msgstr "لا توجد حركات."
+
+msgid "No transfers yet."
+msgstr "لا توجد تحويلات بعد."
+
+msgid ""
+"Non-cash methods get their own cashbox (bank / wallet); set its opening "
+"balance in Settings → Cashboxes."
+msgstr ""
+"الطرق غير النقدية لها خزينة خاصة (بنك / محفظة)؛ اضبط رصيدها الافتتاحي من "
+"الإعدادات ← الخزائن."
+
+msgid "Non-cash receivables paid with this method land here."
+msgstr "التحصيلات غير النقدية بهذه الطريقة تدخل هذه الخزينة."
+
+msgid "Not allowed"
+msgstr "غير مسموح"
+
+msgid "Not linked"
+msgstr "غير مرتبط"
+
+msgid ""
+"Note: %(d)s is still closed, so earlier days stay locked until it is "
+"reopened too."
+msgstr ""
+"تنبيه: يوم %(d)s ما زال مُقفلاً، لذا تظل الأيام السابقة مقفلة حتى يُعاد "
+"فتحه."
+
+msgid "Note: the balance of %(c)s is now negative."
+msgstr "تنبيه: رصيد %(c)s أصبح سالباً."
+
+msgid "Note: the balance of cashier %(c)s is now negative."
+msgstr "تنبيه: رصيد أمين الصندوق %(c)s أصبح بالسالب."
+
+msgid "Notes"
+msgstr "ملاحظات"
+
+msgid "Notes / description"
+msgstr "البيان"
+
+msgid "Nothing here yet."
+msgstr "لا يوجد شيء بعد."
+
+msgid "Nothing to apply. Start again from the Students screen."
+msgstr "لا يوجد ما يُطبَّق. ابدأ من جديد من شاشة الطلاب."
+
+msgid "Nothing to copy."
+msgstr "لا يوجد ما يُنسخ."
+
+msgid "Number"
+msgstr "الرقم"
+
+msgid "Number & date formats"
+msgstr "تنسيق الأرقام والتواريخ"
+
+msgid "Number or description"
+msgstr "الرقم أو الوصف"
+
+msgid "Old value"
+msgstr "القيمة القديمة"
+
+msgid ""
+"One row per category. Rows with the same book and receipt number form one "
+"payment. Receipts already in the system are skipped."
+msgstr ""
+"صف لكل فئة. الصفوف التي لها نفس الدفتر ورقم الإيصال تُعتبر دفعة واحدة. "
+"الإيصالات الموجودة مسبقاً يتم تخطيها."
+
+msgid "Only PDF, JPG, PNG or WEBP files are allowed."
+msgstr "يُسمح فقط بملفات PDF أو JPG أو PNG أو WEBP."
+
+msgid "Only TTF, OTF, WOFF or WOFF2 font files are allowed."
+msgstr "مسموح فقط بملفات الخطوط TTF أو OTF أو WOFF أو WOFF2."
+
+msgid "Only a cash till or safe can belong to a cashier."
+msgstr "لا يرتبط بالكاشير إلا خزينة نقدية أو خزينة رئيسية."
+
+msgid "Only an administrator can change an administrator's password."
+msgstr "فقط مدير النظام يمكنه تغيير كلمة مرور مدير."
+
+msgid "Only expenses without a revenue item"
+msgstr "فقط المصروفات بدون بند إيراد"
+
+msgid "Only the last bulk operation can be undone."
+msgstr "يمكن التراجع عن آخر تعديل جماعي فقط."
+
+msgid "Open"
+msgstr "مفتوحة"
+
+msgid "Open advances"
+msgstr "العُهد المفتوحة"
+
+msgid "Opening + collected + transfers in − transfers out − expenses"
+msgstr ""
+"الافتتاحي + المحصّل + التحويلات الواردة − التحويلات الصادرة − المصروفات"
+
+msgid "Opening / closing history"
+msgstr "سجل الفتح والإقفال"
+
+msgid "Opening balance"
+msgstr "الرصيد الافتتاحي"
+
+msgid "Opening balance (bank / wallet)"
+msgstr "الرصيد الافتتاحي (بنك / محفظة)"
+
+msgid "Operations"
+msgstr "العمليات"
+
+msgid "Optional. Empty = shared by all sections."
+msgstr "اختياري. فارغ = مشتركة لكل الأقسام."
+
+msgid "Order"
+msgstr "الترتيب"
+
+msgid "Other fees"
+msgstr "رسوم أخرى"
+
+msgid "Outgoing"
+msgstr "الصادر"
+
+msgid "Outgoing transfers / expenses"
+msgstr "التحويلات الصادرة / المصروفات"
+
+msgid "Outstanding"
+msgstr "المتبقي"
+
+msgid "Outstanding with custodians"
+msgstr "المتبقي لدى أصحاب العهد"
+
+msgid "Overage"
+msgstr "زيادة"
+
+msgid "Overage: %(a)s"
+msgstr "زيادة: %(a)s"
+
+msgid "Overrides (apply to selected reports, or all)"
+msgstr "استثناءات (تُطبَّق على تقارير محددة أو الكل)"
+
+msgid "Paid"
+msgstr "المدفوع"
+
+msgid "Paid from cashbox"
+msgstr "صُرف من خزينة"
+
+msgid "Password"
+msgstr "كلمة المرور"
+
+msgid "Password changed for %(u)s."
+msgstr "تم تغيير كلمة مرور %(u)s."
+
+msgid "Payment"
+msgstr "دفعة"
+
+msgid "Payment method"
+msgstr "طريقة الدفع"
+
+msgid "Payment methods"
+msgstr "طرق الدفع"
+
+msgid "Payment receipt"
+msgstr "إيصال دفع"
+
+msgid "Pending"
+msgstr "قيد الانتظار"
+
+msgid "Pending outgoing transfers"
+msgstr "تحويلات صادرة قيد الانتظار"
+
+msgid "Period"
+msgstr "الفترة"
+
+msgid "Permissions"
+msgstr "الصلاحيات"
+
+msgid "Phone"
+msgstr "الهاتف"
+
+msgid "Please change your password before continuing."
+msgstr "يرجى تغيير كلمة المرور قبل المتابعة."
+
+msgid ""
+"Please settle the amount at the school's finance office. Thank you for your "
+"cooperation."
+msgstr "يرجى سداد المبلغ لدى الإدارة المالية بالمدرسة. شكراً لتعاونكم."
+
+msgid "Post cash-count differences to the cashbox"
+msgstr "ترحيل فروق الجرد إلى الخزينة"
+
+msgid "Pre-filled from the fee schedule"
+msgstr "تمت التعبئة من جدول الرسوم"
+
+msgid "Pre-filled from the grade default"
+msgstr "تمت التعبئة من افتراضي المرحلة"
+
+msgid ""
+"Pre-selected on Add new student (a user's own default section wins when "
+"set). The student number is filled automatically with the next free number."
+msgstr ""
+"يُختار تلقائياً عند إضافة طالب جديد (القسم الافتراضي الخاص بالمستخدم له "
+"الأولوية إن وُجد). رقم الطالب يُملأ تلقائياً بالرقم التالي المتاح."
+
+msgid "Preview"
+msgstr "معاينة"
+
+msgid "Previous day"
+msgstr "اليوم السابق"
+
+msgid "Previous month"
+msgstr "الشهر السابق"
+
+msgid "Previous rollovers"
+msgstr "عمليات الترحيل السابقة"
+
+msgid "Print"
+msgstr "طباعة"
+
+msgid "Problem"
+msgstr "المشكلة"
+
+msgid "Problems found"
+msgstr "تم العثور على مشاكل"
+
+msgid "Purple"
+msgstr "بنفسجي"
+
+msgid "Purpose"
+msgstr "الغرض"
+
+msgid "Range"
+msgstr "النطاق"
+
+msgid "Reason for reopening"
+msgstr "سبب إعادة الفتح"
+
+msgid "Reason for the difference"
+msgstr "سبب الفرق"
+
+msgid "Receipt"
+msgstr "الإيصال"
+
+msgid "Receipt book"
+msgstr "دفتر الإيصالات"
+
+msgid "Receipt books"
+msgstr "دفاتر الإيصالات"
+
+msgid "Receipt footer"
+msgstr "تذييل الإيصال"
+
+msgid "Receipt no."
+msgstr "رقم الإيصال"
+
+msgid "Receipt number is outside this book's range."
+msgstr "رقم الإيصال خارج نطاق هذا الدفتر."
+
+msgid "Receipt voucher (receivable) form"
+msgstr "نموذج سند القبض (التحصيل)"
+
+msgid "Receipts"
+msgstr "الإيصالات"
+
+msgid "Receivable deleted. The receipt number is free again."
+msgstr "تم حذف التحصيل. رقم الإيصال أصبح متاحاً مجدداً."
+
+msgid "Receivable details"
+msgstr "بيانات التحصيل"
+
+msgid "Receivable saved."
+msgstr "تم حفظ التحصيل."
+
+msgid ""
+"Receivable voided. The receipt number stays used; the amount no longer "
+"counts."
+msgstr "تم إلغاء التحصيل. يبقى رقم الإيصال مستخدماً ولا يُحتسب المبلغ."
+
+msgid "Receivables"
+msgstr "التحصيل"
+
+msgid "Receivables list"
+msgstr "قائمة التحصيل"
+
+msgid "Receivables template"
+msgstr "نموذج التحصيل"
+
+msgid "Recent cashier transfers"
+msgstr "آخر التحويلات بين الصناديق"
+
+msgid "Recipient"
+msgstr "المستلم"
+
+msgid "Record"
+msgstr "السجل"
+
+msgid "Record an expense"
+msgstr "تسجيل مصروف"
+
+msgid "Record new receivable"
+msgstr "تسجيل دفعة جديدة"
+
+msgid "Record type"
+msgstr "نوع السجل"
+
+msgid "Reference"
+msgstr "المرجع"
+
+msgid "Reference (bank/card)"
+msgstr "المرجع (بنك/بطاقة)"
+
+msgid "Refresh"
+msgstr "تحديث"
+
+msgid "Register an active receipt book first."
+msgstr "سجّل دفتر إيصالات نشطاً أولاً."
+
+msgid "Register book"
+msgstr "تسجيل دفتر"
+
+msgid "Register receipt book"
+msgstr "تسجيل دفتر إيصالات"
+
+msgid "Reject"
+msgstr "رفض"
+
+msgid "Reject this transfer?"
+msgstr "رفض هذا التحويل؟"
+
+msgid "Rejected"
+msgstr "مرفوض"
+
+msgid "Relation"
+msgstr "صلة القرابة"
+
+msgid "Remaining"
+msgstr "المتبقي"
+
+msgid "Remaining balance"
+msgstr "الرصيد المتبقي"
+
+msgid "Remaining bus balance"
+msgstr "المتبقي من الأتوبيس"
+
+msgid "Remaining other fees balance"
+msgstr "المتبقي من الرسوم الأخرى"
+
+msgid "Remaining tuition balance"
+msgstr "المتبقي من المصروفات الدراسية"
+
+msgid "Remove the revenue item"
+msgstr "إزالة بند الإيراد"
+
+msgid "Reopen a closed day"
+msgstr "إعادة فتح يوم مُقفل"
+
+msgid "Reopen day"
+msgstr "إعادة فتح اليوم"
+
+msgid "Reopen reason"
+msgstr "سبب إعادة الفتح"
+
+msgid "Reopened"
+msgstr "أعيد فتحه"
+
+msgid "Reopened by"
+msgstr "أعاد فتحه"
+
+msgid "Replace all current data with this backup?"
+msgstr "استبدال كل البيانات الحالية بهذه النسخة؟"
+
+msgid "Reports"
+msgstr "التقارير"
+
+msgid "Reports font"
+msgstr "خط التقارير"
+
+msgid "Reports font size (px)"
+msgstr "حجم خط التقارير (بكسل)"
+
+msgid "Reports typography"
+msgstr "خطوط التقارير"
+
+msgid "Required"
+msgstr "إجباري"
+
+msgid "Required field"
+msgstr "حقل إجباري"
+
+msgid "Required fields"
+msgstr "الحقول الإجبارية"
+
+msgid "Reset"
+msgstr "إعادة ضبط"
+
+msgid "Responsible users"
+msgstr "المستخدمون المسؤولون"
+
+msgid "Restore"
+msgstr "استعادة"
+
+msgid "Restore from backup"
+msgstr "الاستعادة من نسخة احتياطية"
+
+msgid "Retry"
+msgstr "إعادة المحاولة"
+
+msgid "Returned"
+msgstr "المرتد"
+
+msgid "Revenue by fee category"
+msgstr "الإيرادات حسب فئة الرسوم"
+
+msgid "Revenue item"
+msgstr "بند الإيراد"
+
+msgid "Revenue item to assign"
+msgstr "بند الإيراد المطلوب"
+
+msgid "Revenue items"
+msgstr "بنود الإيراد"
+
+msgid "Revenue links"
+msgstr "ربط المصروفات بالإيرادات"
+
+msgid "Revenue vs expenses"
+msgstr "الإيرادات مقابل المصروفات"
+
+msgid "Revenue vs linked expenses"
+msgstr "الإيرادات مقابل المصروفات المرتبطة"
+
+msgid "Reviewed by"
+msgstr "راجعه"
+
+msgid "Role default"
+msgstr "افتراضي الدور"
+
+msgid "Role name"
+msgstr "اسم الدور"
+
+msgid "Role name is required."
+msgstr "اسم الدور مطلوب."
+
+msgid "Roles"
+msgstr "الأدوار"
+
+msgid "Roles & permissions"
+msgstr "الأدوار والصلاحيات"
+
+msgid "Rolled over from"
+msgstr "مُرحّل من"
+
+msgid "Rollover"
+msgstr "ترحيل"
+
+msgid "Rollover done: %(n)s students copied to %(t)s, %(s)s skipped."
+msgstr "تم الترحيل: نُسخ %(n)s طالب إلى %(t)s، وتم تخطي %(s)s."
+
+msgid "Rollover undone: %(n)s removed."
+msgstr "تم التراجع عن الترحيل: حُذف %(n)s."
+
+msgid "Row"
+msgstr "الصف"
+
+msgid "Run the rollover"
+msgstr "تنفيذ الترحيل"
+
+msgid "Save"
+msgstr "حفظ"
+
+msgid "Save receivable"
+msgstr "حفظ التحصيل"
+
+msgid "Save role"
+msgstr "حفظ الدور"
+
+msgid "Save settlement"
+msgstr "حفظ التصفية"
+
+msgid ""
+"Save the student first, then you can assign other fees (uniform, books…)."
+msgstr "احفظ الطالب أولاً ثم أضف الرسوم الأخرى (الزي، الكتب…)."
+
+msgid "Saved."
+msgstr "تم الحفظ."
+
+msgid "School accounting system"
+msgstr "نظام محاسبة المدرسة"
+
+msgid "School information"
+msgstr "بيانات المدرسة"
+
+msgid "School name"
+msgstr "اسم المدرسة"
+
+msgid "School name (English)"
+msgstr "اسم المدرسة (بالإنجليزية)"
+
+msgid "School settings"
+msgstr "إعدادات المدرسة"
+
+msgid "Screen / document"
+msgstr "الشاشة / المستند"
+
+msgid "Search"
+msgstr "بحث"
+
+msgid "Search by name or ID"
+msgstr "بحث بالاسم أو الرقم"
+
+msgid "Search by name, ID or phone"
+msgstr "بحث بالاسم أو الرقم أو الهاتف"
+
+msgid "Search students…"
+msgstr "بحث عن طالب…"
+
+msgid "Search…"
+msgstr "بحث…"
+
+msgid "Section"
+msgstr "القسم"
+
+msgid "Sections"
+msgstr "الأقسام"
+
+msgid "Sees every section, now and in the future."
+msgstr "يرى كل الأقسام الحالية والمستقبلية."
+
+msgid "Select all"
+msgstr "تحديد الكل"
+
+msgid "Select all on this page"
+msgstr "تحديد كل الصفحة"
+
+msgid "Select at least one student."
+msgstr "اختر طالباً واحداً على الأقل."
+
+msgid "Select the cash box (till or safe) that paid in cash."
+msgstr "اختر الخزينة النقدية التي دفعت المبلغ."
+
+msgid "Select the cashier who paid in cash."
+msgstr "اختر أمين الصندوق الذي دفع نقداً."
+
+msgid "Set each account's starting balance in Settings → Payment methods."
+msgstr "حدد الرصيد الافتتاحي لكل حساب من الإعدادات ← طرق الدفع."
+
+msgid "Settings"
+msgstr "الإعدادات"
+
+msgid "Settle"
+msgstr "تصفية"
+
+msgid "Settle advance"
+msgstr "تصفية العهدة"
+
+msgid "Settled"
+msgstr "تمت التصفية"
+
+msgid "Settlement"
+msgstr "تصفية"
+
+msgid "Settlement saved."
+msgstr "تم حفظ التصفية."
+
+msgid "Shared ledger"
+msgstr "حساب مشترك"
+
+msgid "Shared ledger (counted once)"
+msgstr "حساب مشترك (يُحسب مرة واحدة)"
+
+msgid "Shared ledgers"
+msgstr "الحسابات المشتركة"
+
+msgid "Sheet"
+msgstr "الورقة"
+
+msgid "Shortage"
+msgstr "عجز"
+
+msgid "Shortage: %(a)s"
+msgstr "عجز: %(a)s"
+
+msgid "Siblings (same guardian phone)"
+msgstr "الإخوة (نفس هاتف ولي الأمر)"
+
+msgid "Sign in"
+msgstr "تسجيل الدخول"
+
+msgid "Sign out"
+msgstr "تسجيل الخروج"
+
+msgid "Sign out after inactivity (minutes, 0 = never)"
+msgstr "تسجيل الخروج بعد عدم النشاط (دقائق، 0 = أبداً)"
+
+msgid "Size (px)"
+msgstr "الحجم (بكسل)"
+
+msgid "Skipped"
+msgstr "تم تخطيه"
+
+msgid "Skipped (already there)"
+msgstr "تم تخطيه (موجود بالفعل)"
+
+msgid "Skipped (validation)"
+msgstr "تم تخطيهم (تحقق)"
+
+msgid "Skipped students"
+msgstr "الطلاب الذين تم تخطيهم"
+
+msgid "Sort by"
+msgstr "ترتيب حسب"
+
+msgid "Spent"
+msgstr "المصروف"
+
+msgid "Spent + returned (%(t)s) is more than the outstanding advance (%(a)s)."
+msgstr "المصروف + المرتد (%(t)s) أكبر من المتبقي من العهدة (%(a)s)."
+
+msgid "Spent on expenses"
+msgstr "المنصرف على المصروفات"
+
+msgid "Split by section"
+msgstr "تقسيم حسب القسم"
+
+msgid "Start date"
+msgstr "تاريخ البداية"
+
+msgid "Start date in the new term"
+msgstr "تاريخ البداية في الفصل الدراسي الجديد"
+
+msgid "Starting receipt no."
+msgstr "رقم الإيصال الأول"
+
+msgid "Statement"
+msgstr "كشف حساب"
+
+msgid "Statement of account"
+msgstr "كشف حساب"
+
+msgid "Statements"
+msgstr "كشوف الحساب"
+
+msgid "Status"
+msgstr "الحالة"
+
+msgid "Student"
+msgstr "الطالب"
+
+msgid "Student & guardian"
+msgstr "الطالب وولي الأمر"
+
+msgid "Student ID"
+msgstr "رقم الطالب"
+
+msgid "Student account statement"
+msgstr "كشف حساب الطالب"
+
+msgid "Student form"
+msgstr "نموذج الطالب"
+
+msgid "Student name, ID or receipt no."
+msgstr "اسم الطالب أو رقمه أو رقم الإيصال"
+
+msgid "Student not found. Pick one from the list."
+msgstr "الطالب غير موجود. اختره من القائمة."
+
+msgid "Student other fees"
+msgstr "رسوم الطالب الأخرى"
+
+msgid "Student saved with number %(code)s. You can now add other fees below."
+msgstr "تم حفظ الطالب برقم %(code)s. يمكنك الآن إضافة الرسوم الأخرى بالأسفل."
+
+msgid "Student saved. You can now add other fees below."
+msgstr "تم حفظ الطالب. يمكنك الآن إضافة رسوم أخرى بالأسفل."
+
+msgid "Students"
+msgstr "الطلاب"
+
+msgid "Students affected"
+msgstr "الطلاب المتأثرون"
+
+msgid "Students copied"
+msgstr "الطلاب المنسوخون"
+
+msgid ""
+"Students of the current filter with an outstanding balance (at most 300). "
+"Each student prints on its own page."
+msgstr ""
+"طلاب الفلتر الحالي الذين عليهم رصيد مستحق (300 بحد أقصى). كل طالب يُطبع في "
+"صفحة مستقلة."
+
+msgid "Students template"
+msgstr "نموذج الطلاب"
+
+msgid "Students with balance"
+msgstr "طلاب عليهم رصيد"
+
+msgid "Summary"
+msgstr "الملخص"
+
+msgid "Summary by ledger"
+msgstr "ملخص حسب الحساب"
+
+msgid "Suspended"
+msgstr "موقوف"
+
+msgid "System categories cannot be deleted."
+msgstr "لا يمكن حذف الفئات الأساسية للنظام."
+
+msgid "System font"
+msgstr "خط النظام"
+
+msgid "System font size (px)"
+msgstr "حجم خط النظام (بكسل)"
+
+msgid "System settings"
+msgstr "إعدادات النظام"
+
+msgid "System typography"
+msgstr "خطوط النظام"
+
+msgid "Teal"
+msgstr "أزرق مخضر"
+
+msgid "Term"
+msgstr "الفصل الدراسي"
+
+msgid "Term ledger"
+msgstr "حساب الفصل الدراسي"
+
+msgid "Term ledgers"
+msgstr "حسابات الفصول الدراسية"
+
+msgid "Term number"
+msgstr "رقم الفصل"
+
+msgid "Term rollover"
+msgstr "ترحيل الطلاب بين الفصول الدراسية"
+
+msgid "Term rollover (copy students to another term)"
+msgstr "ترحيل الطلاب (نسخ الطلاب إلى فصل دراسي آخر)"
+
+msgid "Term statement"
+msgstr "كشف حساب الفصل الدراسي"
+
+msgid "Terms and date"
+msgstr "الفصول الدراسية والتاريخ"
+
+msgid ""
+"The amount leaves the cashbox balance now. The custodian settles it later by"
+" recording expenses and returning any unused cash."
+msgstr ""
+"يُخصم المبلغ من الخزينة الآن، ويسوّيه المستلم لاحقاً بتسجيل المصروفات وإرجاع"
+" الباقي."
+
+msgid ""
+"The amount leaves the cashier's balance now. The custodian settles it later "
+"by recording expenses and returning any unused cash."
+msgstr ""
+"يُخصم المبلغ من رصيد الصندوق الآن. يقوم صاحب العهدة بالتصفية لاحقاً بتسجيل "
+"المصروفات وإرجاع المتبقي نقداً."
+
+msgid "The bus discount cannot exceed the bus fee."
+msgstr "لا يمكن أن يزيد خصم الأتوبيس عن رسوم الأتوبيس."
+
+msgid "The change is previewed on the menu right away; press Save to keep it."
+msgstr "يظهر التغيير على القائمة فوراً للمعاينة، اضغط حفظ لتثبيته."
+
+msgid "The default section must be one of the user's sections."
+msgstr "يجب أن يكون القسم الافتراضي من أقسام المستخدم."
+
+msgid "The file is larger than 5 MB."
+msgstr "حجم الملف أكبر من 5 ميجابايت."
+
+msgid "The receiving cashbox %(b)s has already spent this money."
+msgstr "الخزينة المستلمة %(b)s صرفت هذا المبلغ بالفعل."
+
+msgid ""
+"The student appears in the new term with the same account: fees, discounts, "
+"receivables and balance stay exactly as they are."
+msgstr ""
+"يظهر الطالب في الفصل الدراسي الجديد بنفس الحساب: الرسوم والخصومات والتحصيلات"
+" والرصيد تبقى كما هي تماماً."
+
+msgid "The target term must be different from the source term."
+msgstr "يجب أن يكون الفصل الدراسي الهدف مختلفاً عن الفصل الدراسي المصدر."
+
+msgid "The term does not belong to the student's academic year."
+msgstr "الفصل الدراسي لا يتبع العام الدراسي للطالب."
+
+msgid ""
+"These are extra permissions for this user only, on top of the user's role. "
+"Ticks greyed out come from a role."
+msgstr ""
+"هذه صلاحيات إضافية لهذا المستخدم فقط فوق صلاحيات دوره. العلامات الرمادية "
+"قادمة من الدور."
+
+msgid "This advance already has settlements and cannot be edited."
+msgstr "هذه العهدة لها تصفيات ولا يمكن تعديلها."
+
+msgid ""
+"This book has receivables and cannot be deleted. Deactivate it instead."
+msgstr "لا يمكن حذف الدفتر لوجود تحصيلات عليه. قم بإيقافه بدلاً من ذلك."
+
+msgid "This day is already closed for this cashbox."
+msgstr "هذا اليوم مُقفل بالفعل لهذه الخزينة."
+
+msgid ""
+"This expense belongs to an advance settlement. Delete the settlement "
+"instead."
+msgstr "هذا المصروف تابع لتصفية عهدة. احذف التصفية بدلاً من ذلك."
+
+msgid ""
+"This expense belongs to an advance settlement. Edit the settlement instead."
+msgstr "هذا المصروف تابع لتصفية عهدة. عدّل التصفية بدلاً من ذلك."
+
+msgid "This field is required."
+msgstr "هذا الحقل إجباري."
+
+msgid "This file is not a valid font."
+msgstr "هذا الملف ليس خطاً صحيحاً."
+
+msgid ""
+"This installation uses a server database. Use pg_dump / mysqldump for "
+"backups."
+msgstr ""
+"هذا النظام يستخدم قاعدة بيانات خادم. استخدم pg_dump / mysqldump للنسخ "
+"الاحتياطي."
+
+msgid "This item does not belong to the selected category."
+msgstr "هذا البند لا يتبع الفئة المختارة."
+
+msgid "This item is in use and cannot be deleted. Deactivate it instead."
+msgstr "هذا العنصر مستخدم ولا يمكن حذفه. قم بتعطيله بدلاً من ذلك."
+
+msgid "This month"
+msgstr "هذا الشهر"
+
+msgid "This range overlaps another receipt book."
+msgstr "هذا النطاق يتداخل مع دفتر إيصالات آخر."
+
+msgid "This receipt book is full."
+msgstr "دفتر الإيصالات هذا ممتلئ."
+
+msgid "This receipt number is already used."
+msgstr "رقم الإيصال مستخدم مسبقاً."
+
+msgid "This receipt range overlaps another receipt book."
+msgstr "هذا النطاق يتداخل مع دفتر إيصالات آخر."
+
+msgid "This receivable is void"
+msgstr "هذا التحصيل ملغى"
+
+msgid "This revenue item"
+msgstr "هذا البند"
+
+msgid ""
+"This student has receivables and cannot be deleted. Set the status to "
+"Withdrawn instead."
+msgstr ""
+"لا يمكن حذف الطالب لوجود تحصيلات عليه. غيّر حالته إلى منسحب بدلاً من ذلك."
+
+msgid "This student number is already used in this term."
+msgstr "رقم الطالب هذا مستخدم بالفعل في هذا الفصل الدراسي."
+
+msgid "This user"
+msgstr "هذا المستخدم"
+
+msgid "Tick the confirmation box first."
+msgstr "ضع علامة في مربع التأكيد أولاً."
+
+msgid ""
+"Ticked fields are required (marked with a red * on the form and checked when"
+" saving). Locked fields are always required. When an optional field is left "
+"empty, the value in the last column is used."
+msgstr ""
+"الحقول المعلَّمة إجبارية (تظهر بعلامة * حمراء في النموذج ويتم التحقق منها "
+"عند الحفظ). الحقول المقفلة إجبارية دائماً. إذا تُرك حقل اختياري فارغاً "
+"تُستخدم القيمة الموجودة في العمود الأخير."
+
+msgid "To"
+msgstr "إلى"
+
+msgid "To cashbox"
+msgstr "إلى خزينة"
+
+msgid "To cashier"
+msgstr "إلى أمين الصندوق"
+
+msgid "To term"
+msgstr "إلى الفصل الدراسي"
+
+msgid "Today"
+msgstr "اليوم"
+
+msgid "Today's expenses"
+msgstr "مصروفات اليوم"
+
+msgid "Today's receipts"
+msgstr "تحصيلات اليوم"
+
+msgid "Today's receipts and expenses"
+msgstr "تحصيلات ومصروفات اليوم"
+
+msgid "Toggle row"
+msgstr "تحديد الصف"
+
+msgid "Too many failed sign-in attempts. Try again in 15 minutes."
+msgstr "محاولات دخول فاشلة كثيرة. حاول مرة أخرى بعد 15 دقيقة."
+
+msgid "Top debtors"
+msgstr "أعلى المدينين"
+
+msgid "Top students with the highest balances"
+msgstr "الطلاب الأعلى رصيداً مستحقاً"
+
+msgid "Total"
+msgstr "الإجمالي"
+
+msgid "Total bus fees"
+msgstr "إجمالي رسوم الأتوبيس"
+
+msgid "Total collected"
+msgstr "المحصل"
+
+msgid "Total confirmed"
+msgstr "إجمالي المؤكد"
+
+msgid "Total discounts applied"
+msgstr "إجمالي الخصومات"
+
+msgid "Total due"
+msgstr "المستحق"
+
+msgid "Total expected fees"
+msgstr "إجمالي الرسوم المتوقعة"
+
+msgid "Total expenses"
+msgstr "إجمالي المصروفات"
+
+msgid "Total expenses this month"
+msgstr "إجمالي مصروفات هذا الشهر"
+
+msgid "Total of active cashboxes"
+msgstr "إجمالي الخزائن النشطة"
+
+msgid "Total receipts"
+msgstr "عدد الإيصالات"
+
+msgid ""
+"Total receipts count is calculated automatically from the start and end "
+"numbers."
+msgstr "عدد الإيصالات يُحسب تلقائياً من رقم البداية والنهاية."
+
+msgid "Total received"
+msgstr "إجمالي المستلم"
+
+msgid "Total remaining balances"
+msgstr "إجمالي الأرصدة المتبقية"
+
+msgid "Total students"
+msgstr "إجمالي الطلاب"
+
+msgid "Total students card"
+msgstr "بطاقة إجمالي الطلاب"
+
+msgid "Transfer"
+msgstr "تحويل"
+
+msgid "Transfer %(n)s confirmed."
+msgstr "تم تأكيد التحويل %(n)s."
+
+msgid "Transfer %(n)s rejected."
+msgstr "تم رفض التحويل %(n)s."
+
+msgid "Transfer %(n)s saved and waiting for confirmation."
+msgstr "تم حفظ التحويل %(n)s وهو بانتظار التأكيد."
+
+msgid "Transfer %(n)s saved."
+msgstr "تم حفظ التحويل %(n)s."
+
+msgid "Transfer between cashiers"
+msgstr "تحويل بين أمناء الصندوق"
+
+msgid "Transfer mode"
+msgstr "طريقة النقل"
+
+msgid "Transfer received"
+msgstr "تحويل مستلم"
+
+msgid "Transfer register"
+msgstr "سجل التحويلات"
+
+msgid "Transfer saved."
+msgstr "تم حفظ التحويل."
+
+msgid "Transfer sent"
+msgstr "تحويل مرسل"
+
+msgid "Transfers & advances"
+msgstr "التحويلات والسلف"
+
+msgid "Transfers in"
+msgstr "التحويلات الواردة"
+
+msgid ""
+"Transfers need confirmation by the receiving cashbox before they affect any "
+"balance."
+msgstr "التحويلات تحتاج تأكيد الخزينة المستلمة قبل أن تؤثر على أي رصيد."
+
+msgid "Transfers need confirmation by the receiving user"
+msgstr "التحويلات تحتاج تأكيد المستخدم المستلم"
+
+msgid "Transfers sent"
+msgstr "التحويلات المرسلة لصناديق أخرى"
+
+msgid "Tuition"
+msgstr "المصروفات الدراسية"
+
+msgid "Tuition (system)"
+msgstr "مصروفات دراسية (نظام)"
+
+msgid "Tuition discount"
+msgstr "خصم المصروفات الدراسية"
+
+msgid "Type"
+msgstr "النوع"
+
+msgid "Type an existing role name to overwrite its permissions."
+msgstr "اكتب اسم دور موجود لاستبدال صلاحياته."
+
+msgid "Undo"
+msgstr "تراجع"
+
+msgid "Undo the last bulk operation?"
+msgstr "التراجع عن آخر تعديل جماعي؟"
+
+msgid "Undo this rollover? Ledgers that already have receivables are kept."
+msgstr ""
+"التراجع عن هذا الترحيل؟ الحسابات التي سُجّل عليها تحصيل سيتم الإبقاء عليها."
+
+msgid "Undone"
+msgstr "تم التراجع"
+
+msgid ""
+"Up to 5 MB. The font is saved inside the database, so backups include it. "
+"After adding it, choose it below as the system font, the reports font or for"
+" selected reports."
+msgstr ""
+"حتى 5 ميجابايت. يُحفظ الخط داخل قاعدة البيانات فيكون ضمن النسخ الاحتياطية. "
+"بعد إضافته اختره بالأسفل كخط للنظام أو للتقارير أو لتقارير محددة."
+
+msgid "Usage"
+msgstr "نسبة الاستخدام"
+
+msgid "Use each expense's default from the links"
+msgstr "استخدام الافتراضي لكل مصروف حسب الربط"
+
+msgid "Use pg_dump / mysqldump for this database engine."
+msgstr "استخدم pg_dump / mysqldump لهذا النوع من قواعد البيانات."
+
+msgid "Use role default"
+msgstr "افتراضي الدور"
+
+msgid "Used"
+msgstr "المستخدم"
+
+msgid "Used %"
+msgstr "نسبة الاستخدام %"
+
+msgid ""
+"Used as the enrollment date of new ledgers and the date of copied fees."
+msgstr "يُستخدم كتاريخ التحاق للحسابات الجديدة وتاريخ للرسوم المنسوخة."
+
+msgid "Used for new students and when the section switch is hidden."
+msgstr "يُستخدم للطلاب الجدد وعند إخفاء اختيار القسم."
+
+msgid "User"
+msgstr "المستخدم"
+
+msgid "User permissions"
+msgstr "صلاحيات المستخدم"
+
+msgid "Username"
+msgstr "اسم المستخدم"
+
+msgid "Users"
+msgstr "المستخدمون"
+
+msgid "VAT cannot exceed the amount."
+msgstr "لا يمكن أن تتجاوز الضريبة المبلغ."
+
+msgid "VAT included"
+msgstr "ضريبة القيمة المضافة (ضمن المبلغ)"
+
+msgid "VOID"
+msgstr "ملغى"
+
+msgid "Valid"
+msgstr "سارٍ"
+
+msgid "Variance"
+msgstr "الانحراف"
+
+msgid "View"
+msgstr "عرض"
+
+msgid "View all"
+msgstr "عرض الكل"
+
+msgid "Void"
+msgstr "إلغاء"
+
+msgid "Void reason"
+msgstr "سبب الإلغاء"
+
+msgid "Void receivables"
+msgstr "إلغاء التحصيلات"
+
+msgid "Void this receivable? It will no longer count in any balance."
+msgstr "إلغاء هذا التحصيل؟ لن يُحتسب في أي رصيد."
+
+msgid "Wallet"
+msgstr "محفظة إلكترونية"
+
+msgid ""
+"Warning: this replaces ALL current data. A safety copy of the current "
+"database is saved first."
+msgstr ""
+"تحذير: سيتم استبدال جميع البيانات الحالية. يتم حفظ نسخة أمان من القاعدة "
+"الحالية أولاً."
+
+msgid ""
+"We kindly remind you that the following fees for %(name)s (%(grade)s) are "
+"still outstanding."
+msgstr ""
+"نود تذكيركم بأن الرسوم التالية للطالب/ة %(name)s (%(grade)s) ما زالت مستحقة."
+
+msgid "Week"
+msgstr "الأسبوع"
+
+msgid "When a cashbox would go negative"
+msgstr "عندما يصبح رصيد الخزينة سالباً"
+
+msgid "When empty"
+msgstr "عند تركه فارغاً"
+
+msgid ""
+"When on, a transfer only moves money once a responsible user of the "
+"receiving cashbox confirms it."
+msgstr ""
+"عند التفعيل لا ينتقل المبلغ إلا بعد أن يؤكده أحد المسؤولين عن الخزينة "
+"المستلمة."
+
+msgid "Where the money was received. Empty = automatic."
+msgstr "الخزينة التي استلمت المبلغ. فارغ = تلقائي."
+
+msgid "Which students"
+msgstr "أي الطلاب"
+
+msgid "Widget"
+msgstr "العنصر"
+
+msgid "Will be copied"
+msgstr "سيتم نسخهم"
+
+msgid "Withdrawn"
+msgstr "منسحب"
+
+msgid "Withdrawn students"
+msgstr "الطلاب المنسحبون"
+
+msgid "Year"
+msgstr "السنة"
+
+msgid "Yes"
+msgstr "نعم"
+
+msgid "You cannot close a future day."
+msgstr "لا يمكن إقفال يوم في المستقبل."
+
+msgid "You cannot delete your own account."
+msgstr "لا يمكنك حذف حسابك الخاص."
+
+msgid "You cannot use this section."
+msgstr "لا يمكنك استخدام هذا القسم."
+
+msgid "You were signed out after a period of inactivity."
+msgstr "تم تسجيل خروجك بعد فترة من عدم النشاط."
+
+msgid "Your password was changed."
+msgstr "تم تغيير كلمة مرورك."
+
+msgid "active term"
+msgstr "الفصل الدراسي الحالي"
+
+msgid "already have this value"
+msgstr "لديهم هذه القيمة بالفعل"
+
+msgid "already in the target term"
+msgstr "موجود بالفعل في الفصل الدراسي الهدف"
+
+msgid "automatic"
+msgstr "تلقائي"
+
+msgid "buses"
+msgstr "أتوبيسات"
+
+msgid "collection rate"
+msgstr "نسبة التحصيل"
+
+msgid "current year"
+msgstr "العام الحالي"
+
+msgid "days"
+msgstr "يوم"
+
+msgid "default section"
+msgstr "القسم الافتراضي"
+
+msgid "empty = all"
+msgstr "فارغ = الكل"
+
+msgid "enrollment date"
+msgstr "تاريخ الالتحاق"
+
+msgid "first cash method"
+msgstr "أول طريقة دفع نقدية"
+
+msgid "menus and accent colour, for your account only"
+msgstr "ألوان القوائم واللون المميز، لحسابك فقط"
+
+msgid "next free number"
+msgstr "الرقم التالي المتاح"
+
+msgid "next free number in the book"
+msgstr "الرقم التالي المتاح في الدفتر"
+
+msgid "one account for all these terms"
+msgstr "حساب واحد لكل هذه الفصول الدراسية"
+
+msgid "only checked when the bus is on"
+msgstr "يُتحقق منه فقط عند تفعيل الأتوبيس"
+
+msgid "period"
+msgstr "الفترة"
+
+msgid "selected"
+msgstr "محدد"
+
+msgid "student number appears twice in the source term"
+msgstr "رقم الطالب مكرر في الفصل الدراسي المصدر"
+
+msgid "students"
+msgstr "طالب"
+
+msgid "students with balances"
+msgstr "طالب عليهم أرصدة"
+
+msgid "term ledgers"
+msgstr "حسابات فصول دراسية"
+
+msgid "today"
+msgstr "اليوم"
+
+msgid "use the bus"
+msgstr "يستخدمون الأتوبيس"
+
+msgid "void"
+msgstr "ملغى"
+
+msgid "your active book"
+msgstr "دفترك النشط"
+
+msgid "—"
+msgstr "—"

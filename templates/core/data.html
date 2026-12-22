@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% load i18n %}
+{% block content %}
+<h4 class="mb-3">{% trans "Excel import & export" %}</h4>
+{% if errors %}<div class="card border-danger mb-3"><div class="card-header text-danger"><i class="bi bi-x-octagon"></i> {% trans "Problems found" %} ({{ result.errors|length }})</div>
+<div class="table-responsive" style="max-height:280px"><table class="table table-sm mb-0"><thead><tr><th>{% trans "Sheet" %}</th><th>{% trans "Row" %}</th><th>{% trans "Problem" %}</th></tr></thead>
+<tbody>{% for sh,row,msg in errors %}<tr><td>{{ sh }}</td><td>{{ row }}</td><td>{{ msg }}</td></tr>{% endfor %}</tbody></table></div></div>{% endif %}
+<div class="row g-3">
+ <div class="col-lg-6"><div class="card h-100"><div class="card-header"><i class="bi bi-people"></i> {% trans "Students" %}</div><div class="card-body">
+  <p class="text-muted small">{% trans "Download the template, fill it offline, then upload it. Existing students (same ID) are updated." %}</p>
+  <a class="btn btn-outline-primary btn-sm mb-3" href="{% url 'data_template' 'students' %}"><i class="bi bi-download"></i> {% trans "Students template" %}</a>
+  {% if perms.students.add_student %}<form method="post" enctype="multipart/form-data" class="d-flex gap-2">{% csrf_token %}<input type="hidden" name="kind" value="students"><input type="file" name="file" accept=".xlsx" class="form-control form-control-sm" required><button class="btn btn-primary btn-sm"><i class="bi bi-upload"></i> {% trans "Import" %}</button></form>{% endif %}
+ </div></div></div>
+ <div class="col-lg-6"><div class="card h-100"><div class="card-header"><i class="bi bi-cash-coin"></i> {% trans "Receivables" %}</div><div class="card-body">
+  <p class="text-muted small">{% trans "One row per category. Rows with the same book and receipt number form one payment. Receipts already in the system are skipped." %}</p>
+  <a class="btn btn-outline-primary btn-sm mb-3" href="{% url 'data_template' 'payments' %}"><i class="bi bi-download"></i> {% trans "Receivables template" %}</a>
+  {% if perms.finance.add_payment %}<form method="post" enctype="multipart/form-data" class="d-flex gap-2">{% csrf_token %}<input type="hidden" name="kind" value="payments"><input type="file" name="file" accept=".xlsx" class="form-control form-control-sm" required><button class="btn btn-primary btn-sm"><i class="bi bi-upload"></i> {% trans "Import" %}</button></form>{% endif %}
+ </div></div></div>
+ {% if perms.core.excel_full %}
+ <div class="col-12"><div class="card"><div class="card-header"><i class="bi bi-file-earmark-excel"></i> {% trans "Full data export / import" %}</div><div class="card-body">
+  <p class="text-muted small">{% trans "Export everything (settings, students, receipt books, charges, payments) into one Excel file. Importing such a file adds missing records and updates existing ones; it never deletes. For an exact copy of the whole system use Backup & restore." %}</p>
+  <a class="btn btn-success btn-sm mb-3" href="{% url 'data_export' %}"><i class="bi bi-file-earmark-excel"></i> {% trans "Export all data" %}</a>
+  <form method="post" enctype="multipart/form-data" class="d-flex gap-2" style="max-width:560px">{% csrf_token %}<input type="hidden" name="kind" value="full"><input type="file" name="file" accept=".xlsx" class="form-control form-control-sm" required><button class="btn btn-danger btn-sm" onclick="return confirm('{% trans 'Import this file into the system?' %}')"><i class="bi bi-upload"></i> {% trans "Import full file" %}</button></form>
+ </div></div></div>{% endif %}
+</div>
+{% endblock %}

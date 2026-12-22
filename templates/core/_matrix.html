@@ -1,0 +1,13 @@
+{% load i18n %}
+<div class="table-responsive"><table class="table table-sm align-middle mb-0 matrix">
+<thead><tr><th style="min-width:230px">{% trans "Screen / document" %}</th>{% for a in actions %}<th class="text-center" style="width:90px">
+ {% if a == 'view' %}{% trans "View" %}{% elif a == 'add' %}{% trans "Add" %}{% elif a == 'change' %}{% trans "Edit" %}{% else %}{% trans "Delete" %}{% endif %}</th>{% endfor %}<th class="text-center" style="width:60px"></th></tr></thead>
+<tbody>{% for title, rows in matrix %}
+ <tr class="table-light"><td colspan="6" class="fw-bold text-uppercase small text-muted">{% trans title %}</td></tr>
+ {% for label, cells in rows %}<tr><td>{% trans label %}</td>
+  {% for c in cells %}<td class="text-center">{% if c %}<input type="checkbox" class="form-check-input cell" name="perms" value="{{ c.0 }}" {% if c.1 %}checked{% endif %} {% if c.2 and not c.1 %}checked disabled title="{% trans 'Granted by a role' %}"{% endif %}>{% endif %}</td>{% endfor %}
+  <td class="text-center"><button type="button" class="btn btn-sm btn-link p-0 rowall" title="{% trans 'Toggle row' %}"><i class="bi bi-check2-all"></i></button></td></tr>{% endfor %}
+{% endfor %}</tbody></table></div>
+<script>
+document.querySelectorAll('.rowall').forEach(b=>b.addEventListener('click',()=>{const cs=[...b.closest('tr').querySelectorAll('input.cell:not(:disabled)')];const on=cs.some(c=>!c.checked);cs.forEach(c=>c.checked=on);}));
+</script>

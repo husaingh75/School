@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% load i18n ui %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between gap-2 mb-3"><h4 class="mb-0">{% trans "Expenses" %}</h4>
+ <div class="no-print d-flex flex-wrap gap-1">{% if print_mode %}<button class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer"></i> {% trans "Print" %}</button>{% else %}<a class="btn btn-primary" target="_blank" href="?{% if qs_keep %}{{ qs_keep }}&{% endif %}print=1"><i class="bi bi-printer"></i> {% trans "Print" %}</a>{% endif %}
+ <a class="btn btn-outline-success" href="?{% if qs_keep %}{{ qs_keep }}&{% endif %}export=xlsx"><i class="bi bi-file-earmark-excel"></i> Excel</a>
+ {% if perms.finance.view_cashboxtransfer %}<a class="btn btn-outline-primary" href="{% url 'transfer_list' %}"><i class="bi bi-arrow-left-right"></i> {% trans "Cashbox transfers" %}</a>{% endif %}</div></div>
+{% if print_mode %}<div class="small text-muted mb-2">{% if x.d1 or x.d2 %}{% trans "From" %}: {{ x.d1|default:"…" }} {% trans "To" %}: {{ x.d2|default:"…" }}{% endif %}</div>{% endif %}
+
+{% if not print_mode %}<div class="row g-3 mb-3">
+ <div class="col-sm-6 col-xl-3"><div class="kpi" style="--c:#f79009"><div class="label"><i class="bi bi-calendar-month"></i> {% trans "Total expenses this month" %}</div><div class="value fs-4">{{ month_total|money }} <small class="fs-6">{{ school.currency_symbol }}</small></div></div></div>
+ {% for b in balances %}{% if b.box.is_cash %}
+ <div class="col-sm-6 col-xl-3"><div class="kpi" style="--c:{% if b.balance < 0 %}#f04438{% else %}#12b76a{% endif %}"><div class="label"><i class="bi bi-{% if b.box.kind == 'safe' %}safe{% else %}cash-stack{% endif %}"></i> {{ b.box }}</div>
+  <div class="value fs-4">{{ b.balance|money }} <small class="fs-6">{{ school.currency_symbol }}</small></div></div></div>{% endif %}
+ {% empty %}<div class="col-12"><div class="alert alert-info mb-0">{% trans "No cashboxes defined yet. Add them in Settings → Cashboxes." %}</div></div>{% endfor %}</div>
+
+{% if perms.finance.add_expense %}{% include "finance/_expense_form.html" %}{% endif %}
+
+<form class="row g-2 mb-2 align-items-end no-print" method="get">
+ <div class="col-auto"><label class="form-label small text-muted mb-0">{% trans "From" %}</label><input type="date" name="from" value="{{ x.d1 }}" class="form-control"></div>
+ <div class="col-auto"><label class="form-label small text-muted mb-0">{% trans "To" %}</label><input type="date" name="to" value="{{ x.d2 }}" class="form-control"></div>
+ {% ms "category" _("Expense category") categories x.cats %}
+ {% ms "item" _("Expense item") all_items x.items %}
+ {% ms "revenue" _("Revenue item") rev_opts x.rev %}
+ {% if not ux.hide_section %}{% ms "section" _("Section") sec_opts x.secs %}{% endif %}
+ {% ms "cashbox" _("Cashbox") cashboxes x.boxes %}
+ {% ms "method" _("Payment method") methods x.methods %}
+ <div class="col-md-2"><label class="form-label small text-muted mb-0">{% trans "Search" %}</label><input name="q" value="{{ F.q }}" class="form-control" placeholder="{% trans 'Number or description' %}"></div>
+ <div class="col-auto"><button class="btn btn-outline-primary"><i class="bi bi-funnel"></i> {% trans "Filter" %}</button> <a class="btn btn-light" href="{% url 'expense_page' %}">{% trans "Reset" %}</a></div></form>
+{% endif %}<div class="card mb-3"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+ <thead><tr><th>{% trans "Number" %}</th><th>{% trans "Date" %}</th><th>{% trans "Expense category" %}</th><th>{% trans "Expense item" %}</th><th>{% trans "Revenue item" %}</th>{% if not ux.hide_section %}<th>{% trans "Section" %}</th>{% endif %}<th>{% trans "Cashbox" %}</th><th>{% trans "Description" %}</th><th class="num">{% trans "Amount" %}</th><th class="no-print"></th></tr></thead>
+ <tbody>{% for x in expenses %}<tr><td class="small text-nowrap">{{ x.number }}</td><td class="text-nowrap">{{ x.date|date }}</td><td>{{ x.category }}</td><td>{{ x.item.label|default:"—" }}</td><td class="small">{{ x.revenue_item|default:"—" }}</td>
+ {% if not ux.hide_section %}<td class="small">{{ x.section|default:_("General") }}</td>{% endif %}<td class="small">{{ x.cashbox|default:x.method|default:"—" }}</td>
+ <td>{{ x.description }}{% if x.advance %} <span class="badge text-bg-info">{{ x.advance.reference }}</span>{% endif %}{% for a in x.attachments.all %} <a class="no-print" target="_blank" href="{% url 'attachment_view' a.pk %}" title="{{ a.filename }}"><i class="bi bi-paperclip"></i></a>{% endfor %}</td><td class="num fw-semibold">{{ x.amount|money }}</td>
+ <td class="text-end text-nowrap no-print">{% if perms.finance.change_expense and not x.settlement_id %}<a class="btn btn-sm btn-outline-primary" href="{% url 'expense_edit' x.pk %}" title="{% trans 'Edit' %}"><i class="bi bi-pencil"></i></a> {% endif %}{% if perms.finance.delete_expense and not x.settlement_id %}<form class="d-inline" method="post" action="{% url 'expense_delete' x.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" data-confirm="{% trans 'Delete this item?' %}" title="{% trans 'Delete' %}"><i class="bi bi-trash"></i></button></form>{% endif %}</td></tr>
+ {% empty %}<tr><td colspan="10" class="text-center text-muted py-4">{% trans "No expenses recorded." %}</td></tr>{% endfor %}</tbody>
+ <tfoot><tr class="table-light fw-bold"><td colspan="{% if ux.hide_section %}7{% else %}8{% endif %}">{% trans "Total" %}</td><td class="num">{{ total|money }}</td><td class="no-print"></td></tr></tfoot></table></div></div>
+{% include "core/_pager.html" %}
+{% endblock %}
+{% block scripts %}{% if print_mode %}<style>.table-responsive{max-height:none!important}</style><script>window.addEventListener("load",function(){setTimeout(function(){window.print()},300)});</script>{% endif %}{% endblock %}

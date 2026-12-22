@@ -1,0 +1,9 @@
+{% load i18n %}
+<div class="col-md-2"><label class="form-label small text-muted mb-0">{% trans "Academic year" %}</label>
+ <select name="year" class="form-select" onchange="this.form.submit()">{% for y in years %}<option value="{{ y.pk }}" {% if pc.year and y.pk == pc.year.pk %}selected{% endif %}>{{ y.name }}</option>{% endfor %}</select></div>
+{% if not no_term %}<div class="col-md-2"><label class="form-label small text-muted mb-0">{% trans "Term" %}</label>
+ <select name="term" class="form-select" onchange="this.form.submit()"><option value="">{% trans "All terms" %}</option>{% for t in pc.terms %}<option value="{{ t.pk }}" {% if pc.term and t.pk == pc.term.pk %}selected{% endif %}>{{ t.label }}</option>{% endfor %}</select></div>{% endif %}
+{% if kind == 'daily' %}<div class="col-md-2"><label class="form-label small text-muted mb-0">{% trans "Day" %}</label>
+ <input type="date" name="date" value="{{ pc.value }}" min="{{ pc.min|date:'Y-m-d' }}" max="{{ pc.max|date:'Y-m-d' }}" class="form-control"></div>
+{% elif kind == 'monthly' %}<div class="col-md-2"><label class="form-label small text-muted mb-0">{% trans "Month" %}</label>
+ <select name="month" class="form-select">{% for m in pc.months %}<option value="{{ m }}" {% if m == pc.value %}selected{% endif %}>{{ m }}</option>{% endfor %}</select></div>{% endif %}

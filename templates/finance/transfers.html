@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% load i18n ui %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between gap-2 mb-3"><h4 class="mb-0">{% trans "Cashbox transfers" %}</h4>
+ <div class="no-print d-flex flex-wrap gap-1">{% if perms.finance.add_cashboxtransfer and not print_mode %}<button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#trModal"><i class="bi bi-plus-lg"></i> {% trans "New transfer" %}</button>{% endif %}
+ {% if print_mode %}<button class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer"></i> {% trans "Print" %}</button>{% else %}<a class="btn btn-primary" target="_blank" href="?{% if qs_keep %}{{ qs_keep }}&{% endif %}print=1"><i class="bi bi-printer"></i> {% trans "Print" %}</a>{% endif %}
+ <a class="btn btn-outline-success" href="?{% if qs_keep %}{{ qs_keep }}&{% endif %}export=xlsx"><i class="bi bi-file-earmark-excel"></i> Excel</a></div></div>
+{% if confirmation and not print_mode %}<div class="alert alert-info small py-2"><i class="bi bi-shield-check"></i> {% trans "Transfers need confirmation by the receiving cashbox before they affect any balance." %}</div>{% endif %}
+{% if print_mode %}<div class="small text-muted mb-2">{% trans "Transfer register" %} {% if x.d1 or x.d2 %}— {% trans "From" %}: {{ x.d1|default:"…" }} {% trans "To" %}: {{ x.d2|default:"…" }}{% endif %}</div>{% endif %}
+{% if not print_mode %}<form class="row g-2 mb-3 align-items-end no-print" method="get">
+ <div class="col-auto"><label class="form-label small text-muted mb-0">{% trans "From" %}</label><input type="date" name="from" value="{{ x.d1 }}" class="form-control"></div>
+ <div class="col-auto"><label class="form-label small text-muted mb-0">{% trans "To" %}</label><input type="date" name="to" value="{{ x.d2 }}" class="form-control"></div>
+ {% ms "from_box" _("From cashbox") boxes x.from_box %}
+ {% ms "to_box" _("To cashbox") boxes x.to_box %}
+ {% ms "status" _("Status") statuses x.status %}
+ <div class="col-auto"><button class="btn btn-outline-primary"><i class="bi bi-funnel"></i> {% trans "Filter" %}</button> <a class="btn btn-light" href="{% url 'transfer_list' %}">{% trans "Reset" %}</a></div></form>{% endif %}
+<div class="row g-3 mb-3">
+ <div class="col-sm-4"><div class="kpi" style="--c:#12b76a"><div class="label">{% trans "Confirmed" %}</div><div class="value fs-5">{{ tot.confirmed|money }}</div></div></div>
+ <div class="col-sm-4"><div class="kpi" style="--c:#f79009"><div class="label">{% trans "Pending" %}</div><div class="value fs-5">{{ tot.pending|money }}</div></div></div>
+ <div class="col-sm-4"><div class="kpi" style="--c:#98a2b3"><div class="label">{% trans "Rejected" %}</div><div class="value fs-5">{{ tot.rejected|money }}</div></div></div></div>
+<div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+<thead><tr><th>{% trans "Number" %}</th><th>{% trans "Date" %}</th><th>{% trans "From cashbox" %}</th><th>{% trans "To cashbox" %}</th><th class="num">{% trans "Amount" %}</th><th>{% trans "Status" %}</th><th>{% trans "Reference" %}</th><th>{% trans "Notes" %}</th><th>{% trans "Created by" %}</th><th class="no-print"></th></tr></thead>
+<tbody>{% for t in rows %}<tr><td class="text-nowrap small">{{ t.number }}</td><td class="text-nowrap">{{ t.date|date }}</td><td>{{ t.from_box }}</td><td>{{ t.to_box }}</td><td class="num fw-semibold">{{ t.amount|money }}</td>
+<td><span class="badge text-bg-{% if t.status == 'confirmed' %}success{% elif t.status == 'pending' %}warning{% else %}secondary{% endif %}">{{ t.get_status_display }}</span>{% if t.decided_by %}<div class="small text-muted">{{ t.decided_by.username }}{% if t.decision_note %}: {{ t.decision_note }}{% endif %}</div>{% endif %}</td>
+<td class="small">{{ t.reference|default:"—" }}</td><td class="small">{{ t.note|default:"—" }}</td><td class="small">{{ t.created_by.username|default:"—" }}</td>
+<td class="text-end text-nowrap no-print">{% if t.can_decide %}<form class="d-inline" method="post" action="{% url 'transfer_decide' t.pk 'confirm' %}">{% csrf_token %}<button class="btn btn-sm btn-success" title="{% trans 'Confirm' %}"><i class="bi bi-check-lg"></i></button></form>
+ <form class="d-inline" method="post" action="{% url 'transfer_decide' t.pk 'reject' %}">{% csrf_token %}<input type="hidden" name="note" value=""><button class="btn btn-sm btn-outline-danger" data-confirm="{% trans 'Reject this transfer?' %}" title="{% trans 'Reject' %}"><i class="bi bi-x-lg"></i></button></form> {% endif %}
+ {% if perms.finance.change_cashboxtransfer and t.status != 'rejected' %}<a class="btn btn-sm btn-outline-primary" href="{% url 'transfer_edit' t.pk %}" title="{% trans 'Edit' %}"><i class="bi bi-pencil"></i></a>{% endif %}
+ {% if perms.finance.delete_cashboxtransfer %}<form class="d-inline" method="post" action="{% url 'transfer_delete' t.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" data-confirm="{% trans 'Delete this item?' %}" title="{% trans 'Delete' %}"><i class="bi bi-trash"></i></button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="10" class="text-center text-muted py-4">{% trans "No transfers yet." %}</td></tr>{% endfor %}</tbody>
+<tfoot><tr class="table-light fw-bold"><td colspan="4">{% trans "Total confirmed" %} ({{ tot.count }})</td><td class="num">{{ tot.confirmed|money }}</td><td colspan="5"></td></tr></tfoot></table></div></div>
+{% include "core/_pager.html" %}
+{% if perms.finance.add_cashboxtransfer and not print_mode %}<div class="modal fade" id="trModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog"><form method="post" class="modal-content">{% csrf_token %}
+ <div class="modal-header"><h5 class="modal-title">{% trans "New transfer" %}</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button></div>
+ <div class="modal-body">{% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}<div class="row g-2">{% for f in form %}<div class="col-md-6"><label class="form-label">{{ f.label }}</label>{{ f }}{% for e in f.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>{% endfor %}</div></div>
+ <div class="modal-footer"><button class="btn btn-primary"><i class="bi bi-check2"></i> {% trans "Save" %}</button></div></form></div></div>{% endif %}
+{% endblock %}
+{% block scripts %}{% if open_modal %}<script>document.addEventListener("DOMContentLoaded",function(){new bootstrap.Modal(document.getElementById("trModal")).show()});</script>{% endif %}{% if print_mode %}<script>window.addEventListener("load",function(){setTimeout(function(){window.print()},300)});</script>{% endif %}{% endblock %}

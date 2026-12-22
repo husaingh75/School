@@ -1,0 +1,78 @@
+{% extends "base.html" %}{% load i18n ui %}
+{% block content %}
+<h4 class="mb-3">{% trans "System settings" %}</h4>
+{% include "core/_settings_tabs.html" %}
+<div class="row g-3">
+  {% if tab == 'appearance' %}<div class="col-lg-9">
+   <div class="card mb-3"><div class="card-header"><i class="bi bi-type"></i> {% trans "Custom fonts" %}</div><div class="card-body">
+    {% if fonts %}<table class="table table-sm align-middle mb-3"><tbody>{% for f in fonts %}<tr><td><strong>{{ f.name }}</strong> <span class="small text-muted">{{ f.filename }} · {{ f.size|filesizeformat }}</span></td>
+     <td><span style="font-family:'SchoolFont{{ f.pk }}'">أبجد هوز — Abc 123</span><style>@font-face{font-family:"SchoolFont{{ f.pk }}";src:url("{% url 'custom_font' f.pk %}") format("{{ f.fmt }}")}</style></td>
+     <td class="text-end">{% if show_form %}<form method="post" class="d-inline">{% csrf_token %}<input type="hidden" name="action" value="font_delete"><input type="hidden" name="font" value="{{ f.pk }}"><button class="btn btn-sm btn-outline-danger" data-confirm="{% trans 'Delete this item?' %}" title="{% trans 'Delete' %}"><i class="bi bi-trash"></i></button></form>{% endif %}</td></tr>{% endfor %}</tbody></table>
+    {% else %}<div class="text-muted small mb-3">{% trans "No custom fonts yet." %}</div>{% endif %}
+    {% if show_form %}<form method="post" enctype="multipart/form-data" class="row g-2 align-items-end">{% csrf_token %}<input type="hidden" name="action" value="font_upload">
+     <div class="col-md-4"><label class="form-label" for="id_name">{{ font_form.name.label }}</label>{{ font_form.name }}</div>
+     <div class="col-md-5"><label class="form-label" for="id_file">{{ font_form.file.label }}</label>{{ font_form.file }}</div>
+     <div class="col-md-3"><button class="btn btn-outline-primary w-100"><i class="bi bi-upload"></i> {% trans "Add font" %}</button></div>
+     <div class="col-12 form-text">{% trans "Up to 5 MB. The font is saved inside the database, so backups include it. After adding it, choose it below as the system font, the reports font or for selected reports." %}</div></form>{% endif %}
+   </div></div>
+   <form method="post">{% csrf_token %}
+   <div class="card mb-3"><div class="card-header"><i class="bi bi-fonts"></i> {% trans "System typography" %}</div><div class="card-body row g-3">
+    <div class="col-md-6"><label class="form-label">{{ form.system_font.label }}</label>{{ form.system_font }}</div>
+    <div class="col-md-6"><label class="form-label">{{ form.system_font_size.label }}</label>{{ form.system_font_size }}</div></div></div>
+   <div class="card mb-3"><div class="card-header"><i class="bi bi-file-earmark-text"></i> {% trans "Reports typography" %}</div><div class="card-body">
+    <div class="row g-3 mb-3"><div class="col-md-6"><label class="form-label">{{ form.report_font.label }}</label>{{ form.report_font }}</div>
+     <div class="col-md-6"><label class="form-label">{{ form.report_font_size.label }}</label>{{ form.report_font_size }}<div class="form-text">{{ form.report_font_size.help_text }}</div></div></div>
+    <div class="fw-semibold mb-1">{% trans "Overrides (apply to selected reports, or all)" %}</div><div class="form-text mb-2">{% trans "Later rows win. Hold Ctrl/Cmd to select several reports. Leave a row empty to ignore it." %}</div>
+    {% for reps, font, size in report_rules %}<div class="row g-2 mb-2 pb-2 border-bottom"><div class="col-md-5">{{ reps }}</div><div class="col-md-4">{{ font }}</div><div class="col-md-3">{{ size }}</div></div>{% endfor %}</div></div>
+   <div class="card mb-3"><div class="card-header"><i class="bi bi-123"></i> {% trans "Number & date formats" %}</div><div class="card-body row g-3">
+    <div class="col-md-6"><label class="form-label">{{ form.decimal_places.label }}</label>{{ form.decimal_places }}<div class="form-text">{% trans "Applies to all amounts on screens, printouts and Excel exports." %}</div></div>
+    <div class="col-md-6"><label class="form-label">{{ form.date_format.label }}</label>{{ form.date_format }}</div></div></div>
+   {{ form.non_field_errors }}{% for f in form %}{% for e in f.errors %}<div class="text-danger small">{{ f.label }}: {{ e }}</div>{% endfor %}{% endfor %}
+   {% if show_form %}<button class="btn btn-primary"><i class="bi bi-check2"></i> {% trans "Save" %}</button>{% endif %}</form></div>
+  {% elif tab == 'required_fields' %}<div class="col-12"><form method="post">{% csrf_token %}
+   <div class="alert alert-light border small"><i class="bi bi-info-circle"></i> {% trans "Ticked fields are required (marked with a red * on the form and checked when saving). Locked fields are always required. When an optional field is left empty, the value in the last column is used." %}</div>
+   <div class="row g-3">
+   <div class="col-lg-6"><div class="card h-100"><div class="card-header"><i class="bi bi-person-vcard"></i> {% trans "Student form" %}</div><div class="card-body">
+    <div class="mb-3"><label class="form-label" for="id_default_section">{% trans "Default section for new students" %}</label><select name="default_section" id="id_default_section" class="form-select" {% if not show_form %}disabled{% endif %}>{% for s in sections %}<option value="{{ s.pk }}" {% if default_section and s.pk == default_section.pk %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+     <div class="form-text">{% trans "Pre-selected on Add new student (a user's own default section wins when set). The student number is filled automatically with the next free number." %}</div></div>
+    <table class="table table-sm align-middle mb-0"><thead><tr><th>{% trans "Field" %}</th><th class="text-center">{% trans "Required" %}</th><th class="small text-muted">{% trans "When empty" %}</th></tr></thead><tbody>
+    {% for n, l, on, locked, fb in req_student %}<tr><td><label for="rs-{{ n }}">{{ l }}</label></td><td class="text-center"><input type="checkbox" class="form-check-input" id="rs-{{ n }}" name="student" value="{{ n }}" {% if on %}checked{% endif %} {% if locked or not show_form %}disabled{% endif %}>{% if locked %} <i class="bi bi-lock text-muted" title="{% trans 'Always required' %}"></i>{% endif %}</td><td class="small text-muted">{{ fb }}</td></tr>{% endfor %}
+    </tbody></table></div></div></div>
+   <div class="col-lg-6"><div class="card h-100"><div class="card-header"><i class="bi bi-receipt"></i> {% trans "Receipt voucher (receivable) form" %}</div><div class="card-body">
+    <table class="table table-sm align-middle mb-0"><thead><tr><th>{% trans "Field" %}</th><th class="text-center">{% trans "Required" %}</th><th class="small text-muted">{% trans "When empty" %}</th></tr></thead><tbody>
+    {% for n, l, on, locked, fb in req_receipt %}<tr><td><label for="rr-{{ n }}">{{ l }}</label></td><td class="text-center"><input type="checkbox" class="form-check-input" id="rr-{{ n }}" name="receipt" value="{{ n }}" {% if on %}checked{% endif %} {% if locked or not show_form %}disabled{% endif %}>{% if locked %} <i class="bi bi-lock text-muted" title="{% trans 'Always required' %}"></i>{% endif %}</td><td class="small text-muted">{{ fb }}</td></tr>{% endfor %}
+    </tbody></table></div></div></div></div>
+   {% if show_form %}<button class="btn btn-primary mt-3"><i class="bi bi-check2"></i> {% trans "Save" %}</button>{% endif %}</form></div>
+  {% elif show_form %}<div class="{% if tab == 'general' or tab == 'cash_control' %}col-lg-7{% elif tab == 'users' or tab == 'cashboxes' %}col-lg-5{% else %}col-lg-4{% endif %}">
+    <div class="card"><div class="card-header">{% if editing %}{% trans "Edit" %}{% elif tab == 'general' %}{% trans "School information" %}{% else %}{% trans "Add new" %}{% endif %}</div>
+    <div class="card-body"><form method="post">{% csrf_token %}
+      {{ form.non_field_errors }}
+      {% for f in form %}{% if f.name not in form.access_names %}<div class="mb-3">
+        {% if f.field.widget.input_type == 'checkbox' %}<div class="form-check">{{ f }} <label class="form-check-label" for="{{ f.id_for_label }}">{{ f.label }}</label></div>
+        {% else %}<label class="form-label">{{ f.label }}</label>{{ f }}{% endif %}
+        {% if f.help_text %}<div class="form-text">{{ f.help_text }}</div>{% endif %}{% for e in f.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>{% endif %}{% endfor %}
+      {% if tab == 'users' %}{% with f=form %}{% include "core/_access_fields.html" %}{% endwith %}{% endif %}
+      <button class="btn btn-primary"><i class="bi bi-check2"></i> {% trans "Save" %}</button>
+      {% if editing %}<a class="btn btn-light" href="{% url 'settings' tab %}">{% trans "Cancel" %}</a>{% endif %}
+    </form></div></div>
+  </div>{% endif %}
+  {% if tab != 'general' and tab != 'appearance' and tab != 'cash_control' and tab != 'required_fields' %}
+  <div class="col-lg-8">{% if tab == 'expense_items' and not form.fields.category.queryset.exists %}<div class="alert alert-warning">{% trans "Create at least one category of type Expense first (Fee & expense categories tab)." %}</div>{% endif %}<div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+    <tbody>{% for o in items %}<tr>
+      <td>{% if tab == 'users' %}<strong>{{ o.username }}</strong> <span class="text-muted">{{ o.get_full_name }}</span>
+        {% for g in o.groups.all %}<span class="badge text-bg-info">{{ g.name }}</span> {% endfor %}{% if o.is_superuser %}<span class="badge text-bg-dark">{% trans "Administrator" %}</span>{% endif %}
+        {% elif tab == 'years' %}{{ o.name }} <small class="text-muted">{{ o.start_date }} → {{ o.end_date }}</small>{% if o.is_current %} <span class="badge text-bg-success">{% trans "Current" %}</span>{% endif %}
+        {% elif tab == 'terms' %}<strong>{{ o }}</strong>{% if o.is_current %} <span class="badge text-bg-success">{% trans "Current" %}</span>{% endif %}
+        {% elif tab == 'cashiers' %}<strong>{{ o.name }}</strong> {% if o.user %}<span class="badge text-bg-info"><i class="bi bi-person"></i> {{ o.user.username }}</span>{% else %}<span class="badge text-bg-light">{% trans "No linked user" %}</span>{% endif %}{% if o.cashbox %} <small class="text-muted"><i class="bi bi-safe"></i> {{ o.cashbox }}</small>{% endif %}{% if not o.is_active %} <span class="badge text-bg-light">{% trans "Inactive" %}</span>{% endif %}
+        {% elif tab == 'cashboxes' %}<strong>{{ o.o }}</strong> <span class="badge text-bg-light">{{ o.o.get_kind_display }}</span>{% if o.o.section %} <span class="badge text-bg-info">{{ o.o.section }}</span>{% endif %}{% for u in o.o.users.all %} <span class="badge text-bg-secondary"><i class="bi bi-person"></i> {{ u.username }}</span>{% endfor %}<div class="small text-muted">{% trans "Opening balance" %}: {{ o.o.opening_balance|money }} · {% trans "Balance" %}: <strong>{{ o.balance|money }}</strong>{% if o.o.cashier %} · {% trans "Cashier" %}: {{ o.o.cashier.name }}{% endif %}{% if o.o.method %} · {% trans "Payment method" %}: {{ o.o.method }}{% endif %}</div>{% if not o.o.is_active %} <span class="badge text-bg-light">{% trans "Inactive" %}</span>{% endif %}
+        {% elif tab == 'sections' %}<strong>{{ o.name }}</strong> <span class="text-muted">{{ o.name_en }}</span> <code>{{ o.code }}</code>{% if o.is_default %} <span class="badge text-bg-success">{% trans "Default" %}</span>{% endif %}{% if not o.is_active %} <span class="badge text-bg-light">{% trans "Inactive" %}</span>{% endif %}
+        {% elif tab == 'fee_schedules' %}<strong>{{ o.section }}</strong> / {{ o.grade }} <small class="text-muted">{% trans "Base tuition fee" %}: {{ o.tuition|money }} · {% trans "Bus fee" %}: {{ o.bus_fee|money }}</small>
+        {% elif tab == 'users' %}{% endif %}{% if tab == 'users' %}<div class="small text-muted">{% if o.is_superuser or o.access.all_sections %}{% trans "All sections" %}{% elif o.access %}{{ o.access.sections.all|join:", "|default:"—" }}{% endif %}{% if o.access.hide_year or o.access.hide_term or o.access.hide_section %} · <i class="bi bi-eye-slash"></i>{% if o.access.hide_year %} {% trans "Hide academic year" %}{% endif %}{% if o.access.hide_term %} {% trans "Hide term" %}{% endif %}{% if o.access.hide_section %} {% trans "Hide section" %}{% endif %}{% endif %}</div>
+        {% else %}{{ o }} {% if o.is_cash %}<span class="badge text-bg-success">{% trans "Cash" %}</span>{% endif %}{% if o.system_code %}<span class="badge text-bg-secondary">{{ o.system_code }}</span>{% endif %}{% if o.kind == 'expense' %}<span class="badge text-bg-warning">{% trans "Expense" %}</span>{% endif %}{% if o.is_active == False %}<span class="badge text-bg-light">{% trans "Inactive" %}</span>{% endif %}{% endif %}</td>
+      <td class="text-end text-nowrap">{% if tab == 'users' and perms.auth.change_user %}<a class="btn btn-sm btn-outline-secondary" title="{% trans 'User permissions' %}" href="{% url 'user_permissions' o.pk %}"><i class="bi bi-shield-lock"></i></a> <a class="btn btn-sm btn-outline-warning" title="{% trans 'Change password' %}" href="{% url 'roles' %}?user={{ o.pk }}#password"><i class="bi bi-key"></i></a> {% endif %}{% if can_change %}<a class="btn btn-sm btn-outline-primary" href="?edit={% if tab == 'cashboxes' %}{{ o.o.pk }}{% else %}{{ o.pk }}{% endif %}" title="{% trans 'Edit' %}"><i class="bi bi-pencil"></i></a>{% endif %}
+        {% if can_delete and not o.system_code %}<form class="d-inline" method="post" action="{% if tab == 'cashboxes' %}{% url 'settings_delete' tab o.o.pk %}{% else %}{% url 'settings_delete' tab o.pk %}{% endif %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" data-confirm="{% trans 'Delete this item?' %}" title="{% trans 'Delete' %}"><i class="bi bi-trash"></i></button></form>{% endif %}</td>
+    </tr>{% empty %}<tr><td class="text-center text-muted py-4">{% trans "Nothing here yet." %}</td></tr>{% endfor %}</tbody>
+  </table></div></div></div>
+  {% endif %}
+</div>
+{% endblock %}

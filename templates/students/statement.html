@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% load i18n ui %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between gap-2 mb-3 no-print"><h4>{% if letter %}{% trans "Fees due letter" %}{% else %}{% trans "Student account statement" %}{% endif %}</h4>
+ <div class="d-flex flex-wrap gap-1"><button class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer"></i> {% trans "Print" %}</button>
+ {% if letter %}<a class="btn btn-outline-secondary" href="?">{% trans "Statement" %}</a>{% else %}<a class="btn btn-outline-secondary" href="?letter=1"><i class="bi bi-envelope-paper"></i> {% trans "Fees due letter" %}</a>{% endif %}
+ <a class="btn btn-outline-success" href="?export=xlsx"><i class="bi bi-file-earmark-excel"></i> Excel</a>
+ {% if ledgers|length > 1 %}<div class="dropdown"><button class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" type="button"><i class="bi bi-journals"></i> {% trans "Term ledgers" %} ({{ ledgers|length }})</button>
+  <ul class="dropdown-menu">{% for l in ledgers %}<li><a class="dropdown-item {% if l.pk == s.pk %}active{% endif %}" href="{% url 'student_statement' l.pk %}">{{ l.ledger_label|default:"—" }}</a></li>{% endfor %}</ul></div>{% endif %}
+ <a class="btn btn-outline-secondary" href="{% url 'student_annual' s.pk %}"><i class="bi bi-calendar3"></i> {% trans "Annual statement" %}</a>
+ {% if perms.finance.add_payment %}<a class="btn btn-success" href="{% url 'payment_new' %}?student={{ s.pk }}"><i class="bi bi-cash"></i> {% trans "New receivable" %}</a>{% endif %}</div></div>
+<div class="card mb-3"><div class="card-body d-flex flex-wrap justify-content-between gap-3">
+ <div><div class="fs-5 fw-bold">{{ s.full_name }}</div><div class="text-muted">{{ s.code }} · {{ s.grade }}{% if not ux.hide_section %} · {{ s.section }}{% endif %}{% if not ux.hide_term and s.term %} · {{ s.ledger_label }}{% endif %}</div>
+ {% if s.linked_terms %}<div class="small text-info"><i class="bi bi-link-45deg"></i> {% trans "Shared ledger" %}: {% trans "one account for all these terms" %}</div>{% elif ledgers|length > 1 %}<div class="small text-muted"><i class="bi bi-journal"></i> {% trans "Independent ledger of this term" %}</div>{% endif %}<div class="small">{{ s.guardian_name }} · {{ s.guardian_phone }}</div></div>
+ <div class="text-end"><div class="text-muted small">{% trans "Remaining" %}</div><div class="fs-3 fw-bold {% if tot.balance > 0 %}text-danger{% else %}text-success{% endif %}">{{ tot.balance|money }} {{ school.currency_symbol }}</div></div></div></div>
+{% if letter %}<div class="card mb-3"><div class="card-body"><p>{% trans "Dear" %} {{ s.guardian_name }},</p>
+ <p>{% blocktrans with name=s.full_name grade=s.grade %}We kindly remind you that the following fees for {{ name }} ({{ grade }}) are still outstanding.{% endblocktrans %}</p>
+ <p class="fs-5">{% trans "Amount due" %}: <strong>{{ tot.balance|money }} {{ school.currency_symbol }}</strong></p>
+ <p>{% trans "Please settle the amount at the school's finance office. Thank you for your cooperation." %}</p>
+ <p class="mt-4">{% trans "Finance office" %} — {{ school.school_name }}</p></div></div>{% endif %}
+<div class="card mb-3"><div class="table-responsive"><table class="table table-sm table-hover align-middle mb-0">
+<thead><tr><th>{% trans "Date" %}</th><th>{% trans "Description" %}</th><th>{% trans "Reference" %}</th><th class="num">{% trans "Charges" %}</th><th class="num">{% trans "Discounts" %}</th><th class="num">{% trans "Receivables" %}</th><th class="num">{% trans "Balance" %}</th></tr></thead>
+<tbody>{% for r in rows %}<tr><td>{{ r.date }}</td><td>{% if r.kind == 'payment' %}<i class="bi bi-arrow-down-circle text-success"></i> {% trans "Payment" %} — {% elif r.kind == 'discount' %}<i class="bi bi-percent text-warning"></i> {% trans "Discount" %} — {% endif %}{% if r.desc %}{{ r.desc }}{% endif %}</td>
+<td>{{ r.ref }}{% if r.term and s.linked_terms %} <span class="badge text-bg-light border">{{ r.term.label }}</span>{% endif %}</td><td class="num">{% if r.charge %}{{ r.charge|money }}{% endif %}</td><td class="num">{% if r.discount %}{{ r.discount|money }}{% endif %}</td><td class="num">{% if r.payment %}{{ r.payment|money }}{% endif %}</td><td class="num fw-semibold">{{ r.balance|money }}</td></tr>
+{% empty %}<tr><td colspan="7" class="text-center text-muted py-4">{% trans "No transactions." %}</td></tr>{% endfor %}</tbody>
+<tfoot><tr class="table-light fw-bold"><td colspan="3">{% trans "Total" %}</td><td class="num">{{ tot.charge|money }}</td><td class="num">{{ tot.discount|money }}</td><td class="num">{{ tot.payment|money }}</td><td class="num">{{ tot.balance|money }}</td></tr></tfoot></table></div></div>
+<div class="row g-3 mb-3 no-print">
+ <div class="col-lg-6"><div class="card h-100"><div class="card-header"><i class="bi bi-whatsapp text-success"></i> {% trans "Message to the guardian" %}</div><div class="card-body">
+  <textarea id="msgtext" class="form-control mb-2" rows="3" readonly>{{ message }}</textarea>
+  <button type="button" class="btn btn-sm btn-outline-success" data-copy="#msgtext" data-done="{% trans 'Copied' %}"><i class="bi bi-clipboard"></i> {% trans "Copy" %}</button>
+  {% if s.guardian_phone %}<a class="btn btn-sm btn-success" target="_blank" rel="noopener" href="https://wa.me/?text={{ message|urlencode }}"><i class="bi bi-whatsapp"></i> WhatsApp</a>{% endif %}</div></div></div>
+ {% if siblings %}<div class="col-lg-6"><div class="card h-100"><div class="card-header"><i class="bi bi-people"></i> {% trans "Siblings (same guardian phone)" %}</div>
+  <table class="table table-sm mb-0"><tbody>{% for r in siblings %}<tr><td><a href="{% url 'student_statement' r.student.pk %}">{{ r.student.full_name }}</a> <small class="text-muted">{{ r.student.grade }}</small></td><td class="num">{{ r.balance|money }}</td></tr>{% endfor %}
+  <tr class="fw-bold"><td>{% trans "Family balance" %}</td><td class="num">{{ family_balance|money }}</td></tr></tbody></table></div></div>{% endif %}
+</div>
+{% if perms.finance.add_studentcharge %}<div class="card no-print"><div class="card-header">{% trans "Add an extra charge (uniform, books, registration form…)" %}</div><div class="card-body">
+<form method="post" action="{% url 'charge_add' s.pk %}" class="row g-2">{% csrf_token %}
+ <div class="col-md-3">{{ charge_form.category }}</div><div class="col-md-2">{{ charge_form.amount }}</div><div class="col-md-2">{{ charge_form.date }}</div><div class="col-md-3">{{ charge_form.description }}</div>
+ <div class="col-md-2"><button class="btn btn-primary w-100"><i class="bi bi-plus-lg"></i> {% trans "Add" %}</button></div></form>
+{% if charges %}<hr><div class="small text-muted mb-1">{% trans "Extra charges" %}</div>{% for c in charges %}<form method="post" action="{% url 'charge_delete' c.pk %}" class="d-inline-block me-2 mb-1" onsubmit="return confirm('{% trans 'Delete this item?' %}')">{% csrf_token %}<span class="badge text-bg-light border">{{ c.category }} {{ c.amount|money }} · {{ c.date }}</span>{% if perms.finance.delete_studentcharge %} <button class="btn btn-sm btn-link text-danger p-0"><i class="bi bi-x-circle"></i></button>{% endif %}</form>{% endfor %}{% endif %}
+</div></div>{% endif %}
+{% endblock %}
