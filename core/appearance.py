@@ -39,8 +39,12 @@ _URL2KEY = {"arrears_report": "arrears", "grade_summary": "grades", "student_sta
 _cache = {"t": 0, "v": None}
 DEFAULTS = {"decimals": 2, "date": "Y-m-d", "sys_font": "", "sys_size": 16, "rep_font": "", "rep_size": 0, "rules": [],
             "session_timeout": 0, "auto_backup": False, "backup_keep": 14, "transfer_confirmation": False, "overdraft_rule": "block",
+<<<<<<< HEAD
             "post_count_differences": True, "lock_before": None, "fonts": [],
             "login_lockout": False, "login_max_attempts": 5, "allow_receipt_delete": False}
+=======
+            "post_count_differences": True, "lock_before": None, "fonts": []}
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 
 
 def stack(key):
@@ -73,9 +77,13 @@ def get():
                      sys_size=s.system_font_size or 16, rep_font=s.report_font, rep_size=s.report_font_size or 0,
                      rules=s.report_font_rules or [], session_timeout=s.session_timeout, auto_backup=s.auto_backup,
                      backup_keep=s.backup_keep, transfer_confirmation=s.transfer_confirmation, overdraft_rule=s.overdraft_rule,
+<<<<<<< HEAD
                      post_count_differences=s.post_count_differences, lock_before=s.lock_before,
                      login_lockout=s.login_lockout, login_max_attempts=s.login_max_attempts,
                      allow_receipt_delete=s.allow_receipt_delete)
+=======
+                     post_count_differences=s.post_count_differences, lock_before=s.lock_before)
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
         from .models import CustomFont
         v["fonts"] = [(f.pk, f.name, f.fmt) for f in CustomFont.objects.filter(is_active=True).only("id", "name", "fmt")]
     except Exception:       # database not ready (migrating) -> defaults

@@ -12,8 +12,12 @@ SKIP = {"password", "last_login", "data", "created_at", "history"}
 
 def set_request(request):
     _local.user = getattr(request, "user", None)
+<<<<<<< HEAD
     from .signals import client_ip
     _local.ip = client_ip(request)
+=======
+    _local.ip = (request.META.get("HTTP_X_FORWARDED_FOR", "").split(",")[0].strip() or request.META.get("REMOTE_ADDR", "")) if request else ""
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 
 
 def current_user():

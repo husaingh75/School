@@ -138,6 +138,7 @@ svg.chart text.axis{fill:var(--muted2,#667085);font-size:11px;stroke:none}
 .topbar{border-top:3px solid var(--side-accent,transparent)}
 .theme-swatch{display:inline-flex;width:2.2rem;height:1.4rem;border-radius:.3rem;overflow:hidden;border:1px solid var(--line);vertical-align:middle}
 .theme-swatch span{flex:1}
+<<<<<<< HEAD
 
 /* ================================================================
    Modern SaaS visual system — school accounting
@@ -298,3 +299,5 @@ textarea.form-control{min-height:0}
 .topbar{border-top:3px solid var(--side-accent,transparent)}
 .btn-primary{background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 88%,#fff),var(--brand));border-color:var(--brand)}
 .nav-tabs .nav-link.active{color:var(--brand)}
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39

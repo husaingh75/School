@@ -121,7 +121,11 @@ def category_dues(students):
 def statement(student):
     """Ledger lines + totals. balance = charges - discounts - receivables (same maths as student_balances)."""
     lines = []   # (date, order, description, charge, discount, payment, ref)
+<<<<<<< HEAD
     d = student.fees_date
+=======
+    d = student.enrollment_date
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
     tuition, bus = _cats()
     if student.base_tuition:
         lines.append((d, 0, tuition or "Tuition", Decimal(student.base_tuition), ZERO, ZERO, ""))
@@ -180,7 +184,11 @@ def bus_rows(students):
     today, rows = date.today(), []
     for s in students:
         rem = s.bus_due - paid[s.pk]
+<<<<<<< HEAD
         start = s.bus_start_date or s.fees_date
+=======
+        start = s.bus_start_date or s.enrollment_date
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
         rows.append({"student": s, "number": s.bus_number, "fee": s.bus_due, "discount": s.bus_discount_due, "paid": paid[s.pk], "remaining": rem,
                      "start": start, "days": (today - start).days if start and rem > 0 else 0})
     return rows
@@ -228,7 +236,11 @@ def ageing(rows, today=None):
     buckets = {b[2]: {"label": b[2], "count": 0, "amount": ZERO} for b in AGEING_BUCKETS}
     for r in debt:
         r["last_payment"] = last.get(r["student"].pk)
+<<<<<<< HEAD
         r["days"] = (today - (r["last_payment"] or r["student"].fees_date)).days
+=======
+        r["days"] = (today - (r["last_payment"] or r["student"].enrollment_date)).days
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
         for lo, hi, label in AGEING_BUCKETS:
             if r["days"] >= lo and (hi is None or r["days"] <= hi):
                 r["bucket"] = label

@@ -1,5 +1,6 @@
 (function(){
   var sb=document.getElementById("sidebar"), bd=document.getElementById("backdrop");
+<<<<<<< HEAD
   var mobileToggle=document.getElementById("mobile-nav-toggle");
   var collapseToggle=document.getElementById("sidebar-collapse");
   try { if(localStorage.getItem("school-sidebar-collapsed")==="1" && window.innerWidth>=992) document.body.classList.add("sidebar-collapsed"); } catch(e) {}
@@ -11,6 +12,8 @@
     collapseToggle.title=collapsed?"Expand sidebar":"Collapse sidebar";
     try { localStorage.setItem("school-sidebar-collapsed",collapsed?"1":"0"); } catch(e) {}
   });
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
   function sync(){ if(bd) bd.classList.toggle("show", sb && sb.classList.contains("show") && window.innerWidth<992); }
   if(sb){
     new MutationObserver(sync).observe(sb,{attributes:true,attributeFilter:["class"]});

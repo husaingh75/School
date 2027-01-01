@@ -214,8 +214,11 @@ def payment_detail(request, pk):
     p = get_object_or_404(Payment.objects.for_user(request.user).select_related(
         "student__grade", "student__section", "method", "receipt_book", "created_by", "cashbox", "voided_by", "term"), pk=pk)
     return render(request, "finance/receipt.html", {"p": p, "allocs": p.allocations.select_related("category"),
+<<<<<<< HEAD
                                                     "can_delete": (request.user.has_perm("finance.delete_payment")
                                                                    and _ap.get()["allow_receipt_delete"]),
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
                                                     "half": request.GET.get("size") == "half"})
 
 
@@ -242,9 +245,12 @@ def payment_void(request, pk):
 def payment_delete(request, pk):
     p = _scoped_payment(request, pk)
     if request.method == "POST":
+<<<<<<< HEAD
         if not _ap.get()["allow_receipt_delete"]:      # applies to everyone, administrators included
             messages.error(request, _("Deleting receivables is turned off in Settings. Void the receivable instead."))
             return redirect("payment_detail", pk=pk)
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
         err = locks.check(request.user, p.date, [p.cashbox])
         if err:
             messages.error(request, err)

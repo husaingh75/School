@@ -72,6 +72,7 @@ msgid ""
 msgstr ""
 "العجز أو الزيادة عند الإقفال يعدّل الرصيد الدفتري ليساوي النقدية المجرودة."
 
+<<<<<<< HEAD
 msgid ""
 "A square image works best, up to 512 KB. It is saved inside the database, so"
 " backups include it."
@@ -79,6 +80,8 @@ msgstr ""
 "يُفضّل صورة مربعة بحجم لا يتجاوز 512 كيلوبايت. تُحفظ داخل قاعدة البيانات، "
 "لذلك تشملها النسخ الاحتياطية."
 
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 msgid "A void receivable cannot be edited."
 msgstr "لا يمكن تعديل تحصيل ملغى."
 
@@ -145,9 +148,12 @@ msgstr "الإدارة"
 msgid "Administrator"
 msgstr "مدير النظام"
 
+<<<<<<< HEAD
 msgid "Admission date"
 msgstr "تاريخ القبول"
 
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 msgid "Advance issued"
 msgstr "سلفة مصروفة"
 
@@ -184,9 +190,12 @@ msgstr "العُهد المصروفة"
 msgid "Advances returned"
 msgstr "العُهد المرتجعة"
 
+<<<<<<< HEAD
 msgid "Age"
 msgstr "العمر"
 
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 msgid "Ageing"
 msgstr "العمر"
 
@@ -229,9 +238,12 @@ msgstr "التوزيع (مبلغ واحد على الأقل)"
 msgid "Allow"
 msgstr "سماح"
 
+<<<<<<< HEAD
 msgid "Allow deleting receivables"
 msgstr "السماح بحذف التحصيلات"
 
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 msgid "Allow with a warning"
 msgstr "السماح مع تحذير"
 
@@ -373,6 +385,7 @@ msgstr "الدفتر مكتمل"
 msgid "Book number"
 msgstr "رقم الدفتر"
 
+<<<<<<< HEAD
 msgid "Both terms"
 msgstr "الفصلان"
 
@@ -382,6 +395,11 @@ msgstr "التفصيل"
 msgid "Browser tab icon (favicon)"
 msgstr "أيقونة تبويب المتصفح"
 
+=======
+msgid "Breakdown"
+msgstr "التفصيل"
+
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 msgid "Budget"
 msgstr "الموازنة"
 
@@ -815,9 +833,12 @@ msgstr "التاريخ"
 msgid "Date format"
 msgstr "تنسيق التاريخ"
 
+<<<<<<< HEAD
 msgid "Dates and terms"
 msgstr "التواريخ والفصول"
 
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 msgid "Day"
 msgstr "اليوم"
 
@@ -900,11 +921,14 @@ msgstr "حذف هذا الطالب نهائياً؟"
 msgid "Deleted."
 msgstr "تم الحذف."
 
+<<<<<<< HEAD
 msgid ""
 "Deleting receivables is turned off in Settings. Void the receivable instead."
 msgstr ""
 "حذف التحصيلات غير مسموح به من الإعدادات. قم بإلغاء التحصيل بدلاً من ذلك."
 
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 msgid "Deny"
 msgstr "منع"
 
@@ -1240,9 +1264,12 @@ msgstr "رمادي داكن"
 msgid "Green"
 msgstr "أخضر"
 
+<<<<<<< HEAD
 msgid "Guardian"
 msgstr "ولي الأمر"
 
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 msgid "Guardian name"
 msgstr "اسم ولي الأمر"
 
@@ -1274,9 +1301,12 @@ msgstr "أؤكد نسخ الطلاب المحددين (%(n)s) إلى الفصل 
 msgid "IP address"
 msgstr "عنوان IP"
 
+<<<<<<< HEAD
 msgid "Icon image (PNG, ICO or JPG)"
 msgstr "صورة الأيقونة (PNG أو ICO أو JPG)"
 
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 msgid "Import"
 msgstr "استيراد"
 
@@ -1449,9 +1479,12 @@ msgstr "بنود الإيراد المرتبطة"
 msgid "Linked system user"
 msgstr "مستخدم النظام المرتبط"
 
+<<<<<<< HEAD
 msgid "Lock sign-in after too many wrong passwords"
 msgstr "قفل تسجيل الدخول بعد كثرة المحاولات الخاطئة"
 
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 msgid "Locked period: no changes on or before"
 msgstr "فترة مقفلة: لا تعديل في هذا التاريخ أو قبله"
 
@@ -1942,9 +1975,12 @@ msgstr "السجل"
 msgid "Record an expense"
 msgstr "تسجيل مصروف"
 
+<<<<<<< HEAD
 msgid "Record created"
 msgstr "تاريخ إدخال السجل"
 
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 msgid "Record new receivable"
 msgstr "تسجيل دفعة جديدة"
 
@@ -2303,9 +2339,12 @@ msgstr "رقم الطالب"
 msgid "Student account statement"
 msgstr "كشف حساب الطالب"
 
+<<<<<<< HEAD
 msgid "Student details"
 msgstr "بيانات الطالب"
 
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 msgid "Student form"
 msgstr "نموذج الطالب"
 
@@ -2397,12 +2436,15 @@ msgstr "كشف حساب الفصل الدراسي"
 msgid "Terms and date"
 msgstr "الفصول الدراسية والتاريخ"
 
+<<<<<<< HEAD
 msgid "Terms attended"
 msgstr "الفصول الدراسية"
 
 msgid "The address that failed is blocked for 15 minutes."
 msgstr "يتم حظر الجهاز الذي أخطأ لمدة 15 دقيقة."
 
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 msgid ""
 "The amount leaves the cashbox balance now. The custodian settles it later by"
 " recording expenses and returning any unused cash."
@@ -2429,9 +2471,12 @@ msgstr "يجب أن يكون القسم الافتراضي من أقسام ال�
 msgid "The file is larger than 5 MB."
 msgstr "حجم الملف أكبر من 5 ميجابايت."
 
+<<<<<<< HEAD
 msgid "The image is larger than 512 KB."
 msgstr "حجم الصورة أكبر من 512 كيلوبايت."
 
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 msgid "The receiving cashbox %(b)s has already spent this money."
 msgstr "الخزينة المستلمة %(b)s صرفت هذا المبلغ بالفعل."
 
@@ -2477,9 +2522,12 @@ msgstr "هذا المصروف تابع لتصفية عهدة. عدّل التص�
 msgid "This field is required."
 msgstr "هذا الحقل إجباري."
 
+<<<<<<< HEAD
 msgid "This file is not a PNG, ICO or JPG image."
 msgstr "هذا الملف ليس صورة PNG أو ICO أو JPG."
 
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 msgid "This file is not a valid font."
 msgstr "هذا الملف ليس خطاً صحيحاً."
 
@@ -2713,9 +2761,12 @@ msgstr ""
 "حتى 5 ميجابايت. يُحفظ الخط داخل قاعدة البيانات فيكون ضمن النسخ الاحتياطية. "
 "بعد إضافته اختره بالأسفل كخط للنظام أو للتقارير أو لتقارير محددة."
 
+<<<<<<< HEAD
 msgid "Upload icon"
 msgstr "رفع الأيقونة"
 
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 msgid "Usage"
 msgstr "نسبة الاستخدام"
 
@@ -2812,6 +2863,7 @@ msgid "When empty"
 msgstr "عند تركه فارغاً"
 
 msgid ""
+<<<<<<< HEAD
 "When off, receivables can only be voided, so a receipt number is never used "
 "twice. The receipt book and number of a saved receivable cannot be changed."
 msgstr ""
@@ -2819,6 +2871,8 @@ msgstr ""
 "ولا يمكن تغيير دفتر الإيصالات أو رقم الإيصال لتحصيل محفوظ."
 
 msgid ""
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 "When on, a transfer only moves money once a responsible user of the "
 "receiving cashbox confirms it."
 msgstr ""
@@ -2843,9 +2897,12 @@ msgstr "منسحب"
 msgid "Withdrawn students"
 msgstr "الطلاب المنسحبون"
 
+<<<<<<< HEAD
 msgid "Wrong attempts allowed before the lock"
 msgstr "عدد المحاولات الخاطئة المسموحة قبل القفل"
 
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 msgid "Year"
 msgstr "السنة"
 

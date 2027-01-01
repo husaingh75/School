@@ -46,4 +46,8 @@ def template_download(request, kind):
 @login_required
 def export_full(request):
     _check(request.user, "core.excel_full")
+<<<<<<< HEAD
     return excel.wb_response(excel.export_all(request.user), f"school_full_export_{date.today():%Y%m%d}.xlsx")
+=======
+    return excel.wb_response(excel.export_all(), f"school_full_export_{date.today():%Y%m%d}.xlsx")
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39

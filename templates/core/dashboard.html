@@ -4,12 +4,16 @@
   <h4 class="mb-0">{% trans "Executive dashboard" %}</h4>
   <div class="no-print d-flex flex-wrap gap-1 align-items-center">
     <div class="btn-group" role="group" aria-label="{% trans 'Period' %}" id="dash-periods">{% for v, l in periods %}<button type="button" class="btn btn-sm btn-outline-primary{% if F.period == v %} active{% endif %}" data-period="{{ v }}">{{ l }}</button>{% endfor %}</div>
+<<<<<<< HEAD
     <button type="button" class="btn btn-sm btn-outline-secondary" id="dash-filter-toggle"><i class="bi bi-funnel"></i> {% if LANGUAGE_CODE == 'ar' %}المرشحات{% else %}Filters{% endif %}</button>
     <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#dash-custom"><i class="bi bi-grid"></i> {% if LANGUAGE_CODE == 'ar' %}تخصيص{% else %}Customize{% endif %}</button>
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
     <button type="button" class="btn btn-sm btn-outline-secondary" id="dash-refresh" title="{% trans 'Refresh' %}"><i class="bi bi-arrow-clockwise"></i> {% trans "Refresh" %}</button>
     <button type="button" class="btn btn-sm btn-primary" onclick="window.print()"><i class="bi bi-printer"></i> {% trans "Print" %}</button>
   </div>
 </div>
+<<<<<<< HEAD
 {% if layout %}
 <form method="post" action="{% url 'dashboard_layout' %}" class="collapse card mb-2 no-print" id="dash-custom" data-no-guard>{% csrf_token %}
  <div class="card-body">
@@ -27,6 +31,9 @@
   <button class="btn btn-sm btn-light" name="reset" value="1">{% if LANGUAGE_CODE == 'ar' %}استعادة الافتراضي{% else %}Reset to default{% endif %}</button>
  </div>
 </form>
+=======
+{% if widgets %}
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 <form class="row g-2 mb-3 align-items-end no-print dash-filters" id="dash-form" method="get">
   <input type="hidden" name="period" value="{% if F.period != 'custom' %}{{ F.period }}{% endif %}">
   {% if not ux.hide_year %}<div class="col-md-2"><label class="form-label small text-muted mb-0">{% trans "Academic year" %}</label>
@@ -49,6 +56,7 @@
 </div>
 {% else %}<div class="alert alert-info">{% trans "No dashboard sections are enabled for your account. Ask an administrator." %}</div>{% endif %}
 {% endblock %}
+<<<<<<< HEAD
 {% block scripts %}<script>
 (function(){
   document.querySelectorAll('#dash-rows [data-move]').forEach(function(b){
@@ -64,3 +72,6 @@
   t.addEventListener('click',function(){ open=!open; show(open); try{ localStorage.setItem('school-dash-filters',open?'1':'0'); }catch(e){} });
 })();
 </script><script src="{% static 'js/dashboard.js' %}"></script>{% endblock %}
+=======
+{% block scripts %}<script src="{% static 'js/dashboard.js' %}"></script>{% endblock %}
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39

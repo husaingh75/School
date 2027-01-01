@@ -1,6 +1,9 @@
 from django.contrib import messages
+<<<<<<< HEAD
 from django.views.decorators.http import require_POST
 from .models import UserPreference
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.forms import PasswordChangeForm, SetPasswordForm
@@ -17,6 +20,7 @@ from .models import (SchoolSettings, AcademicYear, AcademicTerm, GradeLevel, Pay
                      Section, FeeSchedule, Cashbox, UserAccess)
 
 
+<<<<<<< HEAD
 WIDTHS = {"third": "col-12 col-lg-4", "half": "col-12 col-lg-6", "full": "col-12"}
 
 
@@ -36,11 +40,14 @@ def dashboard_layout(request):
     return redirect("dashboard")
 
 
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 @login_required
 def dashboard(request):
     """Shell page: filter bar + one placeholder per widget the user may see; widgets load from dashboard_widget()."""
     from . import dashboard as D, scope
     F = D.DashFilters(request)
+<<<<<<< HEAD
     allowed = {k: {"key": k, "title": _(t), "size": size, "group": g, "w": "", "on": True}
                for k, _p, t, size, g in D.allowed(request.user)}
     # saved order first; widgets added since the last save follow. Only permitted keys are ever shown.
@@ -55,6 +62,11 @@ def dashboard(request):
     layout += allowed.values()
     return render(request, "core/dashboard.html", {
         "layout": layout, "widgets": [w for w in layout if w["on"]], "F": F, "periods": [("today", _("Today")), ("week", _("Week")), ("month", _("Month")), ("year", _("Year"))],
+=======
+    widgets = [{"key": k, "title": _(t), "size": size, "group": g} for k, _p, t, size, g in D.allowed(request.user)]
+    return render(request, "core/dashboard.html", {
+        "widgets": widgets, "F": F, "periods": [("today", _("Today")), ("week", _("Week")), ("month", _("Month")), ("year", _("Year"))],
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
         "years": AcademicYear.objects.all(), "terms": AcademicTerm.objects.filter(year=F.year_obj) if F.year_obj else AcademicTerm.objects.none(),
         "sections": scope.sections_for(request.user), "grades": GradeLevel.objects.all()})
 
@@ -83,6 +95,7 @@ def custom_font(request, pk):
     return r
 
 
+<<<<<<< HEAD
 def site_icon(request):
     """Serve the uploaded favicon (no sign-in needed: the sign-in page shows it too)."""
     from django.http import HttpResponse
@@ -94,6 +107,8 @@ def site_icon(request):
     return r
 
 
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 @login_required
 def set_theme(request):
     from django.http import JsonResponse
@@ -147,6 +162,7 @@ def settings_view(request, tab="general"):
         from .forms import FontUploadForm
         from .models import CustomFont
         act = request.POST.get("action", "")
+<<<<<<< HEAD
         from .forms import IconUploadForm
         from .models import SiteIcon
         if act == "icon_upload":
@@ -165,6 +181,8 @@ def settings_view(request, tab="general"):
             messages.success(request, _("Deleted."))
             return redirect("settings", tab=tab)
         ctx["icon_form"] = IconUploadForm()
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
         if act == "font_upload":
             fform = FontUploadForm(request.POST, request.FILES)
             if fform.is_valid():

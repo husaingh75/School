@@ -3,7 +3,10 @@ from django.contrib.auth.models import User
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 
+<<<<<<< HEAD
 from core import appearance
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 from core.models import AuditLog, SchoolSettings, UserAccess
 from finance.models import Expense
 from .base import World, TODAY
@@ -11,8 +14,11 @@ from .base import World, TODAY
 
 class Security(World):
     def test_login_throttle(self):
+<<<<<<< HEAD
         SchoolSettings.objects.update_or_create(pk=1, defaults={"login_lockout": True})
         appearance.invalidate()
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
         for _ in range(5):
             self.client.post(reverse("login"), {"username": "uar", "password": "wrong"})
         r = self.client.post(reverse("login"), {"username": "uar", "password": "x"})

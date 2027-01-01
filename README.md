@@ -6,7 +6,11 @@
     python scripts/build_locale.py        # compile Arabic translations
     python manage.py migrate && python manage.py seed
     python manage.py runserver            # http://127.0.0.1:8000   admin / admin123 (change it!)
+<<<<<<< HEAD
     python manage.py test                 # 108 automated tests (about 1 minute)
+=======
+    python manage.py test                 # 56 automated tests (about 40 seconds)
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
     python manage.py check_integrity      # read-only health check of the accounting data
 
 **Security:** the seeded `admin / admin123` account must change its password at first sign-in. Change it before real use,
@@ -48,6 +52,7 @@ bulk import (students, payments), full Excel export/import, database backup/rest
 - Settings -> Appearance & formats -> **Custom fonts**: upload a TTF / OTF / WOFF / WOFF2 font and use it as a system or reports font.
 - Details: `docs/PHASE5_UPDATE_NOTES.md`.
 
+<<<<<<< HEAD
 ## Phase 6
 - Settings -> Cash control & security: **sign-in lockout** (off by default) with the number of wrong attempts.
 - Receivables are **void only** by default; "Allow deleting receivables" turns deletion back on.
@@ -55,6 +60,8 @@ bulk import (students, payments), full Excel export/import, database backup/rest
 - Full Excel export / import repaired (restores into a new installation; respects section limits).
 - Behind a reverse proxy set `TRUST_PROXY=1`. Details: `docs/PHASE6_UPDATE_NOTES.md`.
 
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 ## Cashboxes (phase 3)
 - Every movement of money lands in exactly one **cashbox**: a cashier till, the main safe, a bank account or a wallet
   (Settings -> Cashboxes: name, type, opening balance, responsible users, optional section, active).

@@ -3,10 +3,16 @@
 <div class="d-flex flex-wrap justify-content-between gap-2 mb-3"><h4 class="mb-0">{% if editing %}{% trans "Edit student" %}{% else %}{% trans "New student" %}{% endif %}</h4>
  {% if editing %}<div class="d-flex flex-wrap gap-1">{% if ledgers|length > 1 %}<div class="dropdown"><button class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" type="button"><i class="bi bi-journals"></i> {% trans "Term ledgers" %} ({{ ledgers|length }})</button>
   <ul class="dropdown-menu">{% for l in ledgers %}<li><a class="dropdown-item {% if l.pk == student.pk %}active{% endif %}" href="{% url 'student_edit' l.pk %}">{{ l.ledger_label|default:"—" }}</a></li>{% endfor %}</ul></div>{% endif %}
+<<<<<<< HEAD
   <a class="btn btn-outline-secondary" href="{% url 'student_profile' student.pk %}"><i class="bi bi-person-vcard"></i> {% trans "Student details" %}</a>
   <a class="btn btn-outline-secondary" href="{% url 'student_statement' student.pk %}"><i class="bi bi-file-text"></i> {% trans "Term statement" %}</a>
   <a class="btn btn-outline-secondary" href="{% url 'student_annual' student.pk %}"><i class="bi bi-calendar3"></i> {% trans "Annual statement" %}</a></div>{% endif %}</div>
 {% if editing and student.term_links.exists %}<a class="btn btn-outline-secondary" href="{% url 'student_profile' student.pk %}"><i class="bi bi-person-vcard"></i> {% trans "Student details" %}</a><div class="alert alert-info py-2"><i class="bi bi-link-45deg"></i> {% trans "Shared ledger" %}: {{ student.ledger_label }}. {% trans "Fees, receivables and the balance of this ledger are the same in all these terms." %}</div>{% endif %}
+=======
+  <a class="btn btn-outline-secondary" href="{% url 'student_statement' student.pk %}"><i class="bi bi-file-text"></i> {% trans "Term statement" %}</a>
+  <a class="btn btn-outline-secondary" href="{% url 'student_annual' student.pk %}"><i class="bi bi-calendar3"></i> {% trans "Annual statement" %}</a></div>{% endif %}</div>
+{% if editing and student.term_links.exists %}<div class="alert alert-info py-2"><i class="bi bi-link-45deg"></i> {% trans "Shared ledger" %}: {{ student.ledger_label }}. {% trans "Fees, receivables and the balance of this ledger are the same in all these terms." %}</div>{% endif %}
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 <form method="post">{% csrf_token %}{{ form.non_field_errors }}<input type="hidden" name="code_suggested" value="{{ suggested }}">
 <div class="small text-muted mb-2"><span class="text-danger">*</span> {% trans "Required field" %}</div>
 <div class="row g-3">
@@ -51,6 +57,7 @@
   g.addEventListener('change',fill); if(sec) sec.addEventListener('change',fill); if(!t.value||+t.value===0) fill(); })();
 </script><script>
 const $=id=>document.getElementById(id), b=$('id_base_tuition'), d=$('id_discount'), n=$('net'), bus=$('id_bus_enabled'), bf=$('id_bus_fee'), bd=$('id_bus_discount'),
+<<<<<<< HEAD
       enr=$('id_enrollment_date'), adm=$('id_admission_date'), bsd=$('id_bus_start_date'), yr=$('id_academic_year');
 const FD2=JSON.parse(document.getElementById('feedata').textContent);
 // admission date -> enrollment date: admitted before the school start => enrollment = school start, else the same day.
@@ -65,10 +72,23 @@ if(yr) yr.addEventListener('change',syncEnr);
 let follow = !bsd.value || bsd.value===adm.value;
 bsd.addEventListener('input',()=>{follow = (bsd.value===adm.value);});
 function syncBus(){ if(bus.checked && (follow || !bsd.value)){ bsd.value=adm.value; follow=true; } }
+=======
+      enr=$('id_enrollment_date'), bsd=$('id_bus_start_date');
+// bus start date follows the enrollment date until the user picks a different one
+let follow = !bsd.value || bsd.value===enr.value;
+bsd.addEventListener('input',()=>{follow = (bsd.value===enr.value);});
+function syncBus(){ if(bus.checked && (follow || !bsd.value)){ bsd.value=enr.value; follow=true; } }
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 const busReq={{ bus_req|safe }};
 function calc(){n.value=Math.max((+b.value||0)-(+d.value||0),0).toFixed(2); $('netbus').value=Math.max((+bf.value||0)-(+bd.value||0),0).toFixed(2);$('busbox').style.display=bus.checked?'':'none';
   busReq.forEach(k=>{const e=$('id_'+k); if(e) e.required=bus.checked;});}
 [b,d,bf,bd].forEach(e=>e.addEventListener('input',calc));
 bus.addEventListener('change',()=>{syncBus();calc();});
+<<<<<<< HEAD
 syncBus();calc();
 </script>{% endblock %}
+=======
+enr.addEventListener('input',()=>{syncBus();});
+syncBus();calc();
+</script>{% endblock %}
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39

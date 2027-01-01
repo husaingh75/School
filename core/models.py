@@ -1,4 +1,7 @@
+<<<<<<< HEAD
 from django.core.validators import MaxValueValidator, MinValueValidator
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
@@ -33,6 +36,7 @@ class SchoolSettings(models.Model):
     auto_backup = models.BooleanField(_("Automatic daily backup"), default=False)
     backup_keep = models.PositiveSmallIntegerField(_("Automatic backups to keep"), default=14)
     session_timeout = models.PositiveSmallIntegerField(_("Sign out after inactivity (minutes, 0 = never)"), default=120)
+<<<<<<< HEAD
     # --- sign-in lockout and receipts (Settings -> Cash control & security) ---
     login_lockout = models.BooleanField(_("Lock sign-in after too many wrong passwords"), default=False,
                                         help_text=_("The address that failed is blocked for 15 minutes."))
@@ -40,6 +44,8 @@ class SchoolSettings(models.Model):
                                                           validators=[MinValueValidator(1), MaxValueValidator(100)])
     allow_receipt_delete = models.BooleanField(_("Allow deleting receivables"), default=False,
                                                help_text=_("When off, receivables can only be voided, so a receipt number is never used twice. The receipt book and number of a saved receivable cannot be changed."))
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
     # --- Settings -> Required fields: {"student": [names], "receipt": [names]}; a missing key = defaults (core/required.py)
     required_fields = models.JSONField(default=dict, blank=True)
 
@@ -120,7 +126,10 @@ class AcademicTerm(models.Model):
 class UserPreference(models.Model):
     user = models.OneToOneField("auth.User", on_delete=models.CASCADE, related_name="pref")
     theme = models.CharField(max_length=5, default="light")   # light | dark
+<<<<<<< HEAD
     dash_layout = models.JSONField(default=list, blank=True)   # [{"k": key, "w": width, "on": bool}]
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
     # colour theme of the menus (core/themes.py): a preset key, or "custom" with the three colours below
     palette = models.CharField(_("Colour theme"), max_length=12, default="navy")
     side_bg = models.CharField(_("Menu background"), max_length=7, blank=True, default="")
@@ -128,6 +137,7 @@ class UserPreference(models.Model):
     accent = models.CharField(_("Accent colour"), max_length=7, blank=True, default="")
 
 
+<<<<<<< HEAD
 class SiteIcon(models.Model):
     """The browser-tab icon (favicon), one row. Kept in the database so every backup has it."""
     content_type = models.CharField(max_length=40)
@@ -138,6 +148,8 @@ class SiteIcon(models.Model):
         default_permissions = ()      # managed with the general settings permission
 
 
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 class CustomFont(models.Model):
     """A font file uploaded in Settings -> Appearance & formats. Kept inside the database (so every backup has it)
     and served by /fonts/<id>/; it becomes selectable as the system font, the reports font or in a per-report rule."""

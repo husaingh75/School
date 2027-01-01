@@ -124,7 +124,11 @@ def student_form(request, pk=None):
     suggested = "" if pk else next_code()
     form = StudentForm(request.POST or None, instance=inst, user=request.user,
                        initial={} if pk else {"term": AcademicTerm.current(), "academic_year": AcademicYear.current(),
+<<<<<<< HEAD
                                               "enrollment_date": date.today(), "admission_date": date.today(), "code": suggested})
+=======
+                                              "enrollment_date": date.today(), "code": suggested})
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
     if request.method == "POST" and form.is_valid():
         obj = form.save(commit=False)
         saved = False
@@ -148,9 +152,13 @@ def student_form(request, pk=None):
             return redirect("student_list")
     sched = {f"{f.section_id}:{f.grade_id}": {"t": str(f.tuition), "b": str(f.bus_fee)} for f in FeeSchedule.objects.all()}
     grade_default = {str(g.pk): str(g.default_tuition) for g in GradeLevel.objects.all()}
+<<<<<<< HEAD
     ctx = {"form": form, "editing": bool(pk), "student": inst, "fee_data": {"sched": sched, "grade": grade_default, "section": "",
                  "years": {str(y.pk): y.start_date.isoformat() for y in AcademicYear.objects.all()},
                  "cur_year": str(AcademicYear.current().pk) if AcademicYear.current() else ""},
+=======
+    ctx = {"form": form, "editing": bool(pk), "student": inst, "fee_data": {"sched": sched, "grade": grade_default, "section": ""},
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
            "req": form.required_names, "suggested": suggested,
            "bus_req": json.dumps([n for n in ("bus_number", "bus_start_date") if n in form.required_names]), "ledgers": inst.ledgers() if inst else []}
     if "section" not in form.fields and not inst:
@@ -257,11 +265,15 @@ def bulk_statements(request):
     """Printable statements (or fees-due letters) for every filtered student; only students with a balance by default."""
     from core.models import SchoolSettings
     qs, _x = filtered_students(request)
+<<<<<<< HEAD
     ids = [i for i in request.GET.getlist("ids") if i.isdigit()]
     if ids:
         qs = qs.filter(pk__in=ids)
     # a hand-picked student gets a statement even with no balance; a fees-due letter still needs one
     only_due = request.GET.get("all") != "1" and (not ids or request.GET.get("letter") == "1")
+=======
+    only_due = request.GET.get("all") != "1"
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
     out = []
     for r in student_balances(qs[:1000]):
         if only_due and r["balance"] <= 0:
@@ -351,7 +363,11 @@ BULK_FIELDS = OrderedDict([
     ("bus_fee", (_("Bus fee"), "money")), ("bus_start_date", (_("Bus start date"), "date")),
     ("base_tuition", (_("Base tuition fee"), "money")), ("discount", (_("Tuition discount"), "money")),
     ("bus_discount", (_("Bus discount"), "money")),
+<<<<<<< HEAD
     ("enrollment_date", (_("Enrollment start date"), "date")), ("admission_date", (_("Admission date"), "date")),
+=======
+    ("enrollment_date", (_("Enrollment start date"), "date")),
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 ])
 BULK_FIELDS_UI = [(k, v[0], v[1]) for k, v in BULK_FIELDS.items()]
 DEPENDENT = {"bus_enabled": ["bus_start_date", "bus_number"]}     # Student.save() changes these with the switch
@@ -414,7 +430,11 @@ def _check_one(student, field, value):
         if code_taken(student.code, value, student):
             return _("This student number is already used in this term.")
     if field == "bus_enabled" and value and not student.bus_start_date:
+<<<<<<< HEAD
         student.bus_start_date = student.fees_date
+=======
+        student.bus_start_date = student.enrollment_date
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
     try:
         student.clean()
     except ValidationError as e:

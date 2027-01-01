@@ -4,6 +4,7 @@
 {% include "core/_settings_tabs.html" %}
 <div class="row g-3">
   {% if tab == 'appearance' %}<div class="col-lg-9">
+<<<<<<< HEAD
    <div class="card mb-3"><div class="card-header"><i class="bi bi-image"></i> {% trans "Browser tab icon (favicon)" %}</div><div class="card-body">
     {% if icon_version %}<div class="d-flex align-items-center gap-3 mb-3"><img src="{% url 'site_icon' %}?v={{ icon_version }}" width="32" height="32" alt="">
      {% if show_form %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="icon_delete"><button class="btn btn-sm btn-outline-danger" data-confirm="{% trans 'Delete this item?' %}"><i class="bi bi-trash"></i> {% trans "Delete" %}</button></form>{% endif %}</div>{% endif %}
@@ -12,6 +13,8 @@
      <div class="col-md-3"><button class="btn btn-outline-primary w-100"><i class="bi bi-upload"></i> {% trans "Upload icon" %}</button></div>
      <div class="col-12 form-text">{% trans "A square image works best, up to 512 KB. It is saved inside the database, so backups include it." %}</div></form>{% endif %}
    </div></div>
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
    <div class="card mb-3"><div class="card-header"><i class="bi bi-type"></i> {% trans "Custom fonts" %}</div><div class="card-body">
     {% if fonts %}<table class="table table-sm align-middle mb-3"><tbody>{% for f in fonts %}<tr><td><strong>{{ f.name }}</strong> <span class="small text-muted">{{ f.filename }} · {{ f.size|filesizeformat }}</span></td>
      <td><span style="font-family:'SchoolFont{{ f.pk }}'">أبجد هوز — Abc 123</span><style>@font-face{font-family:"SchoolFont{{ f.pk }}";src:url("{% url 'custom_font' f.pk %}") format("{{ f.fmt }}")}</style></td>

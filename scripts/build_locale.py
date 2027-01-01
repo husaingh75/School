@@ -407,6 +407,7 @@ AR.update({
  "menus and accent colour, for your account only":"ألوان القوائم واللون المميز، لحسابك فقط",
 })
 
+<<<<<<< HEAD
 AR.update({
  "Lock sign-in after too many wrong passwords":"قفل تسجيل الدخول بعد كثرة المحاولات الخاطئة",
  "The address that failed is blocked for 15 minutes.":"يتم حظر الجهاز الذي أخطأ لمدة 15 دقيقة.",
@@ -433,6 +434,8 @@ AR.update({"Student details": "بيانات الطالب", "Terms attended": "ا
 
 
 
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 def used_strings():
     pats = [re.compile(r"""\{%\s*trans\s+(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)')"""),
             re.compile(r"""\b_\(\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)')\s*\)""")]

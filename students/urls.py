@@ -1,7 +1,10 @@
 from django.urls import path
 from . import views, views_rollover
+<<<<<<< HEAD
 from .details_report import student_details
 from .profile_report import student_profile
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 
 urlpatterns = [
     path("", views.student_list, name="student_list"),
@@ -20,6 +23,9 @@ urlpatterns = [
     path("rollover/<int:pk>/undo/", views_rollover.rollover_undo, name="rollover_undo"),
     path("<int:pk>/charge/add/", views.charge_add, name="charge_add"),
     path("charge/<int:pk>/delete/", views.charge_delete, name="charge_delete"),
+<<<<<<< HEAD
     path("details/", student_details, name="student_details"),
     path("<int:pk>/details/", student_profile, name="student_profile"),
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 ]

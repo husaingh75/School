@@ -1,7 +1,11 @@
 {% extends "base.html" %}{% load i18n ui %}
 {% block content %}
 <div class="d-flex flex-wrap justify-content-between gap-2 mb-3 no-print"><h4 class="mb-0">{% trans "Annual statement" %}</h4>
+<<<<<<< HEAD
  <div class="d-flex flex-wrap gap-1"><form method="get" class="d-flex gap-1"><select name="year" class="form-select year-select" onchange="this.form.submit()" aria-label="{% trans 'Academic year' %}">{% for y in years %}<option value="{{ y.pk }}" {% if year and y.pk == year.pk %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></form>
+=======
+ <div class="d-flex flex-wrap gap-1"><form method="get" class="d-flex gap-1"><select name="year" class="form-select" onchange="this.form.submit()" aria-label="{% trans 'Academic year' %}">{% for y in years %}<option value="{{ y.pk }}" {% if year and y.pk == year.pk %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></form>
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
  <button class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer"></i> {% trans "Print" %}</button>
  <a class="btn btn-outline-success" href="?year={{ year.pk }}&export=xlsx"><i class="bi bi-file-earmark-excel"></i> Excel</a>
  <a class="btn btn-outline-secondary" href="{% url 'student_statement' s.pk %}"><i class="bi bi-file-text"></i> {% trans "Term statement" %}</a></div></div>

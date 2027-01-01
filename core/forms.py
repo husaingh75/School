@@ -24,7 +24,11 @@ class StyledMixin:
 APPEARANCE_FIELDS = ["system_font", "system_font_size", "report_font", "report_font_size", "report_font_rules",
                      "decimal_places", "date_format"]
 CASH_CONTROL_FIELDS = ["transfer_confirmation", "overdraft_rule", "post_count_differences", "lock_before", "session_timeout",
+<<<<<<< HEAD
                        "auto_backup", "backup_keep", "login_lockout", "login_max_attempts", "allow_receipt_delete"]
+=======
+                       "auto_backup", "backup_keep"]
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 
 
 class GeneralForm(StyledMixin, forms.ModelForm):
@@ -327,6 +331,7 @@ FONT_MAGIC = [(b"\x00\x01\x00\x00", ("truetype", "font/ttf")), (b"true", ("truet
 FONT_EXT = (".ttf", ".otf", ".woff", ".woff2")
 
 
+<<<<<<< HEAD
 ICON_MAX = 512 * 1024
 ICON_MAGIC = ((b"\x89PNG\r\n\x1a\n", "image/png"), (b"\x00\x00\x01\x00", "image/x-icon"), (b"\xff\xd8\xff", "image/jpeg"))
 
@@ -350,6 +355,8 @@ class IconUploadForm(forms.Form):
         return f
 
 
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 class FontUploadForm(forms.Form):
     name = forms.CharField(label=_("Font name"), max_length=60)
     file = forms.FileField(label=_("Font file (TTF, OTF, WOFF, WOFF2)"))

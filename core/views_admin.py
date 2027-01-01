@@ -10,6 +10,7 @@ from django.db.models import Q
 from django.shortcuts import render
 from django.utils.translation import gettext as _
 
+<<<<<<< HEAD
 from . import appearance
 from .filters import strs
 from .models import AuditLog
@@ -23,6 +24,19 @@ class ThrottledLoginView(auth_views.LoginView):
     def post(self, request, *a, **kw):
         conf = appearance.get()
         if conf["login_lockout"] and cache.get(f"login_fail:{client_ip(request)}", 0) >= conf["login_max_attempts"]:
+=======
+from .filters import strs
+from .models import AuditLog
+from .signals import FAIL_LIMIT, client_ip
+
+
+class ThrottledLoginView(auth_views.LoginView):
+    """After FAIL_LIMIT failed sign-ins from one IP address, refuse further attempts from it for 15 minutes."""
+    template_name = "registration/login.html"
+
+    def post(self, request, *a, **kw):
+        if cache.get(f"login_fail:{client_ip(request)}", 0) >= FAIL_LIMIT:
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
             form = self.get_form()
             form.is_bound = False
             ctx = self.get_context_data(form=form)

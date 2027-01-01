@@ -1,24 +1,38 @@
 """Excel helpers: styled workbooks, templates, bulk import, full export / import.
+<<<<<<< HEAD
 Header cells (row 1) are fixed English keys so files stay machine-readable in any UI language.
 In the full export, "-" in a term / academic year / cashbox column means "none" (an empty cell means "automatic")."""
 import json
+=======
+Header cells (row 1) are fixed English keys so files stay machine-readable in any UI language."""
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from io import BytesIO
 
 from django.db import transaction
+<<<<<<< HEAD
 from django.db.models import Q
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 from core.numbers import parse_decimal
 from django.http import HttpResponse
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Alignment, Font, PatternFill
+<<<<<<< HEAD
 from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 from openpyxl.utils import get_column_letter
 
 from core import scope
 from core.models import (SchoolSettings, AcademicYear, GradeLevel, PaymentMethod, FeeCategory, ExpenseItem, Cashier,
+<<<<<<< HEAD
                          AcademicTerm, Section, FeeSchedule, Cashbox)
+=======
+                         Section, FeeSchedule, Cashbox)
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 from students.models import Student, StudentTermLink
 from finance.models import (ReceiptBook, Payment, PaymentAllocation, StudentCharge, Expense, CashierTransfer,
                             Advance, AdvanceSettlement, CashboxTransfer, CashCount)
@@ -27,12 +41,17 @@ XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 STUDENT_COLS = ["code", "full_name", "grade", "enrollment_date", "gender", "birth_date", "guardian_name",
                 "guardian_relation", "guardian_phone", "guardian_phone2", "guardian_email", "address",
+<<<<<<< HEAD
                 "base_tuition", "discount", "bus_enabled", "bus_fee", "bus_start_date", "status", "academic_year", "notes", "bus_number", "term", "bus_discount", "ledger_mode", "section", "admission_date"]
+=======
+                "base_tuition", "discount", "bus_enabled", "bus_fee", "bus_start_date", "status", "academic_year", "notes", "bus_number", "term", "bus_discount", "ledger_mode", "section"]
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 # student_year / student_term pick the term ledger when a student number has several (optional otherwise)
 PAYMENT_COLS = ["student_code", "date", "method", "book_number", "receipt_no", "category", "amount", "reference", "notes",
                 "cashbox", "is_void", "void_reason", "student_year", "student_term"]
 CHARGE_COLS = ["student_code", "category", "amount", "date", "description", "student_year", "student_term"]
 STUDENT_EXAMPLE = ["S100", "Ahmed Ali", "Grade 1", "2026-09-01", "M", "2019-05-12", "Ali Hassan", "Father", "01000000000",
+<<<<<<< HEAD
                    "", "", "Cairo", 12000, 1000, "yes", 2500, "2026-09-01", "active", "", "", "B1", 1, 0, "", "AR", "2026-08-15"]
 PAYMENT_EXAMPLE = ["S100", "2026-09-10", "Cash", "1", 1, "Tuition", 5000, "", "", "", "", ""]
 EXPENSE_COLS = ["number", "date", "category", "item", "amount", "method", "cashier", "description", "cashbox", "section",
@@ -41,6 +60,12 @@ NONE = "-"
 # columns that only the full export writes (the blank import templates stay short)
 STUDENT_EXTRA = ["rolled_from_code", "rolled_from_year", "rolled_from_term"]
 PAYMENT_EXTRA = ["receipt_term_year", "receipt_term", "voided_by", "voided_at", "created_by"]
+=======
+                   "", "", "Cairo", 12000, 1000, "yes", 2500, "2026-09-01", "active", "", "", "B1", 1, 0, "", "AR"]
+PAYMENT_EXAMPLE = ["S100", "2026-09-10", "Cash", "1", 1, "Tuition", 5000, "", "", "", "", ""]
+EXPENSE_COLS = ["number", "date", "category", "item", "amount", "method", "cashier", "description", "cashbox", "section",
+                "revenue_item", "vat_amount"]
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 
 
 # ---------------------------------------------------------------- writing
@@ -58,6 +83,7 @@ def _style(ws, widths=None):
 def _cell(v):
     if isinstance(v, Decimal):
         return float(v)
+<<<<<<< HEAD
     if isinstance(v, str):          # control characters typed or pasted into a field would abort the whole export
         return ILLEGAL_CHARACTERS_RE.sub("", v)
     return v
@@ -69,6 +95,11 @@ def _as_text(cell):
         cell.data_type = "s"
 
 
+=======
+    return v
+
+
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 def sheet(wb, title, headers, rows):
     """Writes a sheet; amounts use the configured decimal places and dates the configured date format (display only)."""
     from datetime import date as _d, datetime as _dt
@@ -81,7 +112,10 @@ def sheet(wb, title, headers, rows):
     for r in rows:
         ws.append([_cell(v) for v in r])
         for c, v in zip(ws[ws.max_row], r):
+<<<<<<< HEAD
             _as_text(c)
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
             if isinstance(v, Decimal):
                 c.number_format = money_fmt
             elif isinstance(v, (_d, _dt)):
@@ -122,7 +156,11 @@ def _lists_sheet(wb):
     for i, (h, vals) in enumerate(cols, 1):
         ws.cell(1, i, h)
         for j, v in enumerate(vals, 2):
+<<<<<<< HEAD
             _as_text(ws.cell(j, i, _cell(v)))
+=======
+            ws.cell(j, i, v)
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
     _style(ws)
 
 
@@ -136,6 +174,7 @@ def template_wb(kind):
 
 
 # ----------------------------------------------------------- full export
+<<<<<<< HEAD
 def _settings_fields():
     return [f for f in SchoolSettings._meta.concrete_fields if not f.primary_key]
 
@@ -197,10 +236,23 @@ def export_all(user=None):
     sheet(wb, "Terms", ["year", "number", "name", "is_current"],
           [[t.year.name, t.number, t.name, _yn(t.is_current)]
            for t in AcademicTerm.objects.select_related("year").order_by("year__start_date", "number")])
+=======
+def export_all():
+    wb = new_wb()
+    s = SchoolSettings.load()
+    import json
+    sheet(wb, "School", ["school_name", "school_name_en", "address", "phone", "currency_code", "currency_symbol", "receipt_footer",
+                         "required_fields"],
+          [[s.school_name, s.school_name_en, s.address, s.phone, s.currency_code, s.currency_symbol, s.receipt_footer,
+            json.dumps(s.required_fields or {})]])
+    sheet(wb, "Years", ["name", "start_date", "end_date", "is_current"],
+          [[y.name, y.start_date, y.end_date, "yes" if y.is_current else "no"] for y in AcademicYear.objects.all()])
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
     sheet(wb, "Sections", ["code", "name", "name_en", "sort_order", "is_active", "is_default"],
           [[x.code, x.name, x.name_en, x.sort_order, _yn(x.is_active), _yn(x.is_default)] for x in Section.objects.all()])
     sheet(wb, "Grades", ["name", "name_en", "sort_order", "default_tuition", "is_active"],
           [[g.name, g.name_en, g.sort_order, g.default_tuition, _yn(g.is_active)] for g in GradeLevel.objects.all()])
+<<<<<<< HEAD
 
     def method_opening(m):
         box = getattr(m, "cashbox", None)
@@ -210,10 +262,17 @@ def export_all(user=None):
            for m in PaymentMethod.objects.select_related("cashbox")])
     sheet(wb, "FeeSchedules", ["section", "grade", "tuition", "bus_fee"],
           [[f.section.code, f.grade.name, f.tuition, f.bus_fee] for f in schedules.select_related("section", "grade")])
+=======
+    sheet(wb, "Methods", ["name", "name_en", "is_cash", "opening_balance", "is_active"],
+          [[m.name, m.name_en, _yn(m.is_cash), m.opening_balance, _yn(m.is_active)] for m in PaymentMethod.objects.all()])
+    sheet(wb, "FeeSchedules", ["section", "grade", "tuition", "bus_fee"],
+          [[f.section.code, f.grade.name, f.tuition, f.bus_fee] for f in FeeSchedule.objects.select_related("section", "grade")])
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
     sheet(wb, "Categories", ["kind", "system_code", "name", "name_en", "default_amount", "is_active", "monthly_budget"],
           [[c.kind, c.system_code, c.name, c.name_en, c.default_amount, _yn(c.is_active), c.monthly_budget] for c in FeeCategory.objects.all()])
     sheet(wb, "ExpenseItems", ["category", "name", "name_en", "is_active"],
           [[i.category.name, i.name, i.name_en, _yn(i.is_active)] for i in ExpenseItem.objects.select_related("category")])
+<<<<<<< HEAD
 
     def cashier_row(c):
         box = getattr(c, "cashbox", None)
@@ -303,6 +362,59 @@ def export_all(user=None):
             json.dumps(c.denominations or {}), json.dumps(c.history or []), _uname(c.closed_by), _iso(c.closed_at),
             _uname(c.reopened_by), _iso(c.reopened_at), c.reopen_reason]
            for c in counts.select_related("cashbox", "closed_by", "reopened_by").order_by("date", "id")])
+=======
+    sheet(wb, "Cashiers", ["name", "username", "opening_balance", "is_active"],
+          [[c.name, c.user.username if c.user else "", c.opening_balance, _yn(c.is_active)] for c in Cashier.objects.select_related("user")])
+    sheet(wb, "Cashboxes", ["name", "name_en", "kind", "opening_balance", "users", "cashier", "method", "section", "sort_order", "is_active"],
+          [[b.name, b.name_en, b.kind, b.opening_balance, ",".join(u.username for u in b.users.all()), b.cashier.name if b.cashier else "",
+            b.method.name if b.method else "", b.section.code if b.section else "", b.sort_order, _yn(b.is_active)]
+           for b in Cashbox.objects.select_related("cashier", "method", "section").prefetch_related("users")])
+    links = [["category", c.name, "", r.name] for c in FeeCategory.objects.filter(kind="expense").prefetch_related("linked_revenue") for r in c.linked_revenue.all()]
+    links += [["item", i.category.name, i.name, r.name] for i in ExpenseItem.objects.select_related("category").prefetch_related("revenue_items") for r in i.revenue_items.all()]
+    sheet(wb, "RevenueLinks", ["link", "expense_category", "expense_item", "revenue_item"], links)
+    sheet(wb, "ReceiptBooks", ["book_number", "start_no", "end_no", "collector", "is_active"],
+          [[b.book_number, b.start_no, b.end_no, b.collector.username if b.collector else "", _yn(b.is_active)]
+           for b in ReceiptBook.objects.select_related("collector")])
+    sheet(wb, "Students", STUDENT_COLS, [
+        [s.code, s.full_name, s.grade.name, s.enrollment_date, s.gender, s.birth_date, s.guardian_name, s.guardian_relation,
+         s.guardian_phone, s.guardian_phone2, s.guardian_email, s.address, s.base_tuition, s.discount, _yn(s.bus_enabled),
+         s.bus_fee, s.bus_start_date, s.status, s.academic_year.name if s.academic_year else "", s.notes,
+         s.bus_number, s.term.number if s.term else "", s.bus_discount, s.ledger_mode, s.section.code]
+        for s in Student.objects.select_related("grade", "academic_year", "term", "section").order_by("id")])
+    sheet(wb, "StudentTermLinks", ["student_code", "student_year", "student_term", "linked_year", "linked_term"],
+          [[l.student.code, *_ledger_key(l.student), l.term.year.name, l.term.number]
+           for l in StudentTermLink.objects.select_related("student__term__year", "student__academic_year", "term__year")])
+    sheet(wb, "Charges", CHARGE_COLS,
+          [[c.student.code, c.category.name, c.amount, c.date, c.description, *_ledger_key(c.student)]
+           for c in StudentCharge.objects.select_related("student__term__year", "student__academic_year", "category")])
+    rows = []
+    for p in (Payment.objects.select_related("student__term__year", "student__academic_year", "method", "receipt_book", "cashbox")
+              .prefetch_related("allocations__category").order_by("date", "id")):
+        for a in p.allocations.all():
+            rows.append([p.student.code, p.date, p.method.name, p.receipt_book.book_number, p.receipt_no,
+                         a.category.name, a.amount, p.reference, p.notes, p.cashbox.name if p.cashbox else "", _yn(p.is_void), p.void_reason,
+                         *_ledger_key(p.student)])
+    sheet(wb, "Payments", PAYMENT_COLS, rows)
+    sheet(wb, "Expenses", EXPENSE_COLS,
+          [[e.number, e.date, e.category.name, e.item.name if e.item else "", e.amount, e.method.name if e.method else "",
+            e.cashier.name if e.cashier else "", e.description, e.cashbox.name if e.cashbox else "", e.section.code if e.section else "",
+            e.revenue_item.name if e.revenue_item else "", e.vat_amount]
+           for e in Expense.objects.filter(settlement=None).select_related("category", "item", "method", "cashier", "cashbox", "section", "revenue_item")])
+    sheet(wb, "CashboxTransfers", ["number", "date", "from_box", "to_box", "amount", "status", "reference", "note"],
+          [[t.number, t.date, t.from_box.name, t.to_box.name, t.amount, t.status, t.reference, t.note]
+           for t in CashboxTransfer.objects.select_related("from_box", "to_box").order_by("date", "id")])
+    sheet(wb, "Advances", ["reference", "date", "cashier", "custodian", "amount", "purpose", "cashbox"],
+          [[a.reference, a.date, a.cashier.name if a.cashier else "", a.custodian.username, a.amount, a.purpose, a.cashbox.name if a.cashbox else ""]
+           for a in Advance.objects.select_related("cashier", "custodian", "cashbox")])
+    sheet(wb, "Settlements", ["advance", "date", "returned_amount", "note"],
+          [[st.advance.reference, st.date, st.returned_amount, st.note] for st in AdvanceSettlement.objects.select_related("advance")])
+    sheet(wb, "SettlementLines", ["advance", "settlement_date", "category", "item", "amount", "description"],
+          [[e.advance.reference, e.settlement.date, e.category.name, e.item.name if e.item else "", e.amount, e.description]
+           for e in Expense.objects.exclude(settlement=None).select_related("advance", "settlement", "category", "item")])
+    sheet(wb, "CashCounts", ["cashbox", "date", "expected", "counted", "difference", "reason", "status", "adjustment_posted"],
+          [[c.cashbox.name, c.date, c.expected, c.counted, c.difference, c.reason, c.status, _yn(c.adjustment_posted)]
+           for c in CashCount.objects.select_related("cashbox").order_by("date", "id")])
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
     return wb
 
 
@@ -388,6 +500,7 @@ def _need(d, *keys):
         raise ValueError("missing: " + ", ".join(miss))
 
 
+<<<<<<< HEAD
 def _user(name, default=None):
     from django.contrib.auth.models import User
     return (User.objects.filter(username=_s(name)).first() if _s(name) else None) or default
@@ -451,10 +564,29 @@ def imp_school(ws, user=None):
                 setattr(s, f.name, value)
             except Exception:
                 r.err(ws.title, n, f"invalid {f.name}")
+=======
+# --- importers: each takes a worksheet, returns Result; they never commit on their own
+def imp_school(ws, user=None):
+    r = Result()
+    for n, d in _rows(ws):
+        s = SchoolSettings.load()
+        for k in ("school_name", "school_name_en", "address", "phone", "currency_code", "currency_symbol", "receipt_footer"):
+            if k in d and d[k] is not None:
+                setattr(s, k, _s(d[k]))
+        if _s(d.get("required_fields")):
+            import json
+            try:
+                v = json.loads(_s(d["required_fields"]))
+                if isinstance(v, dict):
+                    s.required_fields = v
+            except ValueError:
+                r.err(ws.title, n, "invalid required_fields")
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
         s.save(); r.updated += 1
     return r
 
 
+<<<<<<< HEAD
 def imp_terms(ws, user=None):
     from core.models import AcademicTerm
     r = Result()
@@ -482,6 +614,8 @@ def imp_terms(ws, user=None):
     return r
 
 
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 def _simple(ws, r, model, keyfn, fields, bools=(), decs=(), ints=(), dates=()):
     for n, d in _rows(ws):
         try:
@@ -499,7 +633,11 @@ def _simple(ws, r, model, keyfn, fields, bools=(), decs=(), ints=(), dates=()):
                     setattr(obj, k, v)
                 obj.save(); r.updated += 1
             else:
+<<<<<<< HEAD
                 model.objects.create(**{**vals, **key}); r.created += 1
+=======
+                model.objects.create(**key, **vals); r.created += 1
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
         except Exception as e:   # noqa - report any row problem, keep going
             r.err(ws.title, n, str(e))
     return r
@@ -528,12 +666,16 @@ def imp_methods(ws, user=None):
 def imp_categories(ws, user=None):
     def key(d):
         _need(d, "name")
+<<<<<<< HEAD
         if _s(d.get("system_code")):
             return {"system_code": _s(d["system_code"])}
         key = {"name": _s(d["name"]), "system_code": ""}
         if _s(d.get("kind")):          # a fee and an expense category may share a name
             key["kind"] = _s(d["kind"]).lower()
         return key
+=======
+        return {"system_code": _s(d["system_code"])} if _s(d.get("system_code")) else {"name": _s(d["name"]), "system_code": ""}
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
     return _simple(ws, Result(), FeeCategory, key, ["kind", "name", "name_en", "default_amount", "is_active", "monthly_budget"],
                    bools=["is_active"], decs=["default_amount", "monthly_budget"])
 
@@ -649,12 +791,20 @@ def imp_books(ws, user=None):
 def _ledger_key(st):
     """(academic year name, term number) that identifies a student's term ledger in the Excel sheets."""
     y = st.term.year if st.term_id else st.academic_year
+<<<<<<< HEAD
     return [y.name if y else "", st.term.number if st.term_id else NONE]
+=======
+    return [y.name if y else "", st.term.number if st.term_id else ""]
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 
 
 def _term_of(year_name, term_no, years=None):
     from core.models import AcademicTerm
+<<<<<<< HEAD
     if _s(year_name) == "" or _s(term_no) in ("", NONE):
+=======
+    if _s(year_name) == "" or _s(term_no) == "":
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
         return None
     y = (years or {}).get(_s(year_name).lower()) or AcademicYear.objects.filter(name=_s(year_name)).first()
     try:
@@ -674,8 +824,11 @@ def _find_student(qs, code, year_name="", term_no=""):
     code = _s(code)
     t = _term_of(year_name, term_no)
     rows = list(qs.filter(code=code))
+<<<<<<< HEAD
     if _s(term_no) == NONE and len(rows) > 1:
         rows = [r for r in rows if r.term_id is None] or rows
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
     if t is not None:
         hit = [r for r in rows if r.term_id == t.pk] or [r for r in rows if r.belongs_to_term(t)]
         return hit[0] if hit else None
@@ -716,7 +869,10 @@ def imp_students(ws, user=None):
     fallback = Section.objects.filter(pk=acc["default_section"]).first() if acc["default_section"] else None
     if fallback is None or not scope.can_use_section(user, fallback.pk):
         fallback = Section.default() if scope.allowed_ids(user) is None else scope.sections_for(user, active_only=True).first()
+<<<<<<< HEAD
     origins = []
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
     for n, d in _rows(ws):
         try:
             _need(d, "code", "full_name", "grade")
@@ -724,6 +880,7 @@ def imp_students(ws, user=None):
             if not g:
                 raise ValueError(f"unknown grade: {d['grade']}")
             # the ledger: (code, year, term) when the year and term are given, else the only row with this code
+<<<<<<< HEAD
             no_year, no_term = _s(d.get("academic_year")) == NONE, _s(d.get("term")) == NONE
             t_key = (_term_of(d.get("academic_year"), d.get("term"), years)
                      if _s(d.get("academic_year")) not in ("", NONE) and _s(d.get("term")) not in ("", NONE) else None)
@@ -731,6 +888,11 @@ def imp_students(ws, user=None):
             if no_term:
                 st = same.filter(term=None).first()
             elif t_key is not None:
+=======
+            t_key = _term_of(d.get("academic_year"), d.get("term"), years) if _s(d.get("academic_year")) and _s(d.get("term")) else None
+            same = Student.objects.filter(code=_s(d["code"]))
+            if t_key is not None:
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
                 st = same.filter(term=t_key).first()
                 if st is None and same.filter(term_links__term=t_key).exists():
                     raise ValueError(f"student code {d['code']} is already in term {t_key} (shared ledger)")
@@ -753,7 +915,11 @@ def imp_students(ws, user=None):
                       "guardian_email", "address", "notes"):
                 if _s(d.get(f)) != "":
                     setattr(st, f, _s(d[f]))
+<<<<<<< HEAD
             for f in ("enrollment_date", "admission_date", "birth_date", "bus_start_date"):
+=======
+            for f in ("enrollment_date", "birth_date", "bus_start_date"):
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
                 v = _date(d.get(f))
                 if v:
                     setattr(st, f, v)
@@ -768,18 +934,26 @@ def imp_students(ws, user=None):
                 if _s(d["status"]).lower() not in Student.Status.values:
                     raise ValueError(f"invalid status: {d['status']}")
                 st.status = _s(d["status"]).lower()
+<<<<<<< HEAD
             if no_year:
                 st.academic_year = None
             elif _s(d.get("academic_year")):
+=======
+            if _s(d.get("academic_year")):
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
                 y = years.get(_s(d["academic_year"]).lower())
                 if not y:
                     raise ValueError(f"unknown academic year: {d['academic_year']}")
                 st.academic_year = y
             if _s(d.get("bus_number")) != "":
                 st.bus_number = _s(d["bus_number"])
+<<<<<<< HEAD
             if no_term:
                 st.term = None
             elif _s(d.get("term")) != "":          # term number inside the student's academic year
+=======
+            if _s(d.get("term")) != "":          # term number inside the student's academic year
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
                 try:
                     num = int(float(_s(d["term"])))
                 except ValueError:
@@ -792,9 +966,12 @@ def imp_students(ws, user=None):
             elif new and not st.term_id:
                 from core.models import AcademicTerm
                 st.term = AcademicTerm.first_of(st.academic_year)
+<<<<<<< HEAD
             if new and _date(d.get("admission_date")) and not _date(d.get("enrollment_date")):
                 yr = st.academic_year or cur
                 st.enrollment_date = Student.default_dates(st.admission_date, yr.start_date if yr else None)[1]
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
             if st.discount > st.base_tuition:
                 raise ValueError("discount exceeds base tuition")
             if st.bus_enabled and st.bus_discount > st.bus_fee:
@@ -804,6 +981,7 @@ def imp_students(ws, user=None):
             if st.term_id and Student.objects.filter(code=st.code, term_id=st.term_id).exclude(pk=st.pk).exists():
                 raise ValueError(f"student code {st.code} is already used in this term")
             st.save()
+<<<<<<< HEAD
             if _s(d.get("rolled_from_code")):
                 origins.append((n, st, d))
             r.created += new; r.updated += (not new)
@@ -816,13 +994,21 @@ def imp_students(ws, user=None):
                 Student.objects.filter(pk=st.pk).update(rolled_from=src)
         except Exception as e:
             r.err(ws.title, n, str(e))
+=======
+            r.created += new; r.updated += (not new)
+        except Exception as e:
+            r.err(ws.title, n, str(e))
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
     return r
 
 
 def imp_charges(ws, user=None):
     r = Result()
     cats = _index(FeeCategory.objects.filter(kind="fee", system_code=""), "name", "name_en")
+<<<<<<< HEAD
     seen = _Seen()
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
     for n, d in _rows(ws):
         try:
             _need(d, "student_code", "category", "amount")
@@ -831,11 +1017,16 @@ def imp_charges(ws, user=None):
             cat = cats.get(_s(d["category"]).lower())
             if not st: raise ValueError(f"unknown student: {d['student_code']}")
             if not cat: raise ValueError(f"unknown extra-charge category: {d['category']}")
+<<<<<<< HEAD
             key = {"student": st, "category": cat, "amount": _dec(d["amount"]), "date": _date(d.get("date"), date.today()),
                    "description": _s(d.get("description"))}
             new = seen.existing(tuple(key.values()), StudentCharge.objects.filter(**key)) is None
             if new:
                 StudentCharge.objects.create(**key)
+=======
+            _, new = StudentCharge.objects.get_or_create(student=st, category=cat, amount=_dec(d["amount"]),
+                                                         date=_date(d.get("date"), date.today()), description=_s(d.get("description")))
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
             r.created += new; r.skipped += (not new)
         except Exception as e:
             r.err(ws.title, n, str(e))
@@ -859,15 +1050,21 @@ def imp_payments(ws, user=None):
             if amt <= 0: raise ValueError("amount must be positive")
             st = _find_student(students, d["student_code"], d.get("student_year"), d.get("student_term"))
             m, c, b = methods.get(_s(d["method"]).lower()), cats.get(_s(d["category"]).lower()), books.get(_s(d["book_number"]))
+<<<<<<< HEAD
             no_box = _s(d.get("cashbox")) == NONE
             box = boxes.get(_s(d.get("cashbox")).lower()) if _s(d.get("cashbox")) and not no_box else None
             if _s(d.get("cashbox")) and not no_box and not box: raise ValueError(f"unknown cashbox: {d['cashbox']}")
+=======
+            box = boxes.get(_s(d.get("cashbox")).lower()) if _s(d.get("cashbox")) else None
+            if _s(d.get("cashbox")) and not box: raise ValueError(f"unknown cashbox: {d['cashbox']}")
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
             if not st: raise ValueError(f"unknown student: {d['student_code']}")
             if not m: raise ValueError(f"unknown payment method: {d['method']}")
             if not c: raise ValueError(f"unknown category: {d['category']}")
             if not b: raise ValueError(f"unknown receipt book: {d['book_number']} (register it first)")
             no = int(d["receipt_no"])
             if not b.start_no <= no <= b.end_no: raise ValueError(f"receipt {no} is outside book {b.book_number} range")
+<<<<<<< HEAD
             after = {}                        # values the automatic rules would otherwise fill in
             if no_box:
                 after["cashbox"] = None
@@ -883,6 +1080,12 @@ def imp_payments(ws, user=None):
                                                "ref": _s(d.get("reference")), "notes": _s(d.get("notes")), "lines": [], "row": n,
                                                "box": box, "void": _bool(d.get("is_void"), False), "void_reason": _s(d.get("void_reason")),
                                                "after": after})
+=======
+            head = (st.pk, _date(d["date"]), m.pk)
+            g = groups.setdefault((b.pk, no), {"head": head, "st": st, "m": m, "b": b, "no": no, "date": head[1],
+                                               "ref": _s(d.get("reference")), "notes": _s(d.get("notes")), "lines": [], "row": n,
+                                               "box": box, "void": _bool(d.get("is_void"), False), "void_reason": _s(d.get("void_reason"))})
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
             if g["head"] != head:
                 raise ValueError("rows of the same receipt must have the same student, date and method")
             g["lines"].append((c, amt))
@@ -895,8 +1098,11 @@ def imp_payments(ws, user=None):
                                    receipt_no=g["no"], reference=g["ref"], notes=g["notes"], created_by=user,
                                    is_void=g["void"], void_reason=g["void_reason"] if g["void"] else "")
         PaymentAllocation.objects.bulk_create([PaymentAllocation(payment=p, category=c, amount=a) for c, a in g["lines"]])
+<<<<<<< HEAD
         if g["after"]:
             Payment.objects.filter(pk=p.pk).update(**g["after"])
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
         r.created += 1
     return r
 
@@ -968,6 +1174,7 @@ def imp_expenses(ws, user=None):
             if _s(d.get("method")) and not m: raise ValueError(f"unknown payment method: {d['method']}")
             cashier = cashiers.get(_s(d.get("cashier")).lower()) if _s(d.get("cashier")) else None
             if _s(d.get("cashier")) and not cashier: raise ValueError(f"unknown cashier: {d['cashier']}")
+<<<<<<< HEAD
             no_box = _s(d.get("cashbox")) == NONE
             box = boxes.get(_s(d.get("cashbox")).lower()) if _s(d.get("cashbox")) and not no_box else None
             if _s(d.get("cashbox")) and not no_box and not box: raise ValueError(f"unknown cashbox: {d['cashbox']}")
@@ -975,6 +1182,14 @@ def imp_expenses(ws, user=None):
                 box = (Cashbox.objects.filter(cashier=cashier).first() if cashier else None) or \
                       (Cashbox.objects.filter(method=m).first() if m and not m.is_cash else None)
             if m and m.is_cash and not cashier and not box and not no_box: raise ValueError("cash expense needs a cashier or a cashbox")
+=======
+            box = boxes.get(_s(d.get("cashbox")).lower()) if _s(d.get("cashbox")) else None
+            if _s(d.get("cashbox")) and not box: raise ValueError(f"unknown cashbox: {d['cashbox']}")
+            if box is None:
+                box = (Cashbox.objects.filter(cashier=cashier).first() if cashier else None) or \
+                      (Cashbox.objects.filter(method=m).first() if m and not m.is_cash else None)
+            if m and m.is_cash and not cashier and not box: raise ValueError("cash expense needs a cashier or a cashbox")
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
             sec = None
             if _s(d.get("section")):
                 sec = secs.get(_s(d["section"]).lower())
@@ -987,7 +1202,11 @@ def imp_expenses(ws, user=None):
             if amt is None or amt <= 0: raise ValueError("amount must be positive")
             e = Expense(date=_date(d["date"]), category=cat, item=item, amount=amt, method=m, cashier=cashier, cashbox=box,
                         description=_s(d.get("description")), section=sec, revenue_item=rev,
+<<<<<<< HEAD
                         vat_amount=_dec(d.get("vat_amount"), Decimal("0")), created_by=_user(d.get("created_by"), user), number=_s(d.get("number")) or None)
+=======
+                        vat_amount=_dec(d.get("vat_amount"), Decimal("0")), created_by=user, number=_s(d.get("number")) or None)
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
             if not _s(d.get("number")) and Expense.objects.filter(date=e.date, category=cat, item=item, amount=amt, description=e.description,
                                                                    cashbox=box).exists():
                 r.skipped += 1; continue
@@ -1001,7 +1220,10 @@ def imp_transfers(ws, user=None):
     """Legacy 'Transfers' sheet (cashier to cashier) from older exports: becomes a confirmed cashbox transfer between the tills."""
     r = Result()
     cashiers = _index(Cashier.objects.all(), "name")
+<<<<<<< HEAD
     seen = _Seen()
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
     for n, d in _rows(ws):
         try:
             _need(d, "date", "from_cashier", "to_cashier", "amount")
@@ -1012,10 +1234,15 @@ def imp_transfers(ws, user=None):
             if not fa or not fb: raise ValueError("cashier has no cashbox")
             amt = _dec(d["amount"])
             if amt <= 0: raise ValueError("amount must be positive")
+<<<<<<< HEAD
             key = {"date": _date(d["date"]), "from_box": fa, "to_box": fb, "amount": amt, "note": _s(d.get("note"))}
             new = seen.existing(tuple(key.values()), CashboxTransfer.objects.filter(**key)) is None
             if new:
                 CashboxTransfer.objects.create(**key, created_by=user, status=CashboxTransfer.Status.CONFIRMED)
+=======
+            _, new = CashboxTransfer.objects.get_or_create(date=_date(d["date"]), from_box=fa, to_box=fb, amount=amt, note=_s(d.get("note")),
+                                                           defaults={"created_by": user, "status": CashboxTransfer.Status.CONFIRMED})
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
             r.created += new; r.skipped += (not new)
         except Exception as e:
             r.err(ws.title, n, str(e))
@@ -1038,9 +1265,13 @@ def imp_box_transfers(ws, user=None):
             st = _s(d.get("status")).lower() or CashboxTransfer.Status.CONFIRMED
             if st not in CashboxTransfer.Status.values: raise ValueError(f"invalid status: {d['status']}")
             CashboxTransfer.objects.create(number=_s(d.get("number")), date=_date(d["date"]), from_box=a, to_box=b, amount=amt, status=st,
+<<<<<<< HEAD
                                            reference=_s(d.get("reference")), note=_s(d.get("note")),
                                            created_by=_user(d.get("created_by"), user), decided_by=_user(d.get("decided_by")),
                                            decided_at=_when(d.get("decided_at")), decision_note=_s(d.get("decision_note")))
+=======
+                                           reference=_s(d.get("reference")), note=_s(d.get("note")), created_by=user)
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
             r.created += 1
         except Exception as e:
             r.err(ws.title, n, str(e))
@@ -1061,6 +1292,7 @@ def imp_cash_counts(ws, user=None):
             exp, cnt = _dec(d["expected"]), _dec(d["counted"])
             st = _s(d.get("status")).lower() or CashCount.Status.CLOSED
             if st not in CashCount.Status.values: raise ValueError(f"invalid status: {d['status']}")
+<<<<<<< HEAD
             c = CashCount.objects.create(cashbox=box, date=dt, expected=exp, counted=cnt, difference=_dec(d.get("difference"), cnt - exp),
                                          reason=_s(d.get("reason")), status=st, adjustment_posted=_bool(d.get("adjustment_posted"), False),
                                          denominations=json.loads(_s(d.get("denominations")) or "{}"),
@@ -1069,6 +1301,10 @@ def imp_cash_counts(ws, user=None):
                                          reopened_at=_when(d.get("reopened_at")), reopen_reason=_s(d.get("reopen_reason")))
             if _s(d.get("closed_at")):
                 CashCount.objects.filter(pk=c.pk).update(closed_at=_when(d["closed_at"]))
+=======
+            CashCount.objects.create(cashbox=box, date=dt, expected=exp, counted=cnt, difference=_dec(d.get("difference"), cnt - exp),
+                                     reason=_s(d.get("reason")), status=st, adjustment_posted=_bool(d.get("adjustment_posted"), False), closed_by=user)
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
             r.created += 1
         except Exception as e:
             r.err(ws.title, n, str(e))
@@ -1094,7 +1330,11 @@ def imp_advances(ws, user=None):
             if Advance.objects.filter(reference=_s(d["reference"])).exists():
                 r.skipped += 1; continue
             Advance.objects.create(reference=_s(d["reference"]), date=_date(d["date"]), cashier=c, cashbox=box, custodian=u,
+<<<<<<< HEAD
                                    amount=_dec(d["amount"]), purpose=_s(d.get("purpose")), created_by=_user(d.get("created_by"), user))
+=======
+                                   amount=_dec(d["amount"]), purpose=_s(d.get("purpose")), created_by=user)
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
             r.created += 1
         except Exception as e:
             r.err(ws.title, n, str(e))
@@ -1103,13 +1343,17 @@ def imp_advances(ws, user=None):
 
 def imp_settlements(ws, user=None):
     r = Result()
+<<<<<<< HEAD
     seen = _Seen()
     ws.parent.settlement_refs = refs = {}       # settlement_ref in this file -> record, used by the lines sheet
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
     for n, d in _rows(ws):
         try:
             _need(d, "advance", "date")
             a = Advance.objects.filter(reference=_s(d["advance"])).first()
             if not a: raise ValueError(f"unknown advance: {d['advance']}")
+<<<<<<< HEAD
             key = {"advance": a, "date": _date(d["date"]), "returned_amount": _dec(d.get("returned_amount"), Decimal("0")),
                    "note": _s(d.get("note"))}
             st = seen.existing(tuple(key.values()), AdvanceSettlement.objects.filter(**key))
@@ -1118,6 +1362,10 @@ def imp_settlements(ws, user=None):
                 st = AdvanceSettlement.objects.create(**key, created_by=_user(d.get("created_by"), user))
             if _s(d.get("settlement_ref")):
                 refs[_s(d["settlement_ref"])] = st
+=======
+            _, new = AdvanceSettlement.objects.get_or_create(advance=a, date=_date(d["date"]), returned_amount=_dec(d.get("returned_amount"), Decimal("0")),
+                                                             note=_s(d.get("note")), defaults={"created_by": user})
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
             r.created += new; r.skipped += (not new)
         except Exception as e:
             r.err(ws.title, n, str(e))
@@ -1126,6 +1374,7 @@ def imp_settlements(ws, user=None):
 
 def imp_settlement_lines(ws, user=None):
     r = Result()
+<<<<<<< HEAD
     refs = getattr(ws.parent, "settlement_refs", {})
     seen = _Seen()
     cash_m = PaymentMethod.objects.filter(is_cash=True).first()
@@ -1133,16 +1382,24 @@ def imp_settlement_lines(ws, user=None):
     boxes = _index(Cashbox.objects.all(), "name", "name_en")
     revs = _index(FeeCategory.objects.exclude(kind="expense"), "name", "name_en")
     secs = _section_index()
+=======
+    cash_m = PaymentMethod.objects.filter(is_cash=True).first()
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
     for n, d in _rows(ws):
         try:
             _need(d, "advance", "settlement_date", "category", "amount")
             a = Advance.objects.filter(reference=_s(d["advance"])).first()
+<<<<<<< HEAD
             st = refs.get(_s(d.get("settlement_ref"))) or (
                 a and AdvanceSettlement.objects.filter(advance=a, date=_date(d["settlement_date"])).order_by("pk").first())
+=======
+            st = a and AdvanceSettlement.objects.filter(advance=a, date=_date(d["settlement_date"])).first()
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
             cat = FeeCategory.objects.filter(kind="expense", name=_s(d["category"])).first()
             if not st: raise ValueError("matching settlement not found")
             if not cat: raise ValueError(f"unknown expense category: {d['category']}")
             item = ExpenseItem.objects.filter(category=cat, name=_s(d["item"])).first() if _s(d.get("item")) else None
+<<<<<<< HEAD
             number = _s(d.get("number"))
             if number and Expense.objects.filter(number=number, settlement=st).exists():
                 r.skipped += 1; continue
@@ -1165,12 +1422,22 @@ def imp_settlement_lines(ws, user=None):
                                    section=found.get("section"), revenue_item=found.get("revenue_item"),
                                    vat_amount=_dec(d.get("vat_amount"), Decimal("0")), created_by=_user(d.get("created_by"), user))
             r.created += 1
+=======
+            _, new = Expense.objects.get_or_create(advance=a, settlement=st, date=st.date, category=cat, item=item,
+                                                   amount=_dec(d["amount"]), description=_s(d.get("description")),
+                                                   defaults={"method": cash_m, "created_by": user})
+            r.created += new; r.skipped += (not new)
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
         except Exception as e:
             r.err(ws.title, n, str(e))
     return r
 
 
+<<<<<<< HEAD
 FULL_ORDER = [("School", imp_school), ("Years", imp_years), ("Terms", imp_terms), ("Sections", imp_sections), ("Grades", imp_grades),
+=======
+FULL_ORDER = [("School", imp_school), ("Years", imp_years), ("Sections", imp_sections), ("Grades", imp_grades),
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
               ("FeeSchedules", imp_fee_schedules), ("Methods", imp_methods),
               ("Categories", imp_categories), ("ExpenseItems", imp_expense_items), ("RevenueLinks", imp_revenue_links),
               ("Cashiers", imp_cashiers), ("Cashboxes", imp_cashboxes),
@@ -1183,9 +1450,12 @@ FULL_ORDER = [("School", imp_school), ("Years", imp_years), ("Terms", imp_terms)
 def run_import(fileobj, kind, user):
     """All-or-nothing: any row error rolls back the whole file. Returns Result."""
     res = Result()
+<<<<<<< HEAD
     if kind == "full" and scope.allowed_ids(user) is not None:
         res.err("-", 0, "Full import changes every section: it needs a user with access to all sections.")
         return res
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
     try:
         wb = load_workbook(fileobj, data_only=True)
     except Exception:

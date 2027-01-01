@@ -38,6 +38,7 @@ EXPECTED_MIGRATIONS = {
     "core": {"0001_initial", "0002_paymentmethod_is_cash_cashier_expenseitem", "0003_mark_existing_cash_method",
              "0004_accessright_paymentmethod_opening_balance", "0005_grant_new_permissions",
              "0006_terms_bus_appearance", "0007_backfill_terms", "0008_phase3_sections_cashboxes",
+<<<<<<< HEAD
              "0009_phase3_backfill", "0010_phase4_required_fields_rollover", "0011_phase5_themes_fonts",
              "0012_login_lockout_receipt_delete",
              "0013_site_icon", "0014_userpreference_dash_layout"},
@@ -45,6 +46,13 @@ EXPECTED_MIGRATIONS = {
                  "0004_alter_student_status", "0005_terms_bus_appearance", "0006_backfill_term1",
                  "0007_phase3_section", "0008_backfill_section", "0009_section_required",
                  "0010_phase4_term_ledgers", "0011_phase5_bus_discount", "0012_student_admission_date"},
+=======
+             "0009_phase3_backfill", "0010_phase4_required_fields_rollover", "0011_phase5_themes_fonts"},
+    "students": {"0001_initial", "0002_student_bus_start_date", "0003_fill_bus_start_date",
+                 "0004_alter_student_status", "0005_terms_bus_appearance", "0006_backfill_term1",
+                 "0007_phase3_section", "0008_backfill_section", "0009_section_required",
+                 "0010_phase4_term_ledgers", "0011_phase5_bus_discount"},
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
     "finance": {"0001_initial", "0002_expense_cashier_expense_item_cashiertransfer",
                 "0003_alter_receiptbook_collector_advance_expense_advance_and_more", "0004_terms_bus_appearance",
                 "0005_backfill_payment_term", "0006_phase3_cashboxes", "0007_phase3_backfill"},

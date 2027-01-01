@@ -6,7 +6,11 @@
  {% if perms.finance.void_payment and not p.is_void %}<button class="btn btn-outline-warning" data-bs-toggle="collapse" data-bs-target="#voidbox"><i class="bi bi-x-octagon"></i> {% trans "Void" %}</button>{% endif %}
  {% if perms.finance.change_payment and not p.is_void %}<a class="btn btn-outline-primary" href="{% url 'payment_edit' p.pk %}"><i class="bi bi-pencil"></i> {% trans "Edit" %}</a>{% endif %}
  <a class="btn btn-light" href="{% url 'payment_list' %}">{% trans "Back" %}</a>
+<<<<<<< HEAD
  {% if can_delete %}<form class="d-inline" method="post" action="{% url 'payment_delete' p.pk %}" onsubmit="return confirm('{% trans 'Delete this receivable?' %}')">{% csrf_token %}<button class="btn btn-outline-danger" title="{% trans 'Delete' %}"><i class="bi bi-trash"></i></button></form>{% endif %}</div></div>
+=======
+ {% if perms.finance.delete_payment %}<form class="d-inline" method="post" action="{% url 'payment_delete' p.pk %}" onsubmit="return confirm('{% trans 'Delete this receivable?' %}')">{% csrf_token %}<button class="btn btn-outline-danger" title="{% trans 'Delete' %}"><i class="bi bi-trash"></i></button></form>{% endif %}</div></div>
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 {% if perms.finance.void_payment and not p.is_void %}<div class="collapse no-print mb-3" id="voidbox"><form method="post" action="{% url 'payment_void' p.pk %}" class="card card-body d-flex flex-row gap-2 align-items-end mx-auto" style="max-width:720px">{% csrf_token %}
  <div class="flex-grow-1"><label class="form-label small">{% trans "Void reason" %}</label><input name="reason" class="form-control" required maxlength="255"></div>
  <button class="btn btn-warning" data-confirm="{% trans 'Void this receivable? It will no longer count in any balance.' %}">{% trans "Void" %}</button></form></div>{% endif %}

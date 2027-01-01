@@ -946,3 +946,9 @@ WARNING:django.security.SuspiciousSession:Session data corrupted
 WARNING:django.security.SuspiciousSession:Session data corrupted
 WARNING:django.security.SuspiciousSession:Session data corrupted
 WARNING:django.security.SuspiciousSession:Session data corrupted
+INFO:waitress:Serving on http://0.0.0.0:8000
+WARNING:django.security.SuspiciousSession:Session data corrupted
+WARNING:django.security.SuspiciousSession:Session data corrupted
+WARNING:django.security.SuspiciousSession:Session data corrupted
+WARNING:django.security.SuspiciousSession:Session data corrupted
+WARNING:django.security.SuspiciousSession:Session data corrupted

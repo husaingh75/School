@@ -79,9 +79,12 @@ AUTH_PASSWORD_VALIDATORS = [          # password policy for every new password (
 AUTHENTICATION_BACKENDS = ["core.backends.AccessBackend"]   # ModelBackend + per-user deny overrides
 SESSION_COOKIE_AGE = int(os.environ.get("SESSION_COOKIE_AGE", 12 * 3600))   # hard limit; idle limit is in Settings
 SESSION_COOKIE_HTTPONLY = True
+<<<<<<< HEAD
 # Set TRUST_PROXY=1 only when the app runs behind a reverse proxy that sets X-Forwarded-For. Otherwise the header is
 # ignored: any visitor can type it, which would let them dodge the sign-in lockout and forge the audit log address.
 TRUST_PROXY = os.environ.get("TRUST_PROXY", "0") == "1"
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 CSRF_COOKIE_HTTPONLY = False      # app.js reads the token from the page, not the cookie
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "dashboard"

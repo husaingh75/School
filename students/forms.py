@@ -17,7 +17,11 @@ class StudentForm(StyledMixin, forms.ModelForm):
     class Meta:
         model = Student
         exclude = ["created_at", "rolled_from", "ledger_mode"]
+<<<<<<< HEAD
         widgets = {"birth_date": D(), "enrollment_date": D(), "admission_date": D(), "bus_start_date": D(), "notes": forms.Textarea(attrs={"rows": 2})}
+=======
+        widgets = {"birth_date": D(), "enrollment_date": D(), "bus_start_date": D(), "notes": forms.Textarea(attrs={"rows": 2})}
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
 
     def __init__(self, *a, user=None, **kw):
         super().__init__(*a, **kw)
@@ -38,9 +42,12 @@ class StudentForm(StyledMixin, forms.ModelForm):
             self.fields.pop("section", None)
         # Settings -> Required fields (HTML `required` attribute + server-side check)
         self.required_names = required.apply(self, "student")
+<<<<<<< HEAD
         for name in ("enrollment_date", "admission_date"):       # either one may be left empty: filled from the other
             if name in self.fields:
                 self.fields[name].required = False
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
         for name in ("bus_discount", "discount", "bus_fee"):     # empty = 0
             if name in self.fields:
                 self.fields[name].required = False
@@ -75,10 +82,16 @@ class StudentForm(StyledMixin, forms.ModelForm):
             self.add_error("section", _("You cannot use this section."))
         if "section" in self.fields and sec is None and "section" not in self.errors:
             c["section"] = default_section(self.user)
+<<<<<<< HEAD
+=======
+        if "enrollment_date" in self.fields and not c.get("enrollment_date") and "enrollment_date" not in self.errors:
+            c["enrollment_date"] = date.today()
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
         if "term" in self.fields and not c.get("term") and not self.instance.pk:
             c["term"] = AcademicTerm.current()
         if "academic_year" in self.fields and not c.get("academic_year") and c.get("term"):
             c["academic_year"] = c["term"].year
+<<<<<<< HEAD
         # admission date -> enrollment date: admitted before school starts => enrollment = school start (academic year
         # start in Settings), otherwise the same day. Whatever the user typed in either field is kept.
         if "enrollment_date" in self.fields and "enrollment_date" not in self.errors and "admission_date" not in self.errors:
@@ -91,6 +104,8 @@ class StudentForm(StyledMixin, forms.ModelForm):
                 c["admission_date"] = enr
             elif not adm and not enr:
                 c["admission_date"] = c["enrollment_date"] = date.today()
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
         t, y = c.get("term"), c.get("academic_year")
         if t and y and t.year_id != y.pk:
             self.add_error("term", _("The term does not belong to the student's academic year."))

@@ -39,10 +39,13 @@ class PaymentForm(StyledMixin, forms.Form):
         self.fields["cashbox"].empty_label = _("Automatic")
         self.fields["student"].widget.attrs.update({"list": "students", "autocomplete": "off"})
         self.allocations, self.student_obj = [], None
+<<<<<<< HEAD
         if instance and not _ap.get()["allow_receipt_delete"]:
             # moving a saved receipt to another number would free the old one, the same as deleting it
             for name in ("receipt_book", "receipt_no"):
                 self.fields[name].disabled = True
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
         from core import required
         self.required_names = required.apply(self, "receipt")
 

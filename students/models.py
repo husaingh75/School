@@ -44,8 +44,11 @@ class Student(models.Model):
     academic_year = models.ForeignKey("core.AcademicYear", verbose_name=_("Academic year"),
                                       on_delete=models.PROTECT, null=True, blank=True)
     enrollment_date = models.DateField(_("Enrollment start date"))
+<<<<<<< HEAD
     # day the family admitted the student / started paying: the date of the tuition and discount lines in the statement
     admission_date = models.DateField(_("Admission date"), null=True, blank=True)
+=======
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
     status = models.CharField(_("Status"), max_length=10, choices=Status.choices, default=Status.ACTIVE)
 
     guardian_name = models.CharField(_("Guardian name"), max_length=200, blank=True)
@@ -149,16 +152,23 @@ class Student(models.Model):
         if not self.section_id:              # every student belongs to exactly one section
             from core.models import Section
             self.section = Section.default()
+<<<<<<< HEAD
         if not self.admission_date:
             self.admission_date = self.enrollment_date
         # bus start date defaults to the admission date and only exists while the bus is active
         if self.bus_enabled and not self.bus_start_date:
             self.bus_start_date = self.fees_date
+=======
+        # bus start date defaults to the enrollment date and only exists while the bus is active
+        if self.bus_enabled and not self.bus_start_date:
+            self.bus_start_date = self.enrollment_date
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
         elif not self.bus_enabled:
             self.bus_start_date = None
             self.bus_number = ""
         super().save(*a, **kw)
 
+<<<<<<< HEAD
     @property
     def fees_date(self):
         """Date of the tuition / discount lines: the admission date (the enrollment date for old records)."""
@@ -173,6 +183,12 @@ class Student(models.Model):
 
     def clean(self):
         from django.core.exceptions import ValidationError
+=======
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        if self.bus_enabled and self.bus_start_date and self.enrollment_date and self.bus_start_date < self.enrollment_date:
+            raise ValidationError({"bus_start_date": _("Bus start date cannot be before the enrollment date.")})
+>>>>>>> fbd46d0b1ee3afc2e5beef0e46e44826b0d4de39
         if self.discount > self.base_tuition:
             raise ValidationError({"discount": _("Discount cannot exceed the base tuition.")})
         if (self.bus_discount or 0) < 0:
