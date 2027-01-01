@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load i18n ui %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3 no-print"><h4>{% if letter %}{% trans "Fees due letters" %}{% else %}{% trans "Statements" %}{% endif %} ({{ items|length }})</h4>
+ <div class="d-flex gap-1"><button class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer"></i> {% trans "Print" %}</button>
+ {% if letter %}<a class="btn btn-outline-secondary" href="?{{ request.GET.urlencode|cut:'letter=1' }}">{% trans "Statements" %}</a>{% else %}<a class="btn btn-outline-secondary" href="?{{ request.GET.urlencode }}&letter=1">{% trans "Fees due letters" %}</a>{% endif %}</div></div>
+<p class="text-muted small no-print">{% trans "Students of the current filter with an outstanding balance (at most 300). Each student prints on its own page." %}</p>
+{% for it in items %}<div class="card mb-4 {% if not forloop.last %}page-break{% endif %}"><div class="card-body">
+ <div class="text-center mb-2"><h5 class="mb-0">{{ school.school_name }}</h5><div class="small text-muted">{% if letter %}{% trans "Fees due letter" %}{% else %}{% trans "Student account statement" %}{% endif %} · {% now "DATE_FORMAT" %}</div></div>
+ <div class="d-flex justify-content-between border-top border-bottom py-2 mb-2"><div><strong>{{ it.s.full_name }}</strong> <span class="text-muted">{{ it.s.code }} · {{ it.s.grade }}{% if not ux.hide_section %} · {{ it.s.section }}{% endif %}</span><div class="small">{{ it.s.guardian_name }} · {{ it.s.guardian_phone }}</div></div>
+  <div class="text-end"><div class="small text-muted">{% trans "Remaining" %}</div><div class="fs-5 fw-bold">{{ it.tot.balance|money }} {{ school.currency_symbol }}</div></div></div>
+ {% if letter %}<p>{% trans "Dear" %} {{ it.s.guardian_name }},</p><p>{% blocktrans with name=it.s.full_name grade=it.s.grade %}We kindly remind you that the following fees for {{ name }} ({{ grade }}) are still outstanding.{% endblocktrans %}</p>{% endif %}
+ <table class="table table-sm mb-0"><thead><tr><th>{% trans "Date" %}</th><th>{% trans "Description" %}</th><th class="num">{% trans "Charges" %}</th><th class="num">{% trans "Discounts" %}</th><th class="num">{% trans "Receivables" %}</th><th class="num">{% trans "Balance" %}</th></tr></thead>
+ <tbody>{% for r in it.rows %}<tr><td>{{ r.date }}</td><td>{% if r.kind == 'discount' %}{% trans "Discount" %} — {{ r.desc|default:"" }}{% else %}{{ r.desc|default:"" }}{% endif %} {{ r.ref }}</td><td class="num">{% if r.charge %}{{ r.charge|money }}{% endif %}</td><td class="num">{% if r.discount %}{{ r.discount|money }}{% endif %}</td><td class="num">{% if r.payment %}{{ r.payment|money }}{% endif %}</td><td class="num">{{ r.balance|money }}</td></tr>{% endfor %}</tbody>
+ <tfoot><tr class="fw-bold"><td colspan="2">{% trans "Total" %}</td><td class="num">{{ it.tot.charge|money }}</td><td class="num">{{ it.tot.discount|money }}</td><td class="num">{{ it.tot.payment|money }}</td><td class="num">{{ it.tot.balance|money }}</td></tr></tfoot></table>
+ {% if letter %}<p class="mt-3 mb-0">{% trans "Please settle the amount at the school's finance office. Thank you for your cooperation." %}</p>{% endif %}
+</div></div>{% empty %}<div class="alert alert-info">{% trans "No outstanding balances." %}</div>{% endfor %}
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% load i18n ui %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between gap-2 mb-3"><h4 class="mb-0">{% trans "Cashboxes" %}</h4>
+ <div class="no-print d-flex flex-wrap gap-1">{% if perms.finance.view_cashboxtransfer %}<a class="btn btn-outline-primary" href="{% url 'transfer_list' %}"><i class="bi bi-arrow-left-right"></i> {% trans "Cashbox transfers" %}</a>{% endif %}
+ {% if perms.reports.view_report_cashboxes or perms.core.view_balances %}<a class="btn btn-outline-primary" href="{% url 'cashbox_balances' %}"><i class="bi bi-bar-chart"></i> {% trans "Cashbox balances" %}</a>{% endif %}
+ {% if perms.reports.view_report_cashcounts or perms.finance.view_cashcount %}<a class="btn btn-outline-primary" href="{% url 'count_report' %}"><i class="bi bi-clipboard-check"></i> {% trans "Cash count differences" %}</a>{% endif %}
+ <button class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer"></i> {% trans "Print" %}</button></div></div>
+<div class="row g-3">{% for r in rows %}<div class="col-md-6 col-xl-4"><div class="card h-100{% if not r.box.is_active %} opacity-75{% endif %}"><div class="card-body">
+ <div class="d-flex justify-content-between"><div><div class="fw-bold">{{ r.box }}</div><div class="small text-muted">{{ r.box.get_kind_display }}{% if r.box.users.all %} · {% for u in r.box.users.all %}{{ u.get_full_name|default:u.username }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}</div></div>
+ {% if not r.box.is_active %}<span class="badge text-bg-light">{% trans "Inactive" %}</span>{% elif r.box.is_cash %}{% if r.closed_today %}<span class="badge text-bg-success align-self-start text-nowrap"><i class="bi bi-lock"></i> {% trans "Closed today" %}</span>{% else %}<span class="badge text-bg-warning align-self-start text-nowrap">{% trans "Open" %}</span>{% endif %}{% endif %}</div>
+ <div class="fs-4 fw-bold my-2 {% if r.balance < 0 %}text-danger{% endif %}">{{ r.balance|money }} <small class="fs-6 text-muted">{{ school.currency_symbol }}</small></div>
+ {% if r.pending %}<div class="small text-warning-emphasis">{% trans "Pending outgoing transfers" %}: {{ r.pending|money }}</div>{% endif %}
+ {% if r.last %}<div class="small text-muted">{% trans "Last closing" %}: {{ r.last.date|date }}{% if r.last.difference %} · {% trans "Difference" %} <span class="{% if r.last.difference < 0 %}text-danger{% else %}text-success{% endif %}">{{ r.last.difference|money }}</span>{% endif %}</div>{% endif %}
+ <div class="mt-2 no-print d-flex flex-wrap gap-1">
+  {% if perms.core.view_balances or perms.reports.view_report_cashboxes %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'balance_details' %}?account=cashbox:{{ r.box.pk }}"><i class="bi bi-list-columns-reverse"></i> {% trans "Ledger" %}</a>{% endif %}
+  <a class="btn btn-sm btn-outline-secondary" href="{% url 'day_sheet' r.box.pk %}"><i class="bi bi-file-text"></i> {% trans "Day sheet" %}</a>
+  {% if perms.finance.add_cashcount and r.box.is_active %}<a class="btn btn-sm btn-primary" href="{% url 'cash_count' r.box.pk %}"><i class="bi bi-calculator"></i> {% trans "Count & close day" %}</a>{% endif %}</div>
+</div></div></div>
+{% empty %}<div class="col-12"><div class="alert alert-info">{% trans "No cashboxes defined yet. Add them in Settings → Cashboxes." %}</div></div>{% endfor %}</div>
+<div class="card mt-3"><div class="card-body d-flex justify-content-between fw-bold"><span>{% trans "Total of active cashboxes" %}</span><span>{{ total|money }} {{ school.currency_symbol }}</span></div></div>
+{% endblock %}

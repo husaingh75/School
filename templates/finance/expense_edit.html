@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% load i18n %}
+{% block content %}<h4 class="mb-3">{% trans "Edit expense" %} <span class="text-muted">{{ expense.number }}</span></h4>{% include "finance/_expense_form.html" %}
+{% if attachments %}<div class="card mb-3"><div class="card-header"><i class="bi bi-paperclip"></i> {% trans "Attachments" %}</div><ul class="list-group list-group-flush">
+{% for a in attachments %}<li class="list-group-item d-flex justify-content-between align-items-center"><a target="_blank" href="{% url 'attachment_view' a.pk %}"><i class="bi bi-file-earmark"></i> {{ a.filename }}</a>
+ <span class="small text-muted">{{ a.size|filesizeformat }} · {{ a.uploaded_at|date }}</span>
+ {% if perms.finance.change_expense %}<form method="post" action="{% url 'attachment_delete' a.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" data-confirm="{% trans 'Delete this item?' %}"><i class="bi bi-trash"></i></button></form>{% endif %}</li>{% endfor %}</ul></div>{% endif %}
+<a href="{% url 'expense_page' %}" class="btn btn-light">{% trans "Cancel" %}</a>{% endblock %}

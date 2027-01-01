@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% load i18n ui %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between gap-2 mb-3"><h4 class="mb-0"><i class="bi bi-arrow-repeat"></i> {% trans "Rollover" %} #{{ r.pk }}</h4>
+ <div class="d-flex gap-1 no-print"><a class="btn btn-outline-secondary" href="{% url 'rollover' %}">{% trans "Term rollover" %}</a><button class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> {% trans "Print" %}</button>
+ {% if not r.undone_at %}<form method="post" action="{% url 'rollover_undo' r.pk %}">{% csrf_token %}<button class="btn btn-outline-danger" data-confirm="{% trans 'Undo this rollover? Ledgers that already have receivables are kept.' %}"><i class="bi bi-arrow-counterclockwise"></i> {% trans "Undo" %}</button></form>{% endif %}</div></div>
+<div class="card mb-3"><div class="card-body row g-2 small">
+ <div class="col-md-3"><span class="text-muted">{% trans "From term" %}:</span> <strong>{{ r.source_term }}</strong></div>
+ <div class="col-md-3"><span class="text-muted">{% trans "To term" %}:</span> <strong>{{ r.target_term }}</strong></div>
+ <div class="col-md-3"><span class="text-muted">{% trans "Transfer mode" %}:</span> <strong>{{ mode.label|default:r.mode }}</strong></div>
+ <div class="col-md-3"><span class="text-muted">{% trans "Start date in the new term" %}:</span> {{ r.start_date }}</div>
+ <div class="col-md-3"><span class="text-muted">{% trans "Students copied" %}:</span> <strong>{{ r.processed }}</strong> · {% trans "Skipped" %}: {{ r.skipped }}</div>
+ <div class="col-md-3"><span class="text-muted">{% trans "User" %}:</span> {{ r.created_by.username|default:"—" }} · {{ r.created_at }}</div>
+ {% if r.undone_at %}<div class="col-md-6 text-danger">{% trans "Undone" %}: {{ r.undone_at }} ({{ r.undone_by.username }})</div>{% endif %}
+</div></div>
+{% if students %}<div class="card mb-3"><div class="card-header">{% trans "New ledgers" %} ({{ students|length }})</div><div class="table-responsive"><table class="table table-sm mb-0"><tbody>
+ {% for s in students %}<tr><td>{{ s.code }}</td><td><a href="{% url 'student_statement' s.pk %}">{{ s.full_name }}</a></td><td>{{ s.grade }}</td><td class="num">{{ s.base_tuition|money }}</td></tr>{% endfor %}</tbody></table></div></div>{% endif %}
+{% if links %}<div class="card mb-3"><div class="card-header">{% trans "Shared ledgers" %} ({{ links|length }})</div><div class="table-responsive"><table class="table table-sm mb-0"><tbody>
+ {% for l in links %}<tr><td>{{ l.student.code }}</td><td><a href="{% url 'student_statement' l.student.pk %}">{{ l.student.full_name }}</a></td><td>{{ l.student.grade }}</td></tr>{% endfor %}</tbody></table></div></div>{% endif %}
+{% if skipped %}<div class="card"><div class="card-header">{% trans "Skipped students" %} ({{ skipped|length }})</div><ul class="small mb-0 py-2">{% for c, why in skipped %}<li>{{ c }}: {{ why }}</li>{% endfor %}</ul></div>{% endif %}
+{% endblock %}

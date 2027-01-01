@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load i18n ui %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3 no-print"><h4>{% trans "Grade summary" %}</h4>
+ <div><button class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer"></i> {% trans "Print" %}</button>
+ <a class="btn btn-outline-success" href="?{{ request.GET.urlencode }}{% if request.GET %}&{% endif %}export=xlsx"><i class="bi bi-file-earmark-excel"></i> Excel</a></div></div>
+<form class="row g-2 mb-3 no-print align-items-end" method="get">{% with kind='yearly' no_grade=1 %}{% include "reports/_filters.html" %}{% endwith %}
+ {% if not ux.hide_section %}<div class="col-auto form-check ms-2 mb-2"><input class="form-check-input" type="checkbox" name="by" value="section" id="bysec"{% if by_section %} checked{% endif %}><label class="form-check-label small" for="bysec">{% trans "Split by section" %}</label></div>{% endif %}
+ <div class="col-auto"><button class="btn btn-outline-primary"><i class="bi bi-funnel"></i> {% trans "Apply" %}</button></div></form>
+{% include "reports/_print_filters.html" %}
+{% include "reports/_kpis.html" %}
+<div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+<thead><tr>{% if by_section %}<th>{% trans "Section" %}</th>{% endif %}<th>{% trans "Grade level" %}</th><th class="num">{% trans "Students" %}</th><th class="num">{% trans "Bus" %}</th><th class="num">{% trans "Expected" %}</th><th class="num">{% trans "Discounts" %}</th><th class="num">{% trans "Collected" %}</th><th class="num">{% trans "Remaining" %}</th><th style="width:170px">{% trans "Collection rate" %}</th></tr></thead>
+<tbody>{% for r in rows %}<tr>{% if by_section %}<td>{{ r.section }}</td>{% endif %}<td><a class="text-decoration-none" href="{% url 'arrears_report' %}?grade={{ r.grade.pk }}{% if r.section %}&section={{ r.section.pk }}{% endif %}{% if pc.year %}&year={{ pc.year.pk }}{% endif %}{% for t in pc.term_ids %}&term={{ t }}{% endfor %}">{{ r.grade }}</a></td><td class="num">{{ r.students }}</td><td class="num">{{ r.bus }}</td>
+<td class="num">{{ r.expected|money }}</td><td class="num">{{ r.discount|money }}</td><td class="num">{{ r.paid|money }}</td><td class="num fw-semibold text-danger">{{ r.balance|money }}</td>
+<td><div class="progress" style="height:8px"><div class="progress-bar bg-success" style="width:{{ r.rate|floatformat:0 }}%"></div></div><small>{{ r.rate|floatformat:1 }}%</small></td></tr>
+{% empty %}<tr><td colspan="9" class="text-center text-muted py-4">{% trans "No students found." %}</td></tr>{% endfor %}</tbody>
+<tfoot><tr class="table-light fw-bold"><td{% if by_section %} colspan="2"{% endif %}>{% trans "Total" %}</td><td class="num">{{ tot.students }}</td><td class="num">{{ tot.bus }}</td><td class="num">{{ tot.expected|money }}</td><td class="num">{{ tot.discount|money }}</td><td class="num">{{ tot.paid|money }}</td><td class="num text-danger">{{ tot.balance|money }}</td><td>{{ tot.rate|floatformat:1 }}%</td></tr></tfoot></table></div></div>
+{% endblock %}

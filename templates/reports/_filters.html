@@ -1,0 +1,13 @@
+{% load i18n ui %}{# shared report filter bar: year (single), day/month, terms / sections / grades multi-selects, optional extras #}
+{% if not ux.hide_year %}<div class="col-md-2"><label class="form-label small text-muted mb-0">{% trans "Academic year" %}</label>
+ <select name="year" class="form-select" onchange="this.form.submit()">{% for y in years %}<option value="{{ y.pk }}" {% if pc.year and y.pk == pc.year.pk %}selected{% endif %}>{{ y.name }}</option>{% endfor %}</select></div>{% endif %}
+{% if kind == 'daily' %}<div class="col-md-2"><label class="form-label small text-muted mb-0">{% trans "Day" %}</label>
+ <input type="date" name="date" value="{{ pc.value }}" min="{{ pc.min|date:'Y-m-d' }}" max="{{ pc.max|date:'Y-m-d' }}" class="form-control"></div>
+{% elif kind == 'monthly' %}<div class="col-md-2"><label class="form-label small text-muted mb-0">{% trans "Month" %}</label>
+ <select name="month" class="form-select">{% for m in pc.months %}<option value="{{ m }}" {% if m == pc.value %}selected{% endif %}>{{ m }}</option>{% endfor %}</select></div>{% endif %}
+{% if not ux.hide_term and not no_term %}{% ms "term" _("Term") pc.terms pc.term_ids _("All terms") %}{% endif %}
+{% if ux.multi_section %}{% ms "section" _("Section") sections F.sections %}{% endif %}
+{% if not no_grade %}{% ms "grade" _("Grade level") grades F.grades _("All grade levels") %}{% endif %}
+{% if with_revenue %}{% ms "revenue" _("Revenue item") rev_opts sel_rev %}{% endif %}
+{% if with_method %}{% ms "method" _("Payment method") methods sel_methods %}{% endif %}
+{% if with_q %}<div class="col-md-2"><label class="form-label small text-muted mb-0">{% trans "Student" %}</label><input name="q" value="{{ F.q }}" class="form-control" placeholder="{% trans 'Search by name or ID' %}"></div>{% endif %}

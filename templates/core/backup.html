@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load i18n %}
+{% block content %}
+<h4 class="mb-3">{% trans "Backup & restore" %}</h4>
+{% if not sqlite %}<div class="alert alert-warning">{% trans "This installation uses a server database. Use pg_dump / mysqldump for backups." %}</div>{% else %}
+<div class="row g-3">
+ <div class="col-md-6"><div class="card h-100"><div class="card-header"><i class="bi bi-download"></i> {% trans "Download full backup" %}</div><div class="card-body">
+   <p class="text-muted">{% trans "Creates a consistent copy of the entire database in one file. Keep copies on a USB drive or cloud storage." %}</p>
+   <form method="post">{% csrf_token %}<input type="hidden" name="action" value="download"><button class="btn btn-primary"><i class="bi bi-database-down"></i> {% trans "Download backup" %}</button></form></div></div></div>
+ <div class="col-md-6"><div class="card h-100 border border-danger-subtle"><div class="card-header"><i class="bi bi-upload"></i> {% trans "Restore from backup" %}</div><div class="card-body">
+   <p class="text-danger small">{% trans "Warning: this replaces ALL current data. A safety copy of the current database is saved first." %}</p>
+   <form method="post" enctype="multipart/form-data" onsubmit="return confirm('{% trans 'Replace all current data with this backup?' %}')">{% csrf_token %}
+     <input type="hidden" name="action" value="restore"><input type="file" name="file" accept=".sqlite3,.db" class="form-control mb-2" required>
+     <button class="btn btn-danger"><i class="bi bi-arrow-counterclockwise"></i> {% trans "Restore" %}</button></form></div></div></div>
+</div>
+{% endif %}
+{% endblock %}

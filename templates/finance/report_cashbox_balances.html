@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load i18n ui %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between gap-2 mb-3"><h4 class="mb-0">{% trans "Cashbox balances" %} — {{ at|date }}</h4>{% include "core/_report_buttons.html" %}</div>
+<form class="row g-2 mb-3 align-items-end no-print" method="get">
+ <div class="col-auto"><label class="form-label small text-muted mb-0">{% trans "Balance at" %}</label><input type="date" name="date" value="{{ at|date:'Y-m-d' }}" class="form-control"></div>
+ {% ms "kind" _("Type") kind_choices kinds %}
+ {% ms "cashbox" _("Cashbox") boxes sel %}
+ <div class="col-auto form-check ms-2 mb-2"><input class="form-check-input" type="checkbox" name="inactive" value="1" id="inact"{% if request.GET.inactive == '1' %} checked{% endif %}><label class="form-check-label small" for="inact">{% trans "Include inactive" %}</label></div>
+ <div class="col-auto"><button class="btn btn-outline-primary"><i class="bi bi-funnel"></i> {% trans "Apply" %}</button></div></form>
+<div class="row g-3 mb-3">{% for k in by_kind %}<div class="col-sm-6 col-lg-3"><div class="kpi" style="--c:#2e90fa"><div class="label">{{ k.label }} ({{ k.count }})</div><div class="value fs-5">{{ k.amount|money }}</div></div></div>{% endfor %}</div>
+<div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+<thead><tr><th>{% trans "Cashbox" %}</th><th>{% trans "Type" %}</th><th class="num">{% trans "Opening balance" %}</th><th class="num">{% trans "Balance" %}</th><th class="no-print"></th></tr></thead>
+<tbody>{% for r in rows %}<tr><td class="fw-semibold">{{ r.box }}</td><td>{{ r.box.get_kind_display }}</td><td class="num">{{ r.opening|money }}</td><td class="num fw-bold {% if r.balance < 0 %}text-danger{% endif %}">{{ r.balance|money }}</td>
+<td class="no-print text-end"><a class="btn btn-sm btn-outline-secondary" href="{% url 'balance_details' %}?account=cashbox:{{ r.box.pk }}&to={{ at|date:'Y-m-d' }}"><i class="bi bi-list-columns-reverse"></i> {% trans "Ledger" %}</a></td></tr>
+{% empty %}<tr><td colspan="5" class="text-center text-muted py-4">{% trans "No data for this period." %}</td></tr>{% endfor %}</tbody>
+<tfoot><tr class="table-light fw-bold"><td colspan="3">{% trans "Total" %}</td><td class="num">{{ total|money }}</td><td class="no-print"></td></tr></tfoot></table></div></div>
+{% endblock %}

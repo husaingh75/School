@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% load i18n ui %}
+{% block content %}
+<h4 class="mb-3">{% trans "System settings" %}</h4>
+{% include "core/_settings_tabs.html" %}
+<p class="text-muted small">{% trans "Link each kind of spending to the revenue item it serves (e.g. Bus fuel → Bus fees). A new expense takes the item's link first, then the category's link; it can always be changed on the expense. Expenses without a link are shown as 'not linked' in the Income & expenses report." %}</p>
+<form method="post" class="card mb-4">{% csrf_token %}<input type="hidden" name="action" value="links">
+<div class="table-responsive"><table class="table table-sm align-middle mb-0"><thead><tr><th>{% trans "Expense category" %} / {% trans "Expense item" %}</th>{% for r in revenue %}<th class="text-center small">{{ r }}</th>{% endfor %}</tr></thead>
+<tbody>{% for row in rows %}<tr class="table-light"><td class="fw-semibold">{{ row.cat }}</td>{% for r in revenue %}<td class="text-center"><input class="form-check-input" type="checkbox" name="cat_{{ row.cat.pk }}" value="{{ r.pk }}" aria-label="{{ row.cat }} — {{ r }}"{% if r.pk in row.sel %} checked{% endif %}{% if not can_change %} disabled{% endif %}></td>{% endfor %}</tr>
+{% for it in row.items %}<tr><td class="ps-4 small">› {{ it.item.label }}</td>{% for r in revenue %}<td class="text-center"><input class="form-check-input" type="checkbox" name="item_{{ it.item.pk }}" value="{{ r.pk }}" aria-label="{{ it.item.label }} — {{ r }}"{% if r.pk in it.sel %} checked{% endif %}{% if not can_change %} disabled{% endif %}></td>{% endfor %}</tr>{% endfor %}
+{% empty %}<tr><td class="text-muted text-center py-3" colspan="{{ revenue|length|add:1 }}">{% trans "Nothing here yet." %}</td></tr>{% endfor %}</tbody></table></div>
+{% if can_change %}<div class="card-footer"><button class="btn btn-primary"><i class="bi bi-check2"></i> {% trans "Save" %}</button></div>{% endif %}</form>
+
+{% if can_change %}<div class="card"><div class="card-header"><i class="bi bi-magic"></i> {% trans "Assign a revenue item to existing expenses" %}</div><div class="card-body">
+<form method="post" class="row g-2 align-items-end">{% csrf_token %}
+ <div class="col-md-2"><label class="form-label small">{{ bulk.date_from.label }}</label>{{ bulk.date_from }}</div>
+ <div class="col-md-2"><label class="form-label small">{{ bulk.date_to.label }}</label>{{ bulk.date_to }}</div>
+ <div class="col-md-3"><label class="form-label small">{{ bulk.categories.label }}</label>{{ bulk.categories }}</div>
+ <div class="col-md-3"><label class="form-label small">{{ bulk.items.label }}</label>{{ bulk.items }}</div>
+ <div class="col-md-2"><div class="form-check">{{ bulk.only_unlinked }} <label class="form-check-label small" for="{{ bulk.only_unlinked.id_for_label }}">{{ bulk.only_unlinked.label }}</label></div></div>
+ <div class="col-md-4"><label class="form-label small">{{ bulk.mode.label }}</label>{{ bulk.mode }}</div>
+ <div class="col-md-3"><label class="form-label small">{{ bulk.revenue_item.label }}</label>{{ bulk.revenue_item }}{% for e in bulk.revenue_item.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+ <div class="col-auto"><button class="btn btn-outline-primary" name="action" value="preview"><i class="bi bi-eye"></i> {% trans "Preview" %}</button></div>
+ {% if preview %}<div class="col-12"><div class="alert alert-info mb-2">{% trans "Expenses that will change" %}: <strong>{{ preview.count }}</strong> · {% trans "Total" %}: {{ preview.total|money }}</div>
+  {% if preview.rows %}<div class="table-responsive" style="max-height:300px"><table class="table table-sm mb-2"><thead><tr><th>{% trans "Number" %}</th><th>{% trans "Date" %}</th><th>{% trans "Expense category" %}</th><th class="num">{% trans "Amount" %}</th><th>{% trans "Old value" %}</th><th>{% trans "New value" %}</th></tr></thead>
+  <tbody>{% for e, new in preview.rows %}<tr><td>{{ e.number }}</td><td>{{ e.date|date }}</td><td>{{ e.category }}{% if e.item %} › {{ e.item.label }}{% endif %}</td><td class="num">{{ e.amount|money }}</td><td>{{ e.revenue_item|default:"—" }}</td><td class="fw-semibold">{{ new|default:"—" }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+  {% if preview.count %}<button class="btn btn-primary" name="action" value="apply" data-confirm="{% trans 'Apply this change?' %}"><i class="bi bi-check2-all"></i> {% trans "Apply" %}</button>{% endif %}</div>{% endif %}
+</form></div></div>{% endif %}
+{% endblock %}

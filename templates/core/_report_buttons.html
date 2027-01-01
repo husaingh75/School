@@ -1,0 +1,2 @@
+{% load i18n %}<div class="no-print d-flex flex-wrap gap-1">{% if print_url %}<a class="btn btn-primary" target="_blank" href="{{ print_url }}"><i class="bi bi-printer"></i> {% trans "Print" %}</a>{% else %}<button class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer"></i> {% trans "Print" %}</button>{% endif %}
+ <a class="btn btn-outline-success" href="?{{ request.GET.urlencode }}{% if request.GET %}&{% endif %}export=xlsx"><i class="bi bi-file-earmark-excel"></i> Excel</a></div>

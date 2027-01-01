@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load i18n ui %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3"><h4>{% trans "Advances (petty cash)" %}</h4>
+ {% if perms.finance.add_advance %}<a class="btn btn-primary" href="{% url 'advance_new' %}"><i class="bi bi-plus-lg"></i> {% trans "Issue an advance" %}</a>{% endif %}</div>
+<div class="row g-3 mb-3"><div class="col-sm-6 col-xl-3"><div class="kpi" style="--c:#f79009"><div class="label">{% trans "Open advances" %}</div><div class="value">{{ open_count }}</div></div></div>
+ <div class="col-sm-6 col-xl-3"><div class="kpi" style="--c:#f04438"><div class="label">{% trans "Outstanding with custodians" %}</div><div class="value fs-4">{{ open_total|money }} <small class="fs-6">{{ school.currency_symbol }}</small></div></div></div></div>
+{% for a in advances %}<div class="card mb-3"><div class="card-body py-2">
+ <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+  <div><strong>{{ a.reference }}</strong> · {{ a.date }} · <i class="bi bi-person"></i> {{ a.custodian.get_full_name|default:a.custodian.username }} <span class="text-muted small">← {{ a.cashbox|default:a.cashier.name }}</span>
+   {% if a.purpose %}<div class="text-muted small">{{ a.purpose }}</div>{% endif %}</div>
+  <div class="text-end"><span class="text-muted small">{% trans "Amount" %}</span> <strong>{{ a.amount|money }}</strong>
+   <span class="ms-3 text-muted small">{% trans "Outstanding" %}</span> <strong class="{% if a.is_closed %}text-success{% else %}text-danger{% endif %}">{{ a.outstanding|money }}</strong>
+   {% if a.is_closed %}<span class="badge text-bg-success ms-2">{% trans "Settled" %}</span>{% else %}<span class="badge text-bg-warning ms-2">{% trans "Open" %}</span>{% endif %}</div>
+  <div class="text-nowrap">
+   {% if not a.is_closed and perms.finance.add_advancesettlement %}<a class="btn btn-sm btn-success" href="{% url 'advance_settle' a.pk %}"><i class="bi bi-check2-square"></i> {% trans "Settle" %}</a>{% endif %}
+   {% if perms.finance.change_advance and not a.settlements.all %}<a class="btn btn-sm btn-outline-primary" href="{% url 'advance_edit' a.pk %}"><i class="bi bi-pencil"></i></a>{% endif %}
+   {% if perms.finance.delete_advance and not a.settlements.all %}<form class="d-inline" method="post" action="{% url 'advance_delete' a.pk %}" onsubmit="return confirm('{% trans 'Delete this item?' %}')">{% csrf_token %}<button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></form>{% endif %}</div></div>
+ {% if a.settlements.all %}<table class="table table-sm mt-2 mb-0"><tbody>{% for st in a.settlements.all %}<tr class="small"><td>{% trans "Settlement" %} {{ st.date }}</td><td>{% trans "Spent" %}: {{ st.spent|money }}</td><td>{% trans "Returned" %}: {{ st.returned_amount|money }}</td><td>{{ st.note }}</td>
+  <td class="text-end">{% if perms.finance.change_advancesettlement %}<a class="btn btn-sm btn-outline-primary py-0" href="{% url 'settlement_edit' a.pk st.pk %}"><i class="bi bi-pencil"></i></a>{% endif %}
+  {% if perms.finance.delete_advancesettlement %}<form class="d-inline" method="post" action="{% url 'settlement_delete' st.pk %}" onsubmit="return confirm('{% trans 'Delete this item?' %}')">{% csrf_token %}<button class="btn btn-sm btn-outline-danger py-0"><i class="bi bi-trash"></i></button></form>{% endif %}</td></tr>{% endfor %}</tbody></table>{% endif %}
+</div></div>
+{% empty %}<div class="alert alert-info">{% trans "No advances issued yet." %}</div>{% endfor %}
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% load i18n ui %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3 no-print"><h4>{% trans "Bus review" %}</h4>
+ <div><button class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer"></i> {% trans "Print" %}</button>
+ <a class="btn btn-outline-success" href="?{{ qs }}{% if qs %}&{% endif %}export=xlsx"><i class="bi bi-file-earmark-excel"></i> Excel</a></div></div>
+<h4 class="d-none d-print-block">{% trans "Bus review" %}</h4>
+<form class="row g-2 mb-3 no-print align-items-end" method="get">
+ {% include "core/_dims.html" %}
+ {% ms "bus_number" _("Bus number") bus_numbers numbers %}
+ <div class="col-auto"><button class="btn btn-outline-primary"><i class="bi bi-funnel"></i> {% trans "Filter" %}</button></div></form>
+<div class="row g-3 mb-3">
+ <div class="col-6 col-lg-3"><div class="kpi" style="--c:#0ba5ec"><div class="label">{% trans "Bus subscribers" %}</div><div class="value">{{ tot.count }}</div></div></div>
+ <div class="col-6 col-lg-3"><div class="kpi" style="--c:#1f4e79"><div class="label">{% trans "Total bus fees" %}</div><div class="value">{{ tot.fee|money }}</div></div></div>
+ <div class="col-6 col-lg-3"><div class="kpi" style="--c:#12b76a"><div class="label">{% trans "Collected" %}</div><div class="value">{{ tot.paid|money }}</div></div></div>
+ <div class="col-6 col-lg-3"><div class="kpi" style="--c:#f04438"><div class="label">{% trans "Remaining" %}</div><div class="value">{{ tot.remaining|money }}</div><div class="small text-muted">{{ tot.late }} {% trans "students with balances" %}</div></div></div></div>
+<div class="row g-3 mb-3">
+ <div class="col-lg-6"><div class="card h-100"><div class="card-header"><i class="bi bi-bus-front"></i> {% trans "By bus number" %}</div><div class="table-responsive"><table class="table table-sm mb-0">
+  <thead><tr><th>{% trans "Bus number" %}</th><th class="num">{% trans "Count" %}</th><th class="num">{% trans "Bus fee" %}</th><th class="num">{% trans "Paid" %}</th><th class="num">{% trans "Remaining" %}</th></tr></thead>
+  <tbody>{% for x in by_bus %}<tr><td>{{ x.label }}</td><td class="num">{{ x.count }}</td><td class="num">{{ x.fee|money }}</td><td class="num">{{ x.paid|money }}</td><td class="num fw-semibold {% if x.remaining > 0 %}text-danger{% endif %}">{{ x.remaining|money }}</td></tr>
+  {% empty %}<tr><td colspan="5" class="text-center text-muted py-3">—</td></tr>{% endfor %}</tbody></table></div></div></div>
+ <div class="col-lg-6"><div class="card h-100"><div class="card-header"><i class="bi bi-diagram-3"></i> {% trans "By grade level" %}</div><div class="table-responsive"><table class="table table-sm mb-0">
+  <thead><tr><th>{% trans "Grade level" %}</th><th class="num">{% trans "Count" %}</th><th class="num">{% trans "Bus fee" %}</th><th class="num">{% trans "Paid" %}</th><th class="num">{% trans "Remaining" %}</th></tr></thead>
+  <tbody>{% for x in by_grade %}<tr><td>{{ x.label }}</td><td class="num">{{ x.count }}</td><td class="num">{{ x.fee|money }}</td><td class="num">{{ x.paid|money }}</td><td class="num fw-semibold {% if x.remaining > 0 %}text-danger{% endif %}">{{ x.remaining|money }}</td></tr>
+  {% empty %}<tr><td colspan="5" class="text-center text-muted py-3">—</td></tr>{% endfor %}</tbody></table></div></div></div></div>
+<div class="card"><div class="card-header"><i class="bi bi-exclamation-triangle text-danger"></i> {% trans "Bus payment arrears" %} <span class="badge text-bg-danger">{{ overdue|length }}</span></div><div class="table-responsive"><table class="table table-sm table-hover align-middle mb-0">
+ <thead><tr><th>{% trans "Student ID" %}</th><th>{% trans "Full name" %}</th><th>{% trans "Grade level" %}</th><th>{% trans "Bus number" %}</th><th>{% trans "Bus start date" %}</th><th class="num">{% trans "Days since start" %}</th><th class="num">{% trans "Bus fee" %}</th><th class="num">{% trans "Paid" %}</th><th class="num">{% trans "Remaining" %}</th></tr></thead>
+ <tbody>{% for r in overdue %}<tr><td>{{ r.student.code }}</td><td>{% if perms.students.change_student %}<a class="text-decoration-none" href="{% url 'student_edit' r.student.pk %}">{{ r.student.full_name }}</a>{% else %}{{ r.student.full_name }}{% endif %}</td><td>{{ r.student.grade }}</td><td>{{ r.number|default:"—" }}</td><td>{{ r.start|date }}</td><td class="num">{{ r.days }}</td><td class="num">{{ r.fee|money }}</td><td class="num">{{ r.paid|money }}</td><td class="num fw-bold text-danger">{{ r.remaining|money }}</td></tr>
+ {% empty %}<tr><td colspan="9" class="text-center text-muted py-4">{% trans "No overdue bus balances." %}</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

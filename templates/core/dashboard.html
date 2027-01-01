@@ -1,0 +1,66 @@
+{% extends "base.html" %}{% load i18n ui static %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+  <h4 class="mb-0">{% trans "Executive dashboard" %}</h4>
+  <div class="no-print d-flex flex-wrap gap-1 align-items-center">
+    <div class="btn-group" role="group" aria-label="{% trans 'Period' %}" id="dash-periods">{% for v, l in periods %}<button type="button" class="btn btn-sm btn-outline-primary{% if F.period == v %} active{% endif %}" data-period="{{ v }}">{{ l }}</button>{% endfor %}</div>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="dash-filter-toggle"><i class="bi bi-funnel"></i> {% if LANGUAGE_CODE == 'ar' %}المرشحات{% else %}Filters{% endif %}</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#dash-custom"><i class="bi bi-grid"></i> {% if LANGUAGE_CODE == 'ar' %}تخصيص{% else %}Customize{% endif %}</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="dash-refresh" title="{% trans 'Refresh' %}"><i class="bi bi-arrow-clockwise"></i> {% trans "Refresh" %}</button>
+    <button type="button" class="btn btn-sm btn-primary" onclick="window.print()"><i class="bi bi-printer"></i> {% trans "Print" %}</button>
+  </div>
+</div>
+{% if layout %}
+<form method="post" action="{% url 'dashboard_layout' %}" class="collapse card mb-2 no-print" id="dash-custom" data-no-guard>{% csrf_token %}
+ <div class="card-body">
+  <div id="dash-rows">{% for w in layout %}<div class="d-flex align-items-center gap-2 mb-1">
+   <input type="hidden" name="k" value="{{ w.key }}">
+   <label class="me-auto"><input type="checkbox" class="form-check-input" name="on_{{ w.key }}"{% if w.on %} checked{% endif %}> {{ w.title }}</label>
+   <select name="w_{{ w.key }}" class="form-select w-auto" aria-label="{{ w.title }}">
+    <option value="">{% if LANGUAGE_CODE == 'ar' %}العرض الافتراضي{% else %}Default width{% endif %}</option>
+    <option value="third"{% if w.w == 'third' %} selected{% endif %}>{% if LANGUAGE_CODE == 'ar' %}ثلث{% else %}One-third{% endif %}</option>
+    <option value="half"{% if w.w == 'half' %} selected{% endif %}>{% if LANGUAGE_CODE == 'ar' %}نصف{% else %}Half{% endif %}</option>
+    <option value="full"{% if w.w == 'full' %} selected{% endif %}>{% if LANGUAGE_CODE == 'ar' %}كامل{% else %}Full width{% endif %}</option></select>
+   <button type="button" class="btn btn-sm btn-light" data-move="-1" aria-label="Up">↑</button>
+   <button type="button" class="btn btn-sm btn-light" data-move="1" aria-label="Down">↓</button></div>{% endfor %}</div>
+  <button class="btn btn-sm btn-primary">{% if LANGUAGE_CODE == 'ar' %}حفظ{% else %}Save layout{% endif %}</button>
+  <button class="btn btn-sm btn-light" name="reset" value="1">{% if LANGUAGE_CODE == 'ar' %}استعادة الافتراضي{% else %}Reset to default{% endif %}</button>
+ </div>
+</form>
+<form class="row g-2 mb-3 align-items-end no-print dash-filters" id="dash-form" method="get">
+  <input type="hidden" name="period" value="{% if F.period != 'custom' %}{{ F.period }}{% endif %}">
+  {% if not ux.hide_year %}<div class="col-md-2"><label class="form-label small text-muted mb-0">{% trans "Academic year" %}</label>
+   <select name="year" class="form-select">{% for y in years %}<option value="{{ y.pk }}"{% if F.year_obj and y.pk == F.year_obj.pk %} selected{% endif %}>{{ y.name }}</option>{% endfor %}</select></div>{% endif %}
+  {% if not ux.hide_term %}{% ms "term" _("Term") terms F.terms _("All terms") %}{% endif %}
+  {% if ux.multi_section %}{% ms "section" _("Section") sections F.sections %}{% endif %}
+  {% ms "grade" _("Grade level") grades F.grades _("All grade levels") %}
+  <div class="col-auto"><label class="form-label small text-muted mb-0">{% trans "From" %}</label><input type="date" name="from" class="form-control" value="{% if F.period == 'custom' %}{{ F.d1|date:'Y-m-d' }}{% endif %}"></div>
+  <div class="col-auto"><label class="form-label small text-muted mb-0">{% trans "To" %}</label><input type="date" name="to" class="form-control" value="{% if F.period == 'custom' %}{{ F.d2|date:'Y-m-d' }}{% endif %}"></div>
+  <div class="col-auto"><button class="btn btn-outline-primary"><i class="bi bi-funnel"></i> {% trans "Apply" %}</button> <a class="btn btn-light" href="{% url 'dashboard' %}">{% trans "Reset" %}</a></div>
+</form>
+<div class="small text-muted mb-3" id="dash-range">{% trans "Period" %}: <span>{{ F.d1|date }} → {{ F.d2|date }}</span> <span class="ms-2 text-body-secondary">{% trans "Balances, rates and arrears are cumulative; flows use the period." %}</span></div>
+<div class="row g-3 dash" id="dash" data-url="{% url 'dashboard_widget' 'KEY' %}"
+     data-i18n-empty="{% trans 'No data for this period.' %}" data-i18n-error="{% trans 'Could not load this widget.' %}" data-i18n-retry="{% trans 'Retry' %}"
+     data-i18n-all="{% trans 'View all' %}" data-i18n-prev="{% trans 'Previous month' %}" data-i18n-cur="{% trans 'This month' %}" data-i18n-change="{% trans 'Change' %}">
+{% for w in widgets %}<div class="{{ w.size }} dw-col"><section class="card h-100 dw" data-key="{{ w.key }}" data-group="{{ w.group }}" aria-busy="true" aria-labelledby="dw-{{ w.key }}">
+  <div class="card-header d-flex justify-content-between align-items-center"><span id="dw-{{ w.key }}" class="fw-semibold">{{ w.title }}</span><a class="small text-decoration-none dw-more d-none no-print" href="#">{% trans "View all" %}</a></div>
+  <div class="card-body dw-body"><div class="skel"><div class="skel-line w-75"></div><div class="skel-line w-50"></div><div class="skel-line w-100"></div><div class="skel-line w-25"></div></div></div>
+</section></div>{% endfor %}
+</div>
+{% else %}<div class="alert alert-info">{% trans "No dashboard sections are enabled for your account. Ask an administrator." %}</div>{% endif %}
+{% endblock %}
+{% block scripts %}<script>
+(function(){
+  document.querySelectorAll('#dash-rows [data-move]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var row=b.parentElement, up=b.dataset.move==='-1', other=up?row.previousElementSibling:row.nextElementSibling;
+      if(other) row.parentElement.insertBefore(up?row:other, up?other:row);
+    });
+  });
+  var form=document.getElementById('dash-form'), t=document.getElementById('dash-filter-toggle');
+  function show(v){ if(form) form.classList.toggle('d-none',!v); t.setAttribute('aria-expanded',v); }
+  var open=false; try{ open=localStorage.getItem('school-dash-filters')==='1'; }catch(e){}
+  show(open);
+  t.addEventListener('click',function(){ open=!open; show(open); try{ localStorage.setItem('school-dash-filters',open?'1':'0'); }catch(e){} });
+})();
+</script><script src="{% static 'js/dashboard.js' %}"></script>{% endblock %}

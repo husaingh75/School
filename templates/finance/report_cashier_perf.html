@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load i18n ui %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between gap-2 mb-3"><h4 class="mb-0">{% trans "Cashier performance" %}</h4>{% include "core/_report_buttons.html" %}</div>
+<form class="row g-2 mb-3 align-items-end no-print" method="get">
+ <div class="col-auto"><label class="form-label small text-muted mb-0">{% trans "From" %}</label><input type="date" name="from" value="{{ d1|date:'Y-m-d' }}" class="form-control"></div>
+ <div class="col-auto"><label class="form-label small text-muted mb-0">{% trans "To" %}</label><input type="date" name="to" value="{{ d2|date:'Y-m-d' }}" class="form-control"></div>
+ {% ms "user" _("Cashier") collectors sel_users %}
+ {% ms "method" _("Payment method") methods sel_methods %}
+ {% if not ux.hide_section and ux.multi_section %}{% ms "section" _("Section") sections F.sections %}{% endif %}
+ {% ms "grade" _("Grade") grades F.grades %}
+ {% if not ux.hide_term %}{% ms "term" _("Term") terms F.terms %}{% endif %}
+ <div class="col-auto"><button class="btn btn-outline-primary"><i class="bi bi-funnel"></i> {% trans "Apply" %}</button></div></form>
+<div class="print-filters d-none small mb-2">{% trans "From" %} {{ d1|date }} {% trans "To" %} {{ d2|date }}</div>
+<div class="card mb-3"><div class="card-header">{% trans "By cashier" %}</div><div class="table-responsive"><table class="table table-sm align-middle mb-0">
+<thead><tr><th>{% trans "Cashier" %}</th><th class="num">{% trans "Receipts" %}</th><th class="num">{% trans "Amount" %}</th><th class="num">{% trans "Active days" %}</th><th class="num">{% trans "Average receipt" %}</th></tr></thead>
+<tbody>{% for u in data.users %}<tr><td class="fw-semibold">{{ u.user }}</td><td class="num">{{ u.count }}</td><td class="num">{{ u.amount|money }}</td><td class="num">{{ u.days }}</td><td class="num">{{ u.avg|money }}</td></tr>
+{% empty %}<tr><td colspan="5" class="text-center text-muted py-3">{% trans "No data for this period." %}</td></tr>{% endfor %}</tbody>
+<tfoot><tr class="table-light fw-bold"><td>{% trans "Total" %}</td><td class="num">{{ data.total.count }}</td><td class="num">{{ data.total.amount|money }}</td><td colspan="2"></td></tr></tfoot></table></div></div>
+{% if data.grid %}<div class="card"><div class="card-header">{% trans "By day" %}</div><div class="table-responsive"><table class="table table-sm align-middle mb-0">
+<thead><tr><th>{% trans "Date" %}</th>{% for u in data.users %}<th class="num">{{ u.user }}</th>{% endfor %}<th class="num">{% trans "Total" %}</th></tr></thead>
+<tbody>{% for g in data.grid %}<tr><td class="text-nowrap">{{ g.date|date }}</td>{% for c in g.cells %}<td class="num">{% if c.count %}{{ c.amount|money }} <span class="text-muted small">({{ c.count }})</span>{% else %}—{% endif %}</td>{% endfor %}<td class="num fw-bold">{{ g.amount|money }}</td></tr>{% endfor %}</tbody></table></div></div>{% endif %}
+{% endblock %}

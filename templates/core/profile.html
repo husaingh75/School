@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% load i18n %}
+{% block content %}
+<h4 class="mb-3">{% trans "My profile" %}</h4>
+{% if must_change %}<div class="alert alert-warning"><i class="bi bi-shield-exclamation"></i> {% trans "For security, please change your password before continuing." %}</div>{% endif %}
+<div class="row g-3">
+ <div class="col-lg-5"><div class="card h-100"><div class="card-header">{% trans "Account" %}</div><div class="card-body">
+  <div class="mb-3 text-muted">{% trans "Username" %}: <strong class="text-dark">{{ user.username }}</strong>
+   {% for g in user.groups.all %}<span class="badge text-bg-info">{{ g.name }}</span> {% endfor %}{% if user.is_superuser %}<span class="badge text-bg-dark">{% trans "Administrator" %}</span>{% endif %}</div>
+  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="info">
+   {% for f in iform %}<div class="mb-3"><label class="form-label">{{ f.label }}</label>{{ f }}{% for e in f.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>{% endfor %}
+   <button class="btn btn-primary"><i class="bi bi-check2"></i> {% trans "Save" %}</button></form></div></div></div>
+ <div class="col-lg-5"><div class="card h-100"><div class="card-header"><i class="bi bi-key"></i> {% trans "Change password" %}</div><div class="card-body">
+  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="password">
+   {% for f in pform %}<div class="mb-3"><label class="form-label">{{ f.label }}</label>{{ f }}{% for e in f.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>{% endfor %}
+   <button class="btn btn-warning"><i class="bi bi-key"></i> {% trans "Change password" %}</button></form></div></div></div>
+ <div class="col-lg-10"><div class="card"><div class="card-header"><i class="bi bi-palette"></i> {% trans "Colour theme" %} <span class="small text-muted">({% trans "menus and accent colour, for your account only" %})</span></div><div class="card-body">
+  <form method="post" id="themeform">{% csrf_token %}<input type="hidden" name="action" value="theme">
+   <div class="row g-2 mb-3">{% for k, label, bg, tx, ac in presets %}<div class="col-6 col-md-3"><label class="form-check border rounded p-2 ps-5 w-100 h-100">
+    <input class="form-check-input" type="radio" name="palette" value="{{ k }}" data-bg="{{ bg }}" data-tx="{{ tx }}" data-ac="{{ ac }}" {% if palette == k %}checked{% endif %}>
+    <span class="theme-swatch me-1"><span style="background:{{ bg }}"></span><span style="background:{{ tx }}"></span><span style="background:{{ ac }}"></span></span> {{ label }}</label></div>{% endfor %}
+    <div class="col-6 col-md-3"><label class="form-check border rounded p-2 ps-5 w-100 h-100"><input class="form-check-input" type="radio" name="palette" value="custom" {% if palette == 'custom' %}checked{% endif %}> <i class="bi bi-sliders"></i> {% trans "Custom colours" %}</label></div></div>
+   <div class="row g-3 mb-3" id="customcols">
+    <div class="col-md-3"><label class="form-label" for="side_bg">{% trans "Menu background" %}</label><input type="color" class="form-control form-control-color w-100" id="side_bg" name="side_bg" value="{{ cur.bg }}"></div>
+    <div class="col-md-3"><label class="form-label" for="side_text">{% trans "Menu text" %}</label><input type="color" class="form-control form-control-color w-100" id="side_text" name="side_text" value="{{ cur.tx }}"></div>
+    <div class="col-md-3"><label class="form-label" for="accent">{% trans "Accent colour" %}</label><input type="color" class="form-control form-control-color w-100" id="accent" name="accent" value="{{ cur.ac }}"></div></div>
+   <div class="form-text mb-2">{% trans "The change is previewed on the menu right away; press Save to keep it." %}</div>
+   <button class="btn btn-primary"><i class="bi bi-check2"></i> {% trans "Save" %}</button></form></div></div></div>
+</div>
+{% endblock %}
+{% block scripts %}<script>
+(function(){ const f=document.getElementById('themeform'); if(!f) return; const st=document.getElementById('theme-css'),
+  bg=f.side_bg, tx=f.side_text, ac=f.accent;
+  function apply(){ st.textContent=':root,[data-bs-theme=dark]{--side-bg:'+bg.value+';--side-text:'+tx.value+';--side-accent:'+ac.value+'}'; }
+  f.querySelectorAll('[name=palette]').forEach(r=>r.addEventListener('change',()=>{ if(r.dataset.bg){bg.value=r.dataset.bg;tx.value=r.dataset.tx;ac.value=r.dataset.ac;} apply(); }));
+  [bg,tx,ac].forEach(i=>i.addEventListener('input',()=>{ f.querySelector('[value=custom]').checked=true; apply(); }));
+})();
+</script>{% endblock %}

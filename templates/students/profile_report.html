@@ -1,0 +1,48 @@
+{% extends "base.html" %}{% load i18n ui %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3 no-print"><h4>{% trans "Student details" %}: {{ s.full_name }}</h4>
+ <div class="d-flex gap-1"><a class="btn btn-outline-secondary" href="{% url 'student_edit' s.pk %}"><i class="bi bi-pencil"></i> {% trans "Edit" %}</a>
+  <a class="btn btn-outline-secondary" href="{% url 'student_statement' s.pk %}"><i class="bi bi-file-text"></i> {% trans "Term statement" %}</a>
+  <button class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer"></i> {% trans "Print" %}</button></div></div>
+<h4 class="d-none d-print-block">{% trans "Student details" %}: {{ s.full_name }} ({{ s.code }})</h4>
+<div class="row g-3">
+ <div class="col-lg-6"><div class="card h-100"><div class="card-header"><i class="bi bi-person"></i> {% trans "Student" %}</div><table class="table table-sm mb-0"><tbody>
+  <tr><th class="w-50">{% trans "Student ID" %}</th><td>{{ s.code }}</td></tr>
+  <tr><th>{% trans "Full name" %}</th><td>{{ s.full_name }}</td></tr>
+  <tr><th>{% trans "Gender" %}</th><td>{{ s.get_gender_display|default:"—" }}</td></tr>
+  <tr><th>{% trans "Birth date" %}</th><td>{{ s.birth_date|default:"—" }}{% if age != "" %} ({{ age }}){% endif %}</td></tr>
+  <tr><th>{% trans "Grade level" %}</th><td>{{ s.grade }}</td></tr>
+  <tr><th>{% trans "Section" %}</th><td>{{ s.section }}</td></tr>
+  <tr><th>{% trans "Status" %}</th><td>{{ s.get_status_display }}</td></tr>
+  <tr><th>{% trans "Notes" %}</th><td>{{ s.notes|default:"—"|linebreaksbr }}</td></tr></tbody></table></div></div>
+ <div class="col-lg-6"><div class="card h-100"><div class="card-header"><i class="bi bi-people"></i> {% trans "Guardian" %}</div><table class="table table-sm mb-0"><tbody>
+  <tr><th class="w-50">{% trans "Guardian name" %}</th><td>{{ s.guardian_name|default:"—" }}</td></tr>
+  <tr><th>{% trans "Relation" %}</th><td>{{ s.guardian_relation|default:"—" }}</td></tr>
+  <tr><th>{% trans "Guardian phone" %}</th><td dir="ltr" class="text-start">{{ s.guardian_phone|default:"—" }}</td></tr>
+  <tr><th>{% trans "Alternative phone" %}</th><td dir="ltr" class="text-start">{{ s.guardian_phone2|default:"—" }}</td></tr>
+  <tr><th>{% trans "Email" %}</th><td>{{ s.guardian_email|default:"—" }}</td></tr>
+  <tr><th>{% trans "Address" %}</th><td>{{ s.address|default:"—" }}</td></tr></tbody></table></div></div>
+ <div class="col-lg-6"><div class="card h-100"><div class="card-header"><i class="bi bi-calendar-event"></i> {% trans "Dates and terms" %}</div><table class="table table-sm mb-0"><tbody>
+  <tr><th class="w-50">{% trans "Admission date" %}</th><td>{{ s.admission_date|default:"—" }}</td></tr>
+  <tr><th>{% trans "Enrollment start date" %}</th><td>{{ s.enrollment_date }}</td></tr>
+  <tr><th>{% trans "Academic year" %}</th><td>{{ year|default:"—" }}</td></tr>
+  <tr><th>{% trans "Terms attended" %}</th><td><strong>{{ terms_label }}</strong></td></tr>
+  <tr><th>{% trans "Record created" %}</th><td>{{ s.created_at|date:"Y-m-d" }}</td></tr>
+  {% if rolled_from %}<tr><th>{% trans "Rolled over from" %}</th><td>{{ rolled_from.ledger_label|default:rolled_from.code }}</td></tr>{% endif %}</tbody></table></div></div>
+ <div class="col-lg-6"><div class="card h-100"><div class="card-header"><i class="bi bi-bus-front"></i> {% trans "Bus" %}</div><table class="table table-sm mb-0"><tbody>
+  <tr><th class="w-50">{% trans "Bus subscription" %}</th><td>{% if s.bus_enabled %}{% trans "Yes" %}{% else %}{% trans "No" %}{% endif %}</td></tr>
+  {% if s.bus_enabled %}<tr><th>{% trans "Bus number" %}</th><td>{{ s.bus_number|default:"—" }}</td></tr>
+  <tr><th>{% trans "Bus start date" %}</th><td>{{ s.bus_start_date|default:"—" }}</td></tr>
+  <tr><th>{% trans "Bus fee" %}</th><td>{{ s.bus_gross|money }}</td></tr>
+  <tr><th>{% trans "Bus discount" %}</th><td>{{ s.bus_discount_due|money }}</td></tr>
+  <tr><th>{% trans "Net bus fee" %}</th><td><strong>{{ s.bus_due|money }}</strong></td></tr>{% endif %}</tbody></table></div></div>
+</div>
+<div class="card mt-3"><div class="card-header"><i class="bi bi-journals"></i> {% trans "Term ledgers" %}</div><div class="table-responsive"><table class="table table-sm align-middle mb-0">
+ <thead><tr><th>{% trans "Term" %}</th><th>{% trans "Status" %}</th><th class="num">{% trans "Base tuition fee" %}</th><th class="num">{% trans "Tuition discount" %}</th><th class="num">{% trans "Net tuition" %}</th><th class="num">{% trans "Bus fee" %}</th><th class="num">{% trans "Extra charges" %}</th><th class="num">{% trans "Expected" %}</th><th class="num">{% trans "Paid" %}</th><th class="num">{% trans "Remaining" %}</th></tr></thead>
+ <tbody>{% for r in ledger_rows %}<tr {% if r.current %}class="table-active"{% endif %}><td>{{ r.label }}{% if r.student.term_links.all %} <span class="badge text-bg-info">{% trans "Shared ledger" %}</span>{% endif %}</td><td>{{ r.student.get_status_display }}</td>
+  <td class="num">{{ r.student.base_tuition|money }}</td><td class="num">{{ r.tuition_discount|money }}</td><td class="num">{{ r.tuition|money }}</td><td class="num">{{ r.bus|money }}</td><td class="num">{{ r.extras|money }}</td><td class="num">{{ r.expected|money }}</td><td class="num">{{ r.paid|money }}</td>
+  <td class="num fw-semibold {% if r.balance > 0 %}text-danger{% endif %}">{{ r.balance|money }}</td></tr>{% endfor %}</tbody></table></div></div>
+{% if charges %}<div class="card mt-3"><div class="card-header"><i class="bi bi-bag-plus"></i> {% trans "Other fees" %}</div><div class="table-responsive"><table class="table table-sm mb-0">
+ <thead><tr><th>{% trans "Fee item" %}</th><th class="num">{% trans "Amount" %}</th><th>{% trans "Date" %}</th><th>{% trans "Description" %}</th></tr></thead>
+ <tbody>{% for c in charges %}<tr><td>{{ c.category }}</td><td class="num">{{ c.amount|money }}</td><td>{{ c.date }}</td><td>{{ c.description }}</td></tr>{% endfor %}</tbody></table></div></div>{% endif %}
+{% endblock %}
