@@ -38,6 +38,13 @@ msgstr "توجد خزينة بنفس الاسم."
 msgid "A fully settled advance is closed."
 msgstr "العهدة التي تمت تصفيتها بالكامل تُغلق."
 
+msgid "A payable invoice must be linked to a debtor or a party marked both."
+msgstr "يجب ربط فاتورة الدفع بدائن أو بجهة محددة كمدين ودائن."
+
+msgid ""
+"A receivable invoice must be linked to a creditor or a party marked both."
+msgstr "يجب ربط فاتورة التحصيل بمدين أو بجهة محددة كمدين ودائن."
+
 msgid "A rejected transfer cannot be edited."
 msgstr "لا يمكن تعديل تحويل مرفوض."
 
@@ -103,6 +110,39 @@ msgstr "اللون المميز"
 msgid "Account"
 msgstr "الحساب"
 
+msgid "Account affected"
+msgstr "الحساب المتأثر"
+
+msgid "Account code"
+msgstr "كود الحساب"
+
+msgid "Account deleted."
+msgstr "تم حذف الحساب."
+
+msgid "Account ledger"
+msgstr "دفتر الأستاذ"
+
+msgid "Account ledger / trial summary"
+msgstr "دفتر الأستاذ / ملخص المراجعة"
+
+msgid "Account ledger: export"
+msgstr "دفتر الأستاذ: تصدير"
+
+msgid "Account ledger: print"
+msgstr "دفتر الأستاذ: طباعة"
+
+msgid "Account saved."
+msgstr "تم حفظ الحساب."
+
+msgid "Account type"
+msgstr "نوع الحساب"
+
+msgid ""
+"Accounts referenced by transactions or settings cannot be deleted. "
+"Deactivate it instead."
+msgstr ""
+"لا يمكن حذف حساب مستخدم في الحركات أو الإعدادات. قم بتعطيله بدلاً من ذلك."
+
 msgid "Action"
 msgstr "الإجراء"
 
@@ -138,6 +178,12 @@ msgstr "أضف الفصل الدراسي الجديد من الإعدادات أ
 
 msgid "Address"
 msgstr "العنوان"
+
+msgid "Adjustment note deleted."
+msgstr "تم حذف إشعار التسوية."
+
+msgid "Adjustment note saved."
+msgstr "تم حفظ إشعار التسوية."
 
 msgid "Administration"
 msgstr "الإدارة"
@@ -199,6 +245,9 @@ msgstr "الكل"
 msgid "All buses"
 msgstr "كل الأتوبيسات"
 
+msgid "All cashbox balances"
+msgstr "أرصدة جميع الخزائن"
+
 msgid "All filtered results"
 msgstr "كل نتائج الفلتر"
 
@@ -222,6 +271,17 @@ msgstr "كل الفصول"
 
 msgid "Allocate the amount"
 msgstr "توزيع المبلغ"
+
+msgid ""
+"Allocate to open invoices (optional; the unallocated part stays on account)"
+msgstr ""
+"التوزيع على الفواتير المفتوحة (اختياري؛ يبقى الجزء غير الموزع تحت الحساب)"
+
+msgid "Allocated"
+msgstr "الموزع"
+
+msgid "Allocation for %(n)s exceeds its remaining balance."
+msgstr "المبلغ الموزع على %(n)s يتجاوز رصيدها المتبقي."
 
 msgid "Allocations (at least one amount)"
 msgstr "التوزيع (مبلغ واحد على الأقل)"
@@ -253,8 +313,18 @@ msgstr "المبلغ المستحق"
 msgid "Amount must be greater than zero."
 msgstr "يجب أن يكون المبلغ أكبر من صفر."
 
+msgid "Amount received"
+msgstr "المبلغ المستلم"
+
 msgid "Amounts cannot be negative."
 msgstr "لا يمكن أن تكون المبالغ سالبة."
+
+msgid "An account cannot be its own parent."
+msgstr "لا يمكن أن يكون الحساب رئيسياً لنفسه."
+
+msgid ""
+"An invoice with payments cannot be cancelled. Issue a credit note instead."
+msgstr "لا يمكن إلغاء فاتورة عليها مدفوعات. أصدر إشعاراً دائناً بدلاً من ذلك."
 
 msgid "Annual balance"
 msgstr "الرصيد السنوي"
@@ -292,8 +362,17 @@ msgstr "أعمار المتأخرات"
 msgid "Arrears report"
 msgstr "تقرير المتأخرات"
 
+msgid "Asset"
+msgstr "أصول"
+
 msgid "Assign a revenue item to existing expenses"
 msgstr "تعيين بند إيراد للمصروفات الحالية"
+
+msgid "Assigned cashbox balances"
+msgstr "أرصدة الخزائن المخصصة"
+
+msgid "Assigned cashbox balances only"
+msgstr "أرصدة الخزائن المخصصة فقط"
 
 msgid "Assigned collector"
 msgstr "المحصّل المسؤول"
@@ -331,8 +410,14 @@ msgstr "الرصيد"
 msgid "Balance at"
 msgstr "الرصيد في تاريخ"
 
+msgid "Balance at end of period"
+msgstr "الرصيد في نهاية الفترة"
+
 msgid "Balance details"
 msgstr "تفاصيل الأرصدة"
+
+msgid "Balance direction"
+msgstr "اتجاه الرصيد"
 
 msgid "Balances"
 msgstr "الأرصدة"
@@ -361,6 +446,9 @@ msgstr "أفضل يوم"
 msgid "Best month"
 msgstr "أفضل شهر"
 
+msgid "Bill to"
+msgstr "الفاتورة إلى"
+
 msgid "Birth date"
 msgstr "تاريخ الميلاد"
 
@@ -372,6 +460,9 @@ msgstr "الدفتر مكتمل"
 
 msgid "Book number"
 msgstr "رقم الدفتر"
+
+msgid "Both"
+msgstr "كلاهما"
 
 msgid "Both terms"
 msgstr "الفصلان"
@@ -474,6 +565,12 @@ msgstr "حسب القسم"
 
 msgid "Cancel"
 msgstr "إلغاء"
+
+msgid "Cancel invoice? Payments are not allowed to be voided."
+msgstr "إلغاء الفاتورة؟ لا يُسمح بإلغاء المدفوعات."
+
+msgid "Cancelled / void"
+msgstr "ملغاة"
 
 msgid "Cash"
 msgstr "نقدي"
@@ -580,6 +677,9 @@ msgstr "تمت إضافة الرسوم."
 msgid "Charges"
 msgstr "الرسوم"
 
+msgid "Chart of accounts"
+msgstr "دليل الحسابات"
+
 msgid "Check the section settings."
 msgstr "راجع إعدادات الأقسام."
 
@@ -603,6 +703,9 @@ msgstr "اختر قيمة."
 
 msgid "Choose an Excel file first."
 msgstr "اختر ملف إكسل أولاً."
+
+msgid "Choose an account matching the category type."
+msgstr "اختر حساباً يطابق نوع الفئة."
 
 msgid "Choose the field to change."
 msgstr "اختر الحقل المطلوب تعديله."
@@ -663,6 +766,9 @@ msgstr "الكود"
 msgid "Collected"
 msgstr "المحصّل"
 
+msgid "Collection"
+msgstr "تحصيل"
+
 msgid "Collection progress"
 msgstr "تقدّم التحصيل"
 
@@ -677,6 +783,12 @@ msgstr "نسبة التحصيل لكل مرحلة"
 
 msgid "Collection rate per section"
 msgstr "نسبة التحصيل لكل قسم"
+
+msgid "Collection receipt"
+msgstr "إيصال تحصيل"
+
+msgid "Collection receipt %(n)s saved."
+msgstr "تم حفظ إيصال التحصيل %(n)s."
 
 msgid "Collections"
 msgstr "التحصيلات"
@@ -767,6 +879,27 @@ msgstr ""
 "ينشئ نسخة متسقة من كامل قاعدة البيانات في ملف واحد. احتفظ بنسخ على فلاش أو "
 "تخزين سحابي."
 
+msgid "Credit"
+msgstr "دائن"
+
+msgid "Credit & debit notes"
+msgstr "إشعارات الخصم والإضافة"
+
+msgid "Credit and debit notes"
+msgstr "إشعارات الخصم والإضافة"
+
+msgid "Credit note"
+msgstr "إشعار دائن"
+
+msgid "Creditor (owes school)"
+msgstr "مدين (عليه للمدرسة)"
+
+msgid "Creditor collection"
+msgstr "تحصيل من مدين"
+
+msgid "Creditor collections"
+msgstr "تحصيلات المدينين"
+
 msgid "Currency code"
 msgstr "رمز العملة"
 
@@ -775,6 +908,9 @@ msgstr "رمز العملة المختصر"
 
 msgid "Current"
 msgstr "الحالي"
+
+msgid "Current balance"
+msgstr "الرصيد الحالي"
 
 msgid "Custodian (user)"
 msgstr "صاحب العهدة (مستخدم)"
@@ -836,6 +972,9 @@ msgstr "ملخص اليوم"
 msgid "Days"
 msgstr "الأيام"
 
+msgid "Days overdue"
+msgstr "أيام التأخير"
+
 msgid "Days since start"
 msgstr "أيام منذ البدء"
 
@@ -848,6 +987,24 @@ msgid ""
 msgstr ""
 "السيد/ة %(g)s، الرصيد المستحق على %(s)s (%(c)s) هو %(a)s %(cur)s. شكراً لكم."
 " %(school)s"
+
+msgid "Debit"
+msgstr "مدين"
+
+msgid "Debit note"
+msgstr "إشعار مدين"
+
+msgid "Debtor & creditor balances"
+msgstr "أرصدة المدينين والدائنين"
+
+msgid "Debtor (school owes)"
+msgstr "دائن (له على المدرسة)"
+
+msgid "Debtors & creditors"
+msgstr "المدينون والدائنون"
+
+msgid "Debtors and creditors"
+msgstr "المدينون والدائنون"
 
 msgid "Decided by"
 msgstr "تم القرار بواسطة"
@@ -888,11 +1045,29 @@ msgstr "احذف تصفياتها أولاً."
 msgid "Delete student"
 msgstr "حذف الطالب"
 
+msgid "Delete this account?"
+msgstr "حذف هذا الحساب؟"
+
+msgid "Delete this adjustment note?"
+msgstr "حذف إشعار التسوية هذا؟"
+
+msgid "Delete this attachment?"
+msgstr "حذف هذا المرفق؟"
+
 msgid "Delete this item?"
 msgstr "حذف هذا العنصر؟"
 
+msgid "Delete this party?"
+msgstr "حذف هذه الجهة؟"
+
 msgid "Delete this receivable?"
 msgstr "حذف هذه الدفعة؟"
+
+msgid "Delete this revenue receipt?"
+msgstr "حذف إيصال الإيراد هذا؟"
+
+msgid "Delete this revenue source?"
+msgstr "حذف مصدر الإيراد هذا؟"
 
 msgid "Delete this student permanently?"
 msgstr "حذف هذا الطالب نهائياً؟"
@@ -917,6 +1092,9 @@ msgstr "التفاصيل"
 msgid "Difference"
 msgstr "الفرق"
 
+msgid "Direction"
+msgstr "الاتجاه"
+
 msgid "Discount"
 msgstr "خصم"
 
@@ -940,6 +1118,9 @@ msgid ""
 "(same ID) are updated."
 msgstr ""
 "نزّل النموذج واملأه ثم ارفعه. الطلاب الموجودون (نفس الرقم) يتم تحديثهم."
+
+msgid "Due date"
+msgstr "تاريخ الاستحقاق"
 
 msgid ""
 "Each cashier has a till cashbox; set its opening balance in Settings → "
@@ -999,6 +1180,9 @@ msgstr "رقم الإيصال الأخير"
 msgid "Enrollment start date"
 msgstr "تاريخ بدء الالتحاق"
 
+msgid "Enter a valid amount for invoice %(n)s."
+msgstr "أدخل مبلغاً صحيحاً للفاتورة %(n)s."
+
 msgid "Enter an amount for at least one category."
 msgstr "أدخل مبلغاً لفئة واحدة على الأقل."
 
@@ -1021,6 +1205,9 @@ msgstr ""
 msgid "Entries on or before %(d)s are locked (Settings → Cash control)."
 msgstr "القيود في %(d)s أو قبله مقفلة (الإعدادات ← الرقابة النقدية)."
 
+msgid "Equity"
+msgstr "حقوق الملكية"
+
 msgid "Excel import & export"
 msgstr "استيراد وتصدير إكسل"
 
@@ -1042,6 +1229,9 @@ msgstr "الرصيد الدفتري المتوقع"
 msgid "Expense"
 msgstr "مصروف"
 
+msgid "Expense account"
+msgstr "حساب المصروف"
+
 msgid "Expense categories only. 0 = no budget."
 msgstr "لفئات المصروفات فقط. 0 = بدون موازنة."
 
@@ -1062,6 +1252,12 @@ msgstr "المصروفات"
 
 msgid "Expenses by category"
 msgstr "المصروفات حسب الفئة"
+
+msgid "Expenses can only be linked to payable invoices."
+msgstr "لا يمكن ربط المصروفات إلا بفواتير الدفع."
+
+msgid "Expenses can only settle their linked payable invoice."
+msgstr "لا يسدد المصروف إلا فاتورة الدفع المرتبط بها."
 
 msgid "Expenses list"
 msgstr "قائمة المصروفات"
@@ -1152,6 +1348,9 @@ msgstr "الإدارة المالية"
 
 msgid "Financial reports"
 msgstr "التقارير المالية"
+
+msgid "Financial results on dashboard"
+msgstr "النتائج المالية في لوحة التحكم"
 
 msgid "Financial setup"
 msgstr "الإعداد المالي"
@@ -1271,6 +1470,9 @@ msgstr "إخفاء الفصل الدراسي"
 msgid "I confirm copying the selected students (%(n)s) to the target term."
 msgstr "أؤكد نسخ الطلاب المحددين (%(n)s) إلى الفصل الدراسي الهدف."
 
+msgid "INVOICE"
+msgstr "فاتورة"
+
 msgid "IP address"
 msgstr "عنوان IP"
 
@@ -1320,6 +1522,9 @@ msgstr "الإيرادات والمصروفات — سنوي"
 msgid "Income & expenses — monthly"
 msgstr "الإيرادات والمصروفات — شهري"
 
+msgid "Income account"
+msgstr "حساب الإيراد"
+
 msgid "Income by category"
 msgstr "الإيرادات حسب الفئة"
 
@@ -1350,8 +1555,53 @@ msgstr "مبلغ مرتد غير صالح."
 msgid "Invalid username or password."
 msgstr "اسم المستخدم أو كلمة المرور غير صحيحة."
 
+msgid "Invoice"
+msgstr "فاتورة"
+
+msgid "Invoice %(n)s saved."
+msgstr "تم حفظ الفاتورة %(n)s."
+
 msgid "Invoice / receipt (PDF or image)"
 msgstr "الفاتورة / الإيصال (PDF أو صورة)"
+
+msgid "Invoice ageing"
+msgstr "أعمار الفواتير"
+
+msgid "Invoice ageing: export"
+msgstr "أعمار الفواتير: تصدير"
+
+msgid "Invoice ageing: print"
+msgstr "أعمار الفواتير: طباعة"
+
+msgid "Invoice allocation"
+msgstr "توزيع على الفواتير"
+
+msgid ""
+"Invoice allocations cannot exceed the collection amount. The remainder stays"
+" on account."
+msgstr ""
+"لا يمكن أن يتجاوز التوزيع على الفواتير مبلغ التحصيل. يبقى الباقي تحت الحساب."
+
+msgid "Invoice attachment (PDF or image)"
+msgstr "مرفق الفاتورة (PDF أو صورة)"
+
+msgid "Invoice attachment deleted."
+msgstr "تم حذف مرفق الفاتورة."
+
+msgid "Invoice cancelled."
+msgstr "تم إلغاء الفاتورة."
+
+msgid "Invoice date"
+msgstr "تاريخ الفاتورة"
+
+msgid "Invoice number"
+msgstr "رقم الفاتورة"
+
+msgid "Invoices"
+msgstr "الفواتير"
+
+msgid "Invoices with payments or a void status cannot be edited."
+msgstr "لا يمكن تعديل الفواتير الملغاة أو التي عليها مدفوعات."
 
 msgid "Issue an advance"
 msgstr "صرف عهدة"
@@ -1393,6 +1643,9 @@ msgstr "آخر المصروفات"
 msgid "Latest receivables"
 msgstr "آخر التحصيلات"
 
+msgid "Learning section"
+msgstr "القسم التعليمي"
+
 msgid "Learning sections"
 msgstr "الأقسام التعليمية"
 
@@ -1418,6 +1671,9 @@ msgstr "المتبقي دون تصفية"
 
 msgid "Legacy views (same money, grouped as before)"
 msgstr "العرض القديم (نفس المبالغ مجمّعة كما كانت)"
+
+msgid "Liability"
+msgstr "خصوم"
 
 msgid "Light menu"
 msgstr "قائمة فاتحة"
@@ -1482,6 +1738,9 @@ msgstr "نص القائمة"
 msgid "Message to the guardian"
 msgstr "رسالة لولي الأمر"
 
+msgid "Mini chart of accounts"
+msgstr "دليل حسابات مختصر"
+
 msgid "Money in"
 msgstr "المقبوضات"
 
@@ -1505,6 +1764,9 @@ msgstr "الملخص الشهري"
 
 msgid "Monthly summary report"
 msgstr "تقرير الملخص الشهري"
+
+msgid "Movement"
+msgstr "الحركة"
 
 msgid "Must change password at next sign-in"
 msgstr "يجب تغيير كلمة المرور عند الدخول التالي"
@@ -1581,8 +1843,14 @@ msgstr "لا"
 msgid "No account found. Add cashiers or bank/wallet methods in Settings."
 msgstr "لا يوجد حساب. أضف كاشير أو وسيلة دفع بنكية/محفظة من الإعدادات."
 
+msgid "No accounts found."
+msgstr "لا توجد حسابات."
+
 msgid "No advances issued yet."
 msgstr "لم تُصرف عُهد بعد."
+
+msgid "No assigned cashboxes."
+msgstr "لا توجد خزائن مخصصة."
 
 msgid "No bus"
 msgstr "بدون أتوبيس"
@@ -1595,6 +1863,9 @@ msgstr "لا توجد خزائن بعد. أضفها من الإعدادات ← 
 
 msgid "No cashiers defined yet. Add them in Settings → Cashiers."
 msgstr "لم يتم تعريف أمناء صندوق بعد. أضفهم من الإعدادات ← أمناء الصندوق."
+
+msgid "No collections recorded."
+msgstr "لا توجد تحصيلات مسجلة."
 
 msgid "No custom fonts yet."
 msgstr "لا توجد خطوط مضافة بعد."
@@ -1612,6 +1883,9 @@ msgstr "بدون فرق"
 msgid "No expenses recorded."
 msgstr "لا توجد مصروفات مسجلة."
 
+msgid "No invoices found."
+msgstr "لا توجد فواتير."
+
 msgid "No ledger in this academic year."
 msgstr "لا يوجد حساب في هذا العام الدراسي."
 
@@ -1627,6 +1901,9 @@ msgstr "لا توجد أرصدة مستحقة."
 msgid "No overdue bus balances."
 msgstr "لا توجد أرصدة أتوبيس متأخرة."
 
+msgid "No parties found."
+msgstr "لا توجد جهات."
+
 msgid "No receipt books registered yet."
 msgstr "لم يتم تسجيل دفاتر إيصالات بعد."
 
@@ -1635,6 +1912,12 @@ msgstr "لا توجد تحصيلات."
 
 msgid "No receivables in this period."
 msgstr "لا توجد تحصيلات في هذه الفترة."
+
+msgid "No revenue entries."
+msgstr "لا توجد قيود إيرادات."
+
+msgid "No revenue sources found."
+msgstr "لا توجد مصادر إيرادات."
 
 msgid "No rollovers yet."
 msgstr "لم يتم أي ترحيل بعد."
@@ -1757,11 +2040,47 @@ msgstr "العمليات"
 msgid "Optional. Empty = shared by all sections."
 msgstr "اختياري. فارغ = مشتركة لكل الأقسام."
 
+msgid "Optional. The expense amount will be applied to this debtor invoice."
+msgstr "اختياري. سيُخصم مبلغ المصروف من فاتورة الدائن هذه."
+
 msgid "Order"
 msgstr "الترتيب"
 
 msgid "Other fees"
 msgstr "رسوم أخرى"
+
+msgid "Other receipts"
+msgstr "مقبوضات أخرى"
+
+msgid "Other receipts total"
+msgstr "إجمالي المقبوضات الأخرى"
+
+msgid "Other revenue"
+msgstr "إيراد آخر"
+
+msgid "Other revenue & party collections"
+msgstr "الإيرادات الأخرى وتحصيلات الجهات"
+
+msgid "Other revenue entries"
+msgstr "قيود الإيرادات الأخرى"
+
+msgid "Other revenue receipts"
+msgstr "إيصالات الإيرادات الأخرى"
+
+msgid "Other revenue report: export"
+msgstr "تقرير الإيرادات الأخرى: تصدير"
+
+msgid "Other revenue report: print"
+msgstr "تقرير الإيرادات الأخرى: طباعة"
+
+msgid "Other revenue sources"
+msgstr "مصادر الإيرادات الأخرى"
+
+msgid "Other revenues"
+msgstr "إيرادات أخرى"
+
+msgid "Other revenues by source"
+msgstr "الإيرادات الأخرى حسب المصدر"
 
 msgid "Outgoing"
 msgstr "الصادر"
@@ -1790,11 +2109,79 @@ msgstr "المدفوع"
 msgid "Paid from cashbox"
 msgstr "صُرف من خزينة"
 
+msgid "Parent and child accounts must have the same account type."
+msgstr "يجب أن يكون الحساب الرئيسي والفرعي من نفس النوع."
+
+msgid "Parent group"
+msgstr "المجموعة الرئيسية"
+
+msgid "Partially paid"
+msgstr "مسددة جزئياً"
+
+msgid ""
+"Parties with invoices or payments cannot be deleted. Deactivate the party "
+"instead."
+msgstr "لا يمكن حذف جهة لها فواتير أو مدفوعات. قم بتعطيلها بدلاً من ذلك."
+
+msgid "Party"
+msgstr "الجهة"
+
+msgid "Party / source"
+msgstr "الجهة / المصدر"
+
+msgid "Party balances"
+msgstr "أرصدة الجهات"
+
+msgid "Party balances report: export"
+msgstr "تقرير أرصدة الجهات: تصدير"
+
+msgid "Party balances report: print"
+msgstr "تقرير أرصدة الجهات: طباعة"
+
+msgid "Party collections"
+msgstr "تحصيلات الجهات"
+
+msgid "Party deleted."
+msgstr "تم حذف الجهة."
+
+msgid "Party invoice"
+msgstr "فاتورة جهة"
+
+msgid "Party invoices"
+msgstr "فواتير الجهات"
+
+msgid "Party saved."
+msgstr "تم حفظ الجهة."
+
+msgid "Party statement"
+msgstr "كشف حساب جهة"
+
+msgid "Party statement: export"
+msgstr "كشف حساب جهة: تصدير"
+
+msgid "Party statement: print"
+msgstr "كشف حساب جهة: طباعة"
+
+msgid "Party statements"
+msgstr "كشوف حساب الجهات"
+
+msgid "Party type"
+msgstr "نوع الجهة"
+
 msgid "Password"
 msgstr "كلمة المرور"
 
 msgid "Password changed for %(u)s."
 msgstr "تم تغيير كلمة مرور %(u)s."
+
+msgid "Payable (school owes party)"
+msgstr "مستحق الدفع (على المدرسة للجهة)"
+
+msgid "Payable invoice"
+msgstr "فاتورة دفع"
+
+msgid "Payable invoices"
+msgstr "فواتير الدفع"
 
 msgid "Payment"
 msgstr "دفعة"
@@ -1830,6 +2217,12 @@ msgid ""
 "Please settle the amount at the school's finance office. Thank you for your "
 "cooperation."
 msgstr "يرجى سداد المبلغ لدى الإدارة المالية بالمدرسة. شكراً لتعاونكم."
+
+msgid ""
+"Positive means the party owes the school; negative means the school owes the"
+" party."
+msgstr ""
+"الموجب يعني أن الجهة مدينة للمدرسة، والسالب يعني أن المدرسة مدينة للجهة."
 
 msgid "Post cash-count differences to the cashbox"
 msgstr "ترحيل فروق الجرد إلى الخزينة"
@@ -1877,6 +2270,9 @@ msgstr "الغرض"
 msgid "Range"
 msgstr "النطاق"
 
+msgid "Reason"
+msgstr "السبب"
+
 msgid "Reason for reopening"
 msgstr "سبب إعادة الفتح"
 
@@ -1898,6 +2294,9 @@ msgstr "تذييل الإيصال"
 msgid "Receipt no."
 msgstr "رقم الإيصال"
 
+msgid "Receipt number"
+msgstr "رقم الإيصال"
+
 msgid "Receipt number is outside this book's range."
 msgstr "رقم الإيصال خارج نطاق هذا الدفتر."
 
@@ -1907,11 +2306,17 @@ msgstr "نموذج سند القبض (التحصيل)"
 msgid "Receipts"
 msgstr "الإيصالات"
 
+msgid "Receivable (party owes school)"
+msgstr "مستحق التحصيل (على الجهة للمدرسة)"
+
 msgid "Receivable deleted. The receipt number is free again."
 msgstr "تم حذف التحصيل. رقم الإيصال أصبح متاحاً مجدداً."
 
 msgid "Receivable details"
 msgstr "بيانات التحصيل"
+
+msgid "Receivable invoices"
+msgstr "فواتير التحصيل"
 
 msgid "Receivable saved."
 msgstr "تم حفظ التحصيل."
@@ -1929,6 +2334,9 @@ msgstr "قائمة التحصيل"
 
 msgid "Receivables template"
 msgstr "نموذج التحصيل"
+
+msgid "Received from"
+msgstr "استلمنا من"
 
 msgid "Recent cashier transfers"
 msgstr "آخر التحويلات بين الصناديق"
@@ -1956,6 +2364,9 @@ msgstr "المرجع"
 
 msgid "Reference (bank/card)"
 msgstr "المرجع (بنك/بطاقة)"
+
+msgid "Reference / receipt number"
+msgstr "المرجع / رقم الإيصال"
 
 msgid "Refresh"
 msgstr "تحديث"
@@ -2056,6 +2467,9 @@ msgstr "إعادة المحاولة"
 msgid "Returned"
 msgstr "المرتد"
 
+msgid "Revenue"
+msgstr "الإيرادات"
+
 msgid "Revenue by fee category"
 msgstr "الإيرادات حسب فئة الرسوم"
 
@@ -2070,6 +2484,29 @@ msgstr "بنود الإيراد"
 
 msgid "Revenue links"
 msgstr "ربط المصروفات بالإيرادات"
+
+msgid "Revenue receipt deleted."
+msgstr "تم حذف إيصال الإيراد."
+
+msgid "Revenue receipt saved."
+msgstr "تم حفظ إيصال الإيراد."
+
+msgid "Revenue source"
+msgstr "مصدر الإيراد"
+
+msgid "Revenue source deleted."
+msgstr "تم حذف مصدر الإيراد."
+
+msgid "Revenue source saved."
+msgstr "تم حفظ مصدر الإيراد."
+
+msgid "Revenue sources"
+msgstr "مصادر الإيرادات"
+
+msgid ""
+"Revenue sources with recorded receipts cannot be deleted. Deactivate the "
+"source instead."
+msgstr "لا يمكن حذف مصدر له إيصالات مسجلة. قم بتعطيله بدلاً من ذلك."
 
 msgid "Revenue vs expenses"
 msgstr "الإيرادات مقابل المصروفات"
@@ -2174,11 +2611,23 @@ msgstr "الأقسام"
 msgid "Sees every section, now and in the future."
 msgstr "يرى كل الأقسام الحالية والمستقبلية."
 
+msgid "Select a cashbox for cash receipts."
+msgstr "اختر خزينة للمقبوضات النقدية."
+
 msgid "Select all"
 msgstr "تحديد الكل"
 
 msgid "Select all on this page"
 msgstr "تحديد كل الصفحة"
+
+msgid "Select an account matching the invoice direction."
+msgstr "اختر حساباً يطابق اتجاه الفاتورة."
+
+msgid "Select an account matching the note direction."
+msgstr "اختر حساباً يطابق اتجاه الإشعار."
+
+msgid "Select an invoice belonging to this party."
+msgstr "اختر فاتورة تخص هذه الجهة."
 
 msgid "Select at least one student."
 msgstr "اختر طالباً واحداً على الأقل."
@@ -2188,6 +2637,9 @@ msgstr "اختر الخزينة النقدية التي دفعت المبلغ."
 
 msgid "Select the cashier who paid in cash."
 msgstr "اختر أمين الصندوق الذي دفع نقداً."
+
+msgid "Select whether this note affects a receivable or a payable balance."
+msgstr "حدد هل يؤثر الإشعار على رصيد مستحق التحصيل أم مستحق الدفع."
 
 msgid "Set each account's starting balance in Settings → Payment methods."
 msgstr "حدد الرصيد الافتتاحي لكل حساب من الإعدادات ← طرق الدفع."
@@ -2258,6 +2710,9 @@ msgstr "الطلاب الذين تم تخطيهم"
 msgid "Sort by"
 msgstr "ترتيب حسب"
 
+msgid "Source"
+msgstr "المصدر"
+
 msgid "Spent"
 msgstr "المصروف"
 
@@ -2285,6 +2740,9 @@ msgstr "كشف حساب"
 msgid "Statement of account"
 msgstr "كشف حساب"
 
+msgid "Statement: %(party)s"
+msgstr "كشف حساب: %(party)s"
+
 msgid "Statements"
 msgstr "كشوف الحساب"
 
@@ -2306,6 +2764,9 @@ msgstr "كشف حساب الطالب"
 msgid "Student details"
 msgstr "بيانات الطالب"
 
+msgid "Student fees"
+msgstr "رسوم الطلاب"
+
 msgid "Student form"
 msgstr "نموذج الطالب"
 
@@ -2317,6 +2778,9 @@ msgstr "الطالب غير موجود. اختره من القائمة."
 
 msgid "Student other fees"
 msgstr "رسوم الطالب الأخرى"
+
+msgid "Student receipts"
+msgstr "مقبوضات الطلاب"
 
 msgid "Student saved with number %(code)s. You can now add other fees below."
 msgstr "تم حفظ الطالب برقم %(code)s. يمكنك الآن إضافة الرسوم الأخرى بالأسفل."
@@ -2352,6 +2816,9 @@ msgstr "الملخص"
 msgid "Summary by ledger"
 msgstr "ملخص حسب الحساب"
 
+msgid "Supplier payments"
+msgstr "مدفوعات الموردين"
+
 msgid "Suspended"
 msgstr "موقوف"
 
@@ -2369,6 +2836,12 @@ msgstr "إعدادات النظام"
 
 msgid "System typography"
 msgstr "خطوط النظام"
+
+msgid "Tax / ID"
+msgstr "الرقم الضريبي / التعريفي"
+
+msgid "Tax / ID number"
+msgstr "الرقم الضريبي / رقم الهوية"
 
 msgid "Teal"
 msgstr "أزرق مخضر"
@@ -2420,17 +2893,32 @@ msgstr ""
 msgid "The bus discount cannot exceed the bus fee."
 msgstr "لا يمكن أن يزيد خصم الأتوبيس عن رسوم الأتوبيس."
 
+msgid "The cashbox is linked to a different payment method."
+msgstr "الخزينة مرتبطة بطريقة دفع أخرى."
+
 msgid "The change is previewed on the menu right away; press Save to keep it."
 msgstr "يظهر التغيير على القائمة فوراً للمعاينة، اضغط حفظ لتثبيته."
 
+msgid "The collection party must match the invoice party."
+msgstr "يجب أن تطابق جهة التحصيل جهة الفاتورة."
+
 msgid "The default section must be one of the user's sections."
 msgstr "يجب أن يكون القسم الافتراضي من أقسام المستخدم."
+
+msgid "The direction is determined by the linked invoice."
+msgstr "يتحدد الاتجاه حسب الفاتورة المرتبطة."
+
+msgid "The expense exceeds the invoice's remaining balance (%(amount)s)."
+msgstr "المصروف يتجاوز الرصيد المتبقي للفاتورة (%(amount)s)."
 
 msgid "The file is larger than 5 MB."
 msgstr "حجم الملف أكبر من 5 ميجابايت."
 
 msgid "The image is larger than 512 KB."
 msgstr "حجم الصورة أكبر من 512 كيلوبايت."
+
+msgid "The note party must match the invoice party."
+msgstr "يجب أن تطابق جهة الإشعار جهة الفاتورة."
 
 msgid "The receiving cashbox %(b)s has already spent this money."
 msgstr "الخزينة المستلمة %(b)s صرفت هذا المبلغ بالفعل."
@@ -2580,6 +3068,9 @@ msgstr "الطلاب الأعلى رصيداً مستحقاً"
 msgid "Total"
 msgstr "الإجمالي"
 
+msgid "Total amount"
+msgstr "المبلغ الإجمالي"
+
 msgid "Total bus fees"
 msgstr "إجمالي رسوم الأتوبيس"
 
@@ -2620,6 +3111,9 @@ msgstr "إجمالي المستلم"
 
 msgid "Total remaining balances"
 msgstr "إجمالي الأرصدة المتبقية"
+
+msgid "Total revenues"
+msgstr "إجمالي الإيرادات"
 
 msgid "Total students"
 msgstr "إجمالي الطلاب"
@@ -2704,6 +3198,9 @@ msgstr ""
 
 msgid "Undone"
 msgstr "تم التراجع"
+
+msgid "Unpaid"
+msgstr "غير مسددة"
 
 msgid ""
 "Up to 5 MB. The font is saved inside the database, so backups include it. "
