@@ -378,7 +378,7 @@ class Account(models.Model):
 
     def clean(self):
         super().clean()
-        if self.parent_id == self.pk:
+        if self.pk and self.parent_id == self.pk:
             raise ValidationError({"parent": _("An account cannot be its own parent.")})
         if self.parent_id and self.parent.account_type != self.account_type:
             raise ValidationError({"parent": _("Parent and child accounts must have the same account type.")})
