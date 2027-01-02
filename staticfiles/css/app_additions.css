@@ -1,0 +1,10 @@
+/* New topbar pills & user chip */
+.period-pill{padding:.3rem .7rem;border-radius:999px;background:var(--hover);border:1px solid var(--line);font-size:.82rem;color:var(--strong)}
+.user-chip{padding:.28rem .65rem;border-radius:999px;background:var(--hover);border:1px solid var(--line);color:var(--strong);font-size:.84rem;font-weight:600;transition:border-color .15s}
+.user-chip:hover{border-color:var(--brand);color:var(--brand)}
+body.sidebar-collapsed .sidebar .nav-link span,body.sidebar-collapsed .sidebar .brand span{display:none}
+.dash-head .btn-group .btn{border-radius:0}
+.dash-head .btn-group .btn:first-child{border-start-start-radius:9px;border-end-start-radius:9px}
+.dash-head .btn-group .btn:last-child{border-start-end-radius:9px;border-end-end-radius:9px}
+.dw .kpi{border:1px solid var(--line2);box-shadow:none}
+.dw .kpi:hover{border-color:color-mix(in srgb,var(--c,var(--brand)) 35%,var(--line));box-shadow:0 6px 16px rgba(16,24,40,.06)}
