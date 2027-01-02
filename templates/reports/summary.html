@@ -11,7 +11,7 @@
 <div class="row g-3 mb-3">
  <div class="col-sm-6 col-xl-3"><div class="kpi" style="--c:#12b76a"><div class="label">{% trans "Other revenues" %}</div><div class="value">{{ data.other_total|money }} <small class="fs-6">{{ school.currency_symbol }}</small></div></div></div>
  <div class="col-md-6 col-xl-9"><div class="kpi"><div class="label mb-1">{% trans "Other revenue sources" %}</div>
-  {% for r in data.other_by_source %}<div class="d-flex justify-content-between small"><span>{{ r.source__name_en|default:r.source__name }}</span><strong>{{ r.t|money }}</strong></div>{% empty %}<div class="text-muted small">—</div>{% endfor %}</div></div>
+  {% for r in data.other_by_source %}<div class="d-flex justify-content-between small"><span>{% if LANGUAGE_CODE == "en" %}{{ r.source__name_en|default:r.source__name }}{% else %}{{ r.source__name }}{% endif %}</span><strong>{{ r.t|money }}</strong></div>{% empty %}<div class="text-muted small">—</div>{% endfor %}</div></div>
 </div>
 {% if data.series %}<div class="card mb-3"><div class="card-header">{% trans "Breakdown" %}</div><div class="table-responsive"><table class="table table-sm mb-0">
  <thead><tr><th>{% trans "Period" %}</th><th class="num">{% trans "Receipts" %}</th><th class="num">{% trans "Amount" %}</th></tr></thead><tbody>

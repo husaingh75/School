@@ -50,7 +50,8 @@ def summary_report(request, kind):
                                  [[d1, d2, _sec_label(F) or _("All"), data["count"], data["total"], data["other_total"]]]),
                   (_("By category"), [_("Category"), _("Amount")], [[str(c), a] for c, a in data["by_cat"]]),
                   (_("Other revenue sources"), [_("Source"), _("Amount")],
-                   [[r["source__name_en"] or r["source__name"], r["t"]] for r in data["other_by_source"]]),
+                         [[(r["source__name_en"] if request.LANGUAGE_CODE.startswith("en") else r["source__name"])
+                           or r["source__name"], r["t"]] for r in data["other_by_source"]]),
                   (_("By payment method"), [_("Payment method"), _("Amount")], [[str(m), a] for m, a in data["by_method"]])]
         if data["series"]:
             sheets.append((_("Breakdown"), [_("Period"), _("Receipts"), _("Amount")],

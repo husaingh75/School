@@ -4,6 +4,7 @@
  <div class="d-flex flex-wrap gap-1"><form method="get" class="d-flex gap-1"><select name="year" class="form-select year-select" onchange="this.form.submit()" aria-label="{% trans 'Academic year' %}">{% for y in years %}<option value="{{ y.pk }}" {% if year and y.pk == year.pk %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></form>
  <button class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer"></i> {% trans "Print" %}</button>
  <a class="btn btn-outline-success" href="?year={{ year.pk }}&export=xlsx"><i class="bi bi-file-earmark-excel"></i> Excel</a>
+ {% if whatsapp_phone %}<a class="btn btn-success" target="_blank" rel="noopener" href="https://wa.me/{{ whatsapp_phone }}?text={{ message|urlencode }}"><i class="bi bi-whatsapp"></i> WhatsApp</a>{% endif %}
  <a class="btn btn-outline-secondary" href="{% url 'student_statement' s.pk %}"><i class="bi bi-file-text"></i> {% trans "Term statement" %}</a></div></div>
 <div class="card mb-3"><div class="card-body d-flex flex-wrap justify-content-between gap-3">
  <div><div class="fs-5 fw-bold">{{ s.full_name }}</div><div class="text-muted">{{ s.code }} · {{ s.grade }}{% if not ux.hide_section %} · {{ s.section }}{% endif %} · {% trans "Academic year" %} {{ year }}</div><div class="small">{{ s.guardian_name }}{% if s.guardian_phone %} · {{ s.guardian_phone }}{% endif %}</div></div>

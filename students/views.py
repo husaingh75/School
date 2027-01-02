@@ -204,6 +204,11 @@ def reminder_text(s, balance, school):
         "school": school.school_name}
 
 
+def whatsapp_number(phone):
+    """Format the guardian's stored phone for wa.me URLs (digits only)."""
+    return "".join(str(int(char)) for char in (phone or "") if char.isdecimal())
+
+
 @login_required
 @permission_required("students.view_student", raise_exception=True)
 def student_statement(request, pk):
@@ -222,6 +227,7 @@ def student_statement(request, pk):
     return render(request, "students/statement.html", {"ledgers": s.ledgers(),
         "s": s, "rows": rows, "tot": tot, "charge_form": ChargeForm(), "charges": s.charges.select_related("category"),
         "letter": request.GET.get("letter") == "1", "message": reminder_text(s, tot["balance"], SchoolSettings.load()),
+        "whatsapp_phone": whatsapp_number(s.guardian_phone),
         "siblings": sib_rows, "family_balance": tot["balance"] + sum((r["balance"] for r in sib_rows), Decimal("0"))})
 
 
@@ -247,8 +253,12 @@ def student_annual(request, pk):
         t = data["tot"]
         body.append(["", "", _("Annual total"), "", t.get("charge"), t.get("discount"), t.get("payment"), t.get("balance")])
         return tables_response(f"annual_statement_{s.code}.xlsx", [(f"{s.code} {y}", head, body)])
-    return render(request, "students/annual_statement.html", {"s": s, "year": y, "years": years, "data": data,
-                                                              "school": SchoolSettings.load()})
+    school = SchoolSettings.load()
+    return render(request, "students/annual_statement.html", {
+        "s": s, "year": y, "years": years, "data": data, "school": school,
+        "message": reminder_text(s, data["tot"].get("balance", Decimal("0")), school),
+        "whatsapp_phone": whatsapp_number(s.guardian_phone),
+    })
 
 
 @login_required

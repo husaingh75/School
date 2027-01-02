@@ -385,7 +385,7 @@ class Account(models.Model):
 
     def __str__(self):
         from django.utils.translation import get_language
-        name = self.name_en if get_language() == "en" and self.name_en else self.name
+        name = self.name_en if get_language().startswith("en") and self.name_en else self.name
         return f"{self.code} - {name}"
 
 
@@ -403,7 +403,7 @@ class RevenueSource(models.Model):
 
     def __str__(self):
         from django.utils.translation import get_language
-        return self.name_en if get_language() == "en" and self.name_en else self.name
+        return self.name_en if get_language().startswith("en") and self.name_en else self.name
 
 
 class RevenueEntry(models.Model):
@@ -459,7 +459,7 @@ class Party(models.Model):
 
     def __str__(self):
         from django.utils.translation import get_language
-        return self.name_en if get_language() == "en" and self.name_en else self.name
+        return self.name_en if get_language().startswith("en") and self.name_en else self.name
 
     @property
     def balance(self):

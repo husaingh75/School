@@ -2,6 +2,7 @@ from decimal import Decimal
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
+from django.utils.translation import override
 
 from finance import services
 from finance.models import (Account, Invoice, InvoiceNote, InvoiceSettlement, Party, PartyPayment,
@@ -12,7 +13,11 @@ from .base import D, TODAY, World, perms
 
 class AccountingTests(World):
     def test_other_revenue_updates_cashbox_day_sheet_and_income_statement(self):
-        source = RevenueSource.objects.create(name="Canteen", name_en="Canteen")
+        source = RevenueSource.objects.create(name="مقصف", name_en="Canteen")
+        with override("ar"):
+            self.assertEqual(str(source), "مقصف")
+        with override("en"):
+            self.assertEqual(str(source), "Canteen")
         before = services.cashbox_balance(self.bank_box)
         entry = RevenueEntry.objects.create(date=TODAY, source=source, method=self.bank, cashbox=self.bank_box,
                                             amount=D("125.50"), created_by=self.admin)
@@ -29,6 +34,14 @@ class AccountingTests(World):
         self.assertEqual(daily["other_total"], D("125.50"))
         self.assertEqual(daily["other_by_source"][0]["source_id"], source.pk)
         self.client.force_login(self.admin)
+        self.client.cookies["django_language"] = "ar"
+        response = self.client.get(reverse("summary_report", args=["daily"]), {"date": TODAY.isoformat()})
+        self.assertContains(response, "مقصف")
+        self.assertNotContains(response, "Canteen")
+        self.client.cookies["django_language"] = "en"
+        response = self.client.get(reverse("summary_report", args=["daily"]), {"date": TODAY.isoformat()})
+        self.assertContains(response, "Canteen")
+        self.assertNotContains(response, "مقصف")
         response = self.client.post(f"{reverse('revenue_entries')}?edit={entry.pk}", {
             "date": TODAY.isoformat(), "source": source.pk, "method": self.bank.pk, "cashbox": self.bank_box.pk,
             "amount": "200.00", "reference": "revised", "notes": "",
@@ -172,3 +185,14 @@ class AccountingTests(World):
         })
         self.assertEqual(response.status_code, 200)
         self.assertEqual(Invoice.objects.filter(party=party).count(), 1)
+
+    def test_statement_whatsapp_links_use_guardian_phone(self):
+        self.s1.guardian_phone = "+20 (10) 1234-5678"
+        self.s1.guardian_name = "Guardian"
+        self.s1.save(update_fields=["guardian_phone", "guardian_name"])
+        self.client.force_login(self.admin)
+        for name, args in (("student_statement", [self.s1.pk]), ("student_annual", [self.s1.pk])):
+            with self.subTest(statement=name):
+                response = self.client.get(reverse(name, args=args))
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, "https://wa.me/201012345678?text=")

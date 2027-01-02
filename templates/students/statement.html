@@ -27,7 +27,7 @@
  <div class="col-lg-6"><div class="card h-100"><div class="card-header"><i class="bi bi-whatsapp text-success"></i> {% trans "Message to the guardian" %}</div><div class="card-body">
   <textarea id="msgtext" class="form-control mb-2" rows="3" readonly>{{ message }}</textarea>
   <button type="button" class="btn btn-sm btn-outline-success" data-copy="#msgtext" data-done="{% trans 'Copied' %}"><i class="bi bi-clipboard"></i> {% trans "Copy" %}</button>
-  {% if s.guardian_phone %}<a class="btn btn-sm btn-success" target="_blank" rel="noopener" href="https://wa.me/?text={{ message|urlencode }}"><i class="bi bi-whatsapp"></i> WhatsApp</a>{% endif %}</div></div></div>
+  {% if whatsapp_phone %}<a class="btn btn-sm btn-success" target="_blank" rel="noopener" href="https://wa.me/{{ whatsapp_phone }}?text={{ message|urlencode }}"><i class="bi bi-whatsapp"></i> WhatsApp</a>{% endif %}</div></div></div>
  {% if siblings %}<div class="col-lg-6"><div class="card h-100"><div class="card-header"><i class="bi bi-people"></i> {% trans "Siblings (same guardian phone)" %}</div>
   <table class="table table-sm mb-0"><tbody>{% for r in siblings %}<tr><td><a href="{% url 'student_statement' r.student.pk %}">{{ r.student.full_name }}</a> <small class="text-muted">{{ r.student.grade }}</small></td><td class="num">{{ r.balance|money }}</td></tr>{% endfor %}
   <tr class="fw-bold"><td>{% trans "Family balance" %}</td><td class="num">{{ family_balance|money }}</td></tr></tbody></table></div></div>{% endif %}
