@@ -1,0 +1,6 @@
+Django>=5.2
+openpyxl>=3.1
+polib>=1.2        # compiles .po -> .mo without GNU gettext
+gunicorn>=22      # production (Linux); use waitress on Windows
+whitenoise>=6.7   # serves static files without nginx
+# psycopg[binary]>=3.2   # uncomment only when moving to PostgreSQL

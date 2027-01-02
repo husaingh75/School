@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% load i18n ui %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3 no-print"><h4>{% if kind == 'daily' %}{% trans "Daily summary report" %}{% elif kind == 'monthly' %}{% trans "Monthly summary report" %}{% else %}{% trans "Annual summary report" %}{% endif %}</h4>
+ <div><button class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer"></i> {% trans "Print" %}</button>
+ <a class="btn btn-outline-success" href="?{{ request.GET.urlencode }}{% if request.GET %}&{% endif %}export=xlsx"><i class="bi bi-file-earmark-excel"></i> Excel</a></div></div>
+<form class="row g-2 mb-3 no-print align-items-end" method="get">
+ {% with with_q=1 with_revenue=1 with_method=1 %}{% include "reports/_filters.html" %}{% endwith %}
+ <div class="col-auto"><button class="btn btn-outline-primary"><i class="bi bi-funnel"></i> {% trans "Apply" %}</button></div></form>
+{% include "reports/_print_filters.html" %}
+{% include "reports/_kpis.html" %}
+{% if data.series %}<div class="card mb-3"><div class="card-header">{% trans "Breakdown" %}</div><div class="table-responsive"><table class="table table-sm mb-0">
+ <thead><tr><th>{% trans "Period" %}</th><th class="num">{% trans "Receipts" %}</th><th class="num">{% trans "Amount" %}</th></tr></thead><tbody>
+ {% for v,t,n in data.series %}<tr><td>{% if kind == 'yearly' %}{{ v|date:"Y-m" }}{% else %}{{ v }}{% endif %}</td><td class="num">{{ n }}</td><td class="num">{{ t|money }}</td></tr>{% endfor %}</tbody></table></div></div>{% endif %}
+{% if show_list %}<div class="card"><div class="card-header">{% trans "Receipts" %}</div><div class="table-responsive"><table class="table table-sm table-hover mb-0">
+ <thead><tr><th>{% trans "Date" %}</th><th>{% trans "Receipt" %}</th><th>{% trans "Student" %}</th>{% if not ux.hide_section %}<th>{% trans "Section" %}</th>{% endif %}<th>{% trans "Grade level" %}</th><th>{% trans "Payment method" %}</th><th class="num">{% trans "Amount" %}</th></tr></thead><tbody>
+ {% for x in data.payments %}<tr><td>{{ x.date|date }}</td><td><a href="{% url 'payment_detail' x.pk %}">{{ x.receipt_book.book_number }}/{{ x.receipt_no }}</a></td><td>{{ x.student.full_name }} <small class="text-muted">{{ x.student.code }}</small></td>{% if not ux.hide_section %}<td class="small">{{ x.student.section }}</td>{% endif %}<td>{{ x.student.grade }}</td><td>{{ x.method }}</td><td class="num">{{ x.sel_total|money }}</td></tr>
+ {% empty %}<tr><td colspan="7" class="text-center text-muted py-3">{% trans "No receivables in this period." %}</td></tr>{% endfor %}</tbody>
+ <tfoot><tr class="table-light fw-bold"><td colspan="{% if ux.hide_section %}5{% else %}6{% endif %}">{% trans "Total" %} ({{ data.count }})</td><td class="num">{{ data.total|money }}</td></tr></tfoot></table></div></div>{% endif %}
+{% endblock %}

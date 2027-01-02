@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% load i18n ui %}
+{% block content %}
+<h4 class="mb-3"><i class="bi bi-ui-checks"></i> {% trans "Bulk update — preview" %}</h4>
+<div class="card mb-3"><div class="card-body">
+ {% if field == 'add_charge' %}
+  <p class="mb-1">{% trans "Add a fee to each student" %}: <strong>{{ cat }}</strong> — <strong>{{ amount|money }}</strong> · {{ date }}</p>
+  <p class="fs-5 mb-0">{% trans "Students affected" %}: <strong>{{ count }}</strong></p>
+ {% else %}
+  <p class="mb-1">{% trans "Field to change" %}: <strong>{{ label }}</strong> → <strong>{{ shown }}</strong></p>
+  <p class="fs-5 mb-0">{% trans "Students affected" %}: <strong>{{ count }}</strong> <span class="text-muted small">/ {{ selected }} {% trans "selected" %}{% if unchanged %} · {{ unchanged }} {% trans "already have this value" %}{% endif %}</span></p>
+ {% endif %}
+</div></div>
+{% if changes %}<div class="card mb-3"><div class="card-header">{% trans "Changes" %}</div><table class="table table-sm mb-0"><thead><tr><th>{% trans "Old value" %}</th><th></th><th>{% trans "New value" %}</th><th class="num">{% trans "Students" %}</th></tr></thead>
+<tbody>{% for pair, n in changes %}<tr><td>{{ pair.0 }}</td><td><i class="bi bi-arrow-right-short"></i></td><td class="fw-semibold">{{ pair.1 }}</td><td class="num">{{ n }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+{% if students %}<div class="card mb-3"><div class="card-header">{% trans "Students" %}</div><div class="card-body small">{% for s in students %}{{ s.code }} {{ s.full_name }}{% if not forloop.last %} · {% endif %}{% endfor %}{% if count > 50 %} …{% endif %}</div></div>{% endif %}
+{% if errors %}<div class="card border-danger mb-3"><div class="card-header text-danger">{% trans "Skipped (validation)" %}: {{ n_errors }}</div><table class="table table-sm mb-0"><tbody>
+{% for s, e in errors %}<tr><td>{{ s.code }} {{ s.full_name }}</td><td class="text-danger">{{ e }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+<form method="post" action="{% url 'bulk_apply' %}" class="d-flex gap-2">{% csrf_token %}
+ <button class="btn btn-primary" {% if not count %}disabled{% endif %}><i class="bi bi-check2-all"></i> {% trans "Confirm and apply" %}</button>
+ <a class="btn btn-light" href="{% url 'student_list' %}">{% trans "Cancel" %}</a></form>
+{% endblock %}

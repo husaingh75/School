@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load i18n ui %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between gap-2 mb-3"><h4 class="mb-0">{% trans "Cash count differences" %}</h4>{% include "core/_report_buttons.html" %}</div>
+<form class="row g-2 mb-3 align-items-end no-print" method="get">
+ <div class="col-auto"><label class="form-label small text-muted mb-0">{% trans "From" %}</label><input type="date" name="from" value="{{ d1|date:'Y-m-d' }}" class="form-control"></div>
+ <div class="col-auto"><label class="form-label small text-muted mb-0">{% trans "To" %}</label><input type="date" name="to" value="{{ d2|date:'Y-m-d' }}" class="form-control"></div>
+ {% ms "cashbox" _("Cashbox") boxes sel %}
+ {% ms "kind" _("Difference") kind_choices kinds %}
+ {% ms "status" _("Status") statuses st %}
+ <div class="col-auto"><button class="btn btn-outline-primary"><i class="bi bi-funnel"></i> {% trans "Apply" %}</button></div></form>
+<div class="print-filters d-none small mb-2">{% trans "From" %} {{ d1|date }} {% trans "To" %} {{ d2|date }}</div>
+<div class="row g-3 mb-3">
+ <div class="col-sm-3"><div class="kpi" style="--c:#2e90fa"><div class="label">{% trans "Closings" %}</div><div class="value fs-5">{{ tot.count }}</div></div></div>
+ <div class="col-sm-3"><div class="kpi" style="--c:#f04438"><div class="label">{% trans "Shortage" %}</div><div class="value fs-5">{{ tot.short|money }}</div></div></div>
+ <div class="col-sm-3"><div class="kpi" style="--c:#12b76a"><div class="label">{% trans "Overage" %}</div><div class="value fs-5">{{ tot.over|money }}</div></div></div>
+ <div class="col-sm-3"><div class="kpi" style="--c:#f79009"><div class="label">{% trans "Net difference" %}</div><div class="value fs-5">{{ tot.net|money }}</div></div></div></div>
+<div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+<thead><tr><th>{% trans "Date" %}</th><th>{% trans "Cashbox" %}</th><th class="num">{% trans "Expected balance" %}</th><th class="num">{% trans "Counted cash" %}</th><th class="num">{% trans "Difference" %}</th><th>{% trans "Reason for the difference" %}</th><th>{% trans "Status" %}</th><th>{% trans "Closed by" %}</th></tr></thead>
+<tbody>{% for r in rows %}<tr><td>{{ r.date|date }}</td><td>{{ r.cashbox }}</td><td class="num">{{ r.expected|money }}</td><td class="num">{{ r.counted|money }}</td><td class="num fw-bold {% if r.difference < 0 %}text-danger{% elif r.difference > 0 %}text-success{% endif %}">{{ r.difference|money }}</td><td class="small">{{ r.reason|default:"—" }}</td>
+<td><span class="badge text-bg-{% if r.status == 'closed' %}success{% else %}warning{% endif %}">{{ r.get_status_display }}</span>{% if r.reopen_reason %}<div class="small text-muted">{{ r.reopened_by.username }}: {{ r.reopen_reason }}</div>{% endif %}</td><td class="small">{{ r.closed_by.username|default:"—" }}</td></tr>
+{% empty %}<tr><td colspan="8" class="text-center text-muted py-4">{% trans "No data for this period." %}</td></tr>{% endfor %}</tbody>
+<tfoot><tr class="table-light fw-bold"><td colspan="4">{% trans "Total" %}</td><td class="num">{{ tot.net|money }}</td><td colspan="3"></td></tr></tfoot></table></div></div>
+{% endblock %}

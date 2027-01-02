@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% load i18n ui %}
+{% block content %}
+<style>@media print{@page{size:landscape;margin:8mm}.details-table{font-size:9px}}.details-table th,.details-table td{white-space:nowrap}</style>
+<div class="d-flex justify-content-between mb-3 no-print"><h4>{% trans "Student details" %}</h4>
+ <div><button class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer"></i> {% trans "Print" %}</button>
+ <a class="btn btn-outline-success" href="?{{ qs }}{% if qs %}&{% endif %}export=xlsx"><i class="bi bi-file-earmark-excel"></i> Excel</a></div></div>
+<h4 class="d-none d-print-block">{% trans "Student details" %}{% if year %} — {{ year }}{% endif %}</h4>
+<form class="row g-2 mb-3 no-print align-items-end" method="get">
+ {% include "core/_dims.html" %}
+ <div class="col-auto"><label class="form-label small mb-0">{% trans "Search" %}</label><input class="form-control" name="q" value="{{ F.q }}"></div>
+ <div class="col-auto"><label class="form-label small mb-0">{% trans "Status" %}</label><select class="form-select" name="status"><option value="">—</option>
+  {% for v, l in statuses %}<option value="{{ v }}" {% if v in x.statuses %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+ <div class="col-auto"><label class="form-label small mb-0">{% trans "Bus subscription" %}</label><select class="form-select" name="bus"><option value="">—</option>
+  <option value="1" {% if x.bus == "1" %}selected{% endif %}>{% trans "Yes" %}</option><option value="0" {% if x.bus == "0" %}selected{% endif %}>{% trans "No" %}</option></select></div>
+ <div class="col-auto"><button class="btn btn-outline-primary"><i class="bi bi-funnel"></i> {% trans "Filter" %}</button></div></form>
+<div class="d-flex flex-wrap gap-2 mb-3">
+ <span class="badge text-bg-secondary fs-6">{% trans "Students" %}: {{ people }}</span>
+ {% for label, n in summary %}<span class="badge text-bg-light border fs-6">{{ label }}: {{ n }}</span>{% endfor %}
+ {% if year %}<span class="text-muted small align-self-center">{% trans "Academic year" %}: {{ year }}</span>{% endif %}</div>
+<div class="card"><div class="table-responsive"><table class="table table-sm table-striped align-middle mb-0 details-table">
+ <thead><tr><th>{% trans "Student ID" %}</th><th>{% trans "Full name" %}</th><th>{% trans "Gender" %}</th><th>{% trans "Birth date" %}</th><th>{% trans "Age" %}</th><th>{% trans "Grade level" %}</th>
+  {% if not hide_section %}<th>{% trans "Section" %}</th>{% endif %}<th>{% trans "Status" %}</th>
+  <th>{% trans "Guardian name" %}</th><th>{% trans "Relation" %}</th><th>{% trans "Guardian phone" %}</th><th>{% trans "Alternative phone" %}</th><th>{% trans "Email" %}</th><th>{% trans "Address" %}</th>
+  <th>{% trans "Admission date" %}</th><th>{% trans "Enrollment start date" %}</th><th>{% trans "Terms attended" %}</th>
+  <th>{% trans "Bus subscription" %}</th><th>{% trans "Bus number" %}</th><th>{% trans "Bus start date" %}</th><th class="num">{% trans "Bus fee" %}</th>
+  <th class="num">{% trans "Base tuition fee" %}</th><th class="num">{% trans "Tuition discount" %}</th><th>{% trans "Notes" %}</th><th>{% trans "Record created" %}</th></tr></thead>
+ <tbody>{% for r in rows %}{% with s=r.s %}<tr>
+  <td><a href="{% url 'student_edit' s.pk %}">{{ s.code }}</a></td><td>{{ s.full_name }}</td><td>{{ s.get_gender_display|default:"—" }}</td>
+  <td>{{ s.birth_date|default:"—" }}</td><td>{{ r.age|default:"—" }}</td><td>{{ s.grade }}</td>
+  {% if not hide_section %}<td>{{ s.section }}</td>{% endif %}<td>{{ s.get_status_display }}</td>
+  <td>{{ s.guardian_name|default:"—" }}</td><td>{{ s.guardian_relation|default:"—" }}</td><td dir="ltr">{{ s.guardian_phone|default:"—" }}</td><td dir="ltr">{{ s.guardian_phone2|default:"—" }}</td>
+  <td>{{ s.guardian_email|default:"—" }}</td><td>{{ s.address|default:"—" }}</td>
+  <td>{{ s.admission_date|default:"—" }}</td><td>{{ s.enrollment_date }}</td><td>{{ r.terms }}</td>
+  <td>{% if s.bus_enabled %}{% trans "Yes" %}{% else %}{% trans "No" %}{% endif %}</td><td>{{ s.bus_number|default:"—" }}</td><td>{{ s.bus_start_date|default:"—" }}</td>
+  <td class="num">{% if s.bus_enabled %}{{ s.bus_due|money }}{% else %}—{% endif %}</td><td class="num">{{ s.base_tuition|money }}</td><td class="num">{{ s.discount|money }}</td>
+  <td>{{ s.notes|default:"—"|truncatechars:40 }}</td><td>{{ r.created|default:"—" }}</td></tr>{% endwith %}
+ {% empty %}<tr><td colspan="24" class="text-center text-muted py-3">—</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% load i18n ui %}
+<div class="row g-3 mb-3">
+ <div class="col-sm-6 col-xl-3"><div class="kpi" style="--c:#12b76a"><div class="label">{% trans "Total collected" %}</div><div class="value">{{ data.total|money }} <small class="fs-6">{{ school.currency_symbol }}</small></div></div></div>
+ <div class="col-sm-6 col-xl-2"><div class="kpi"><div class="label">{% trans "Receipts" %}</div><div class="value">{{ data.count }}</div></div></div>
+ <div class="col-md-6 col-xl-3"><div class="kpi" style="--c:#6941c6"><div class="label mb-1">{% trans "By payment method" %}</div>
+  {% for m,a in data.by_method %}<div class="d-flex justify-content-between small"><span>{{ m }}</span><strong>{{ a|money }}</strong></div>{% empty %}<div class="text-muted small">—</div>{% endfor %}</div></div>
+ <div class="col-md-6 col-xl-4"><div class="kpi" style="--c:#f79009"><div class="label mb-1">{% trans "By fee category" %}</div>
+  {% for c,a in data.by_cat %}<div class="d-flex justify-content-between small"><span>{{ c }}</span><strong>{{ a|money }}</strong></div>{% empty %}<div class="text-muted small">—</div>{% endfor %}</div></div>
+</div>

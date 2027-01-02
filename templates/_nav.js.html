@@ -1,0 +1,23 @@
+<script>
+(function(){
+  var key="school-nav-closed", closed=[];
+  try{ closed=JSON.parse(localStorage.getItem(key))||[]; }catch(e){}
+  document.querySelectorAll(".sidebar .nav-link").forEach(function(a){ a.title=a.textContent.trim(); });
+  document.querySelectorAll(".sidebar .nav-heading").forEach(function(h,i){
+    var links=[], n=h.nextElementSibling;
+    while(n && !n.classList.contains("nav-heading")){ if(n.classList.contains("nav-link")) links.push(n); n=n.nextElementSibling; }
+    if(!links.length){ h.remove(); return; }
+    var here=links.some(function(a){ return a.classList.contains("active"); });
+    function set(c){ h.classList.toggle("closed",c); h.setAttribute("aria-expanded",!c); links.forEach(function(a){ a.classList.toggle("folded",c); }); }
+    set(!here && closed.indexOf(i)>-1);
+    h.tabIndex=0; h.setAttribute("role","button");
+    function flip(){
+      var c=!h.classList.contains("closed"); set(c);
+      closed=closed.filter(function(x){ return x!==i; }); if(c) closed.push(i);
+      try{ localStorage.setItem(key,JSON.stringify(closed)); }catch(e){}
+    }
+    h.addEventListener("click",flip);
+    h.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); flip(); } });
+  });
+})();
+</script>

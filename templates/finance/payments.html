@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% load i18n ui %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between gap-2 mb-3"><h4 class="mb-0">{% trans "Receivables" %}</h4>
+ <div class="no-print d-flex flex-wrap gap-1">
+ <a class="btn btn-outline-secondary" target="_blank" href="?{% if qs_keep %}{{ qs_keep }}&{% endif %}print=1"><i class="bi bi-printer"></i> {% trans "Print" %}</a>
+ <a class="btn btn-outline-success" href="?{% if qs_keep %}{{ qs_keep }}&{% endif %}export=xlsx"><i class="bi bi-file-earmark-excel"></i> Excel</a>
+ <a href="{% url 'data_template' 'payments' %}" class="btn btn-outline-secondary"><i class="bi bi-download"></i> {% trans "Receivables template" %}</a>
+ {% if perms.finance.add_payment %}<a href="{% url 'data' %}" class="btn btn-outline-success"><i class="bi bi-file-earmark-excel"></i> {% trans "Import from Excel" %}</a>
+ <a href="{% url 'payment_new' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> {% trans "New receivable" %}</a>{% endif %}</div></div>
+<div class="row g-3 mb-3">
+ <div class="col-6 col-lg-3"><div class="kpi" style="--c:#12b76a"><div class="label">{% trans "Total collected" %}</div><div class="value">{{ totals.amount|money }} <small class="fs-6">{{ school.currency_symbol }}</small></div></div></div>
+ <div class="col-6 col-lg-3"><div class="kpi" style="--c:#1f4e79"><div class="label">{% trans "Receipts" %}</div><div class="value">{{ totals.count }}</div>{% if totals.void %}<div class="small text-muted">{{ totals.void }} {% trans "void" %}</div>{% endif %}</div></div>
+ <div class="col-6 col-lg-3"><div class="kpi" style="--c:#6941c6"><div class="label">{% trans "Students" %}</div><div class="value">{{ totals.students }}</div></div></div>
+ <div class="col-6 col-lg-3"><div class="kpi" style="--c:#0ba5ec"><div class="label mb-1">{% trans "By payment method" %}</div>{% for m in totals.by_method %}<div class="small d-flex justify-content-between"><span>{{ m.payment__method__name }}</span><strong>{{ m.t|money }}</strong></div>{% empty %}<div class="small text-muted">—</div>{% endfor %}</div></div>
+</div>
+<form class="row g-2 mb-3 no-print align-items-end" method="get">
+ <div class="col-md-2"><label class="form-label small text-muted mb-0">{% trans "Search" %}</label><input name="q" value="{{ F.q }}" class="form-control" placeholder="{% trans 'Student name, ID or receipt no.' %}"></div>
+ {% include "core/_dims.html" %}
+ {% ms "method" _("Payment method") methods x.methods %}
+ {% ms "cashbox" _("Cashbox") cashboxes x.cashboxes %}
+ {% ms "status" _("Status") status_choices x.status %}
+ <div class="col-md-2"><label class="form-label small text-muted mb-0">{% trans "From" %}</label><input type="date" name="from" value="{{ x.d1 }}" class="form-control"></div>
+ <div class="col-md-2"><label class="form-label small text-muted mb-0">{% trans "To" %}</label><input type="date" name="to" value="{{ x.d2 }}" class="form-control"></div>
+ <div class="col-auto"><button class="btn btn-outline-primary"><i class="bi bi-funnel"></i> {% trans "Filter" %}</button></div></form>
+<div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+<thead><tr><th>{% trans "Date" %}</th><th>{% trans "Receipt" %}</th><th>{% trans "Student" %}</th><th>{% trans "Grade level" %}</th>{% if not ux.hide_section %}<th>{% trans "Section" %}</th>{% endif %}{% if not ux.hide_term %}<th>{% trans "Term" %}</th>{% endif %}<th>{% trans "Payment method" %}</th><th>{% trans "Cashbox" %}</th><th class="num">{% trans "Amount" %}</th><th class="no-print"></th></tr></thead>
+<tbody>{% for p in payments %}<tr class="{% if p.is_void %}text-decoration-line-through text-muted{% endif %}"><td class="text-nowrap">{{ p.date|date }}</td><td class="text-nowrap">{{ p.receipt_book.book_number }} / <strong>{{ p.receipt_no }}</strong>{% if p.is_void %} <span class="badge text-bg-danger">{% trans "Void" %}</span>{% endif %}</td><td>{{ p.student.full_name }} <small class="text-muted">{{ p.student.code }}</small></td>
+<td>{{ p.student.grade }}</td>{% if not ux.hide_section %}<td class="small">{{ p.student.section }}</td>{% endif %}{% if not ux.hide_term %}<td class="small text-muted">{{ p.term.label|default:"—" }}</td>{% endif %}<td>{{ p.method }}</td><td class="small">{{ p.cashbox|default:"—" }}</td><td class="num fw-semibold">{{ p.total|money }}</td>
+<td class="text-end text-nowrap no-print"><a class="btn btn-sm btn-outline-secondary" href="{% url 'payment_detail' p.pk %}" title="{% trans 'Receipt' %}"><i class="bi bi-printer"></i></a>{% if perms.finance.change_payment and not p.is_void %} <a class="btn btn-sm btn-outline-primary" href="{% url 'payment_edit' p.pk %}" title="{% trans 'Edit' %}"><i class="bi bi-pencil"></i></a>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="10" class="text-center text-muted py-4">{% trans "No receivables found." %}</td></tr>{% endfor %}</tbody>
+<tfoot><tr class="table-light fw-bold"><td colspan="{% if ux.hide_section and ux.hide_term %}6{% elif ux.hide_section or ux.hide_term %}7{% else %}8{% endif %}">{% trans "Total" %} ({{ totals.count }})</td><td class="num">{{ totals.amount|money }}</td><td class="no-print"></td></tr></tfoot></table></div></div>
+{% include "core/_pager.html" %}
+{% endblock %}
+{% block scripts %}{% if print_mode %}<style>.table-responsive{max-height:none!important}</style><script>window.addEventListener("load",function(){setTimeout(function(){window.print()},300)});</script>{% endif %}{% endblock %}
