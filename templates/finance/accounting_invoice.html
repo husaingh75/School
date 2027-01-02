@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% load i18n ui %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3 no-print"><h4>{% trans "Invoice" %} {{ invoice.number }}</h4><button class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer"></i> {% trans "Print" %}</button></div>
+<div class="card mx-auto" style="max-width:820px"><div class="card-body p-4">
+ <header class="d-flex justify-content-between border-bottom pb-3 mb-4"><div><h2 class="mb-1">{{ school.school_name }}</h2>{% if school.school_name_en %}<div>{{ school.school_name_en }}</div>{% endif %}<div class="small text-muted">{{ school.address }}{% if school.phone %} · {{ school.phone }}{% endif %}</div></div><div class="text-end"><div class="fs-3 fw-bold">{% trans "INVOICE" %}</div><div>{{ invoice.number }}</div></div></header>
+ <div class="row g-3 mb-4"><div class="col-6"><div class="text-muted small">{% trans "Bill to" %}</div><strong>{{ invoice.party }}</strong><div>{{ invoice.party.address }}</div><div>{{ invoice.party.phone }}</div></div>
+ <div class="col-6 text-end"><div><span class="text-muted">{% trans "Invoice date" %}:</span> {{ invoice.date|date }}</div><div><span class="text-muted">{% trans "Due date" %}:</span> {{ invoice.due_date|date|default:"—" }}</div><div><span class="text-muted">{% trans "Status" %}:</span> {{ invoice.get_status_display }}</div></div></div>
+ <table class="table"><thead><tr><th>{% trans "Description" %}</th><th>{% trans "Account" %}</th><th class="text-end">{% trans "Amount" %}</th></tr></thead><tbody><tr><td>{{ invoice.description|default:"—" }}</td><td>{{ invoice.account|default:"—" }}</td><td class="text-end">{{ invoice.total_amount|money }}</td></tr></tbody><tfoot><tr class="fw-bold"><td colspan="2">{% trans "Total" %}</td><td class="text-end">{{ invoice.total_amount|money }} {{ school.currency_symbol }}</td></tr></tfoot></table>
+ <div class="d-flex justify-content-between border-top pt-3"><span>{% trans "Remaining balance" %}</span><strong>{{ invoice.remaining|money }} {{ school.currency_symbol }}</strong></div>{% if invoice.notes %}<div class="mt-4"><strong>{% trans "Notes" %}</strong><p>{{ invoice.notes }}</p></div>{% endif %}
+</div></div>
+{% endblock %}

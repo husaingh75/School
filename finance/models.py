@@ -175,6 +175,8 @@ class Expense(models.Model):
                                 related_name="expenses", help_text=_("Empty = general / shared"))
     revenue_item = models.ForeignKey("core.FeeCategory", verbose_name=_("Revenue item"), on_delete=models.PROTECT, null=True, blank=True,
                                      related_name="linked_expenses", limit_choices_to={"kind": "fee"})
+    party_invoice = models.ForeignKey("finance.Invoice", verbose_name=_("Party invoice"), on_delete=models.PROTECT,
+                                      null=True, blank=True, related_name="expense_settlements")
     vat_amount = models.DecimalField(_("VAT included"), max_digits=12, decimal_places=2, default=0)
     description = models.CharField(max_length=255, blank=True)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True)
@@ -349,3 +351,303 @@ class CashCount(models.Model):
     @property
     def kind(self):
         return "short" if self.difference < 0 else "over" if self.difference > 0 else "ok"
+
+
+class Account(models.Model):
+    class Type(models.TextChoices):
+        ASSET = "asset", _("Asset")
+        LIABILITY = "liability", _("Liability")
+        EQUITY = "equity", _("Equity")
+        REVENUE = "revenue", _("Revenue")
+        EXPENSE = "expense", _("Expense")
+
+    code = models.CharField(_("Account code"), max_length=20, unique=True)
+    name = models.CharField(_("Name (Arabic)"), max_length=100)
+    name_en = models.CharField(_("Name (English)"), max_length=100, blank=True)
+    account_type = models.CharField(_("Account type"), max_length=12, choices=Type.choices)
+    opening_balance = models.DecimalField(_("Opening balance"), max_digits=12, decimal_places=2, default=0)
+    parent = models.ForeignKey("self", verbose_name=_("Parent group"), on_delete=models.PROTECT,
+                               null=True, blank=True, related_name="children")
+    is_active = models.BooleanField(_("Active"), default=True)
+
+    class Meta:
+        ordering = ["code"]
+        permissions = [("view_account_ledger", "View chart of accounts ledger"),
+                       ("print_account", "Print chart of accounts"),
+                       ("export_account", "Export chart of accounts")]
+
+    def clean(self):
+        super().clean()
+        if self.parent_id == self.pk:
+            raise ValidationError({"parent": _("An account cannot be its own parent.")})
+        if self.parent_id and self.parent.account_type != self.account_type:
+            raise ValidationError({"parent": _("Parent and child accounts must have the same account type.")})
+
+    def __str__(self):
+        from django.utils.translation import get_language
+        name = self.name_en if get_language() == "en" and self.name_en else self.name
+        return f"{self.code} - {name}"
+
+
+class RevenueSource(models.Model):
+    name = models.CharField(_("Name (Arabic)"), max_length=100)
+    name_en = models.CharField(_("Name (English)"), max_length=100, blank=True)
+    income_account = models.ForeignKey(Account, verbose_name=_("Income account"), on_delete=models.PROTECT,
+                                       null=True, blank=True, related_name="revenue_sources")
+    is_active = models.BooleanField(_("Active"), default=True)
+
+    class Meta:
+        ordering = ["name", "id"]
+        permissions = [("print_revenuesource", "Print revenue sources"),
+                       ("export_revenuesource", "Export revenue sources")]
+
+    def __str__(self):
+        from django.utils.translation import get_language
+        return self.name_en if get_language() == "en" and self.name_en else self.name
+
+
+class RevenueEntry(models.Model):
+    number = models.CharField(_("Receipt number"), max_length=20, unique=True, blank=True)
+    date = models.DateField(_("Date"), db_index=True)
+    source = models.ForeignKey(RevenueSource, verbose_name=_("Revenue source"), on_delete=models.PROTECT,
+                               related_name="entries")
+    method = models.ForeignKey("core.PaymentMethod", verbose_name=_("Payment method"), on_delete=models.PROTECT)
+    cashbox = models.ForeignKey("core.Cashbox", verbose_name=_("Cashbox"), on_delete=models.PROTECT,
+                                related_name="other_revenues")
+    amount = models.DecimalField(_("Amount"), max_digits=12, decimal_places=2)
+    reference = models.CharField(_("Reference"), max_length=100, blank=True)
+    notes = models.CharField(_("Notes"), max_length=255, blank=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-date", "-id"]
+        constraints = [models.CheckConstraint(condition=models.Q(amount__gt=0), name="revenue_entry_positive")]
+        permissions = [("print_revenueentry", "Print other revenue receipts"),
+                       ("export_revenueentry", "Export other revenues")]
+
+    def save(self, *args, **kwargs):
+        if not self.number:
+            from core.numbering import assign
+            return assign(self, "number", "REV", lambda: super(RevenueEntry, self).save(*args, **kwargs))
+        super().save(*args, **kwargs)
+
+
+class Party(models.Model):
+    class Kind(models.TextChoices):
+        DEBTOR = "debtor", _("Debtor (school owes)")
+        CREDITOR = "creditor", _("Creditor (owes school)")
+        BOTH = "both", _("Both")
+
+    name = models.CharField(_("Name (Arabic)"), max_length=150)
+    name_en = models.CharField(_("Name (English)"), max_length=150, blank=True)
+    party_type = models.CharField(_("Party type"), max_length=10, choices=Kind.choices)
+    phone = models.CharField(_("Phone"), max_length=50, blank=True)
+    email = models.EmailField(_("Email"), blank=True)
+    address = models.CharField(_("Address"), max_length=255, blank=True)
+    tax_id = models.CharField(_("Tax / ID number"), max_length=80, blank=True)
+    opening_balance = models.DecimalField(_("Opening balance"), max_digits=12, decimal_places=2, default=0,
+                                          help_text=_("Positive means the party owes the school; negative means the school owes the party."))
+    is_active = models.BooleanField(_("Active"), default=True)
+    notes = models.TextField(_("Notes"), blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["name", "id"]
+        permissions = [("print_party", "Print parties"),
+                       ("export_party", "Export parties")]
+
+    def __str__(self):
+        from django.utils.translation import get_language
+        return self.name_en if get_language() == "en" and self.name_en else self.name
+
+    @property
+    def balance(self):
+        from django.db.models import Sum
+        # Individual invoice/settlement directions keep receivables positive and payables negative.
+        receivable = self.invoices.exclude(status=Invoice.Status.VOID).filter(direction=Invoice.Direction.RECEIVABLE).aggregate(
+            t=Sum("total_amount"))["t"] or Decimal("0")
+        payable = self.invoices.exclude(status=Invoice.Status.VOID).filter(direction=Invoice.Direction.PAYABLE).aggregate(
+            t=Sum("total_amount"))["t"] or Decimal("0")
+        note_total = sum((n.signed_amount for n in InvoiceNote.objects.filter(party=self).filter(
+            models.Q(invoice__isnull=True) | ~models.Q(invoice__status=Invoice.Status.VOID))), Decimal("0"))
+        expenses = sum((s.amount for s in InvoiceSettlement.objects.filter(
+            invoice__party=self, expense__isnull=False)), Decimal("0"))
+        collections = self.payments.aggregate(t=Sum("amount"))["t"] or Decimal("0")
+        return self.opening_balance + receivable - payable + note_total + expenses - collections
+
+
+class Invoice(models.Model):
+    class Direction(models.TextChoices):
+        RECEIVABLE = "receivable", _("Receivable (party owes school)")
+        PAYABLE = "payable", _("Payable (school owes party)")
+
+    class Status(models.TextChoices):
+        UNPAID = "unpaid", _("Unpaid")
+        PARTIAL = "partial", _("Partially paid")
+        PAID = "paid", _("Paid")
+        VOID = "void", _("Cancelled / void")
+
+    number = models.CharField(_("Invoice number"), max_length=20, unique=True, blank=True)
+    party = models.ForeignKey(Party, on_delete=models.PROTECT, related_name="invoices")
+    direction = models.CharField(_("Direction"), max_length=10, choices=Direction.choices)
+    date = models.DateField(_("Invoice date"), db_index=True)
+    due_date = models.DateField(_("Due date"), null=True, blank=True)
+    description = models.CharField(_("Description"), max_length=255, blank=True)
+    account = models.ForeignKey(Account, verbose_name=_("Account"), on_delete=models.PROTECT,
+                                null=True, blank=True, related_name="invoices")
+    total_amount = models.DecimalField(_("Total amount"), max_digits=12, decimal_places=2)
+    notes = models.TextField(_("Notes"), blank=True)
+    status = models.CharField(_("Status"), max_length=10, choices=Status.choices, default=Status.UNPAID, db_index=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-date", "-id"]
+        constraints = [models.CheckConstraint(condition=models.Q(total_amount__gt=0), name="invoice_total_positive")]
+        permissions = [("print_invoice", "Print invoices"),
+                       ("export_invoice", "Export invoices")]
+
+    def save(self, *args, **kwargs):
+        if not self.number:
+            from core.numbering import assign
+            return assign(self, "number", "INV", lambda: super(Invoice, self).save(*args, **kwargs))
+        super().save(*args, **kwargs)
+
+    @property
+    def note_delta(self):
+        from django.db.models import Sum
+        debit = InvoiceNote.objects.filter(invoice_id=self.pk, kind=InvoiceNote.Kind.DEBIT).aggregate(
+            t=Sum("amount"))["t"] or Decimal("0")
+        credit = InvoiceNote.objects.filter(invoice_id=self.pk, kind=InvoiceNote.Kind.CREDIT).aggregate(
+            t=Sum("amount"))["t"] or Decimal("0")
+        return debit - credit
+
+    @property
+    def paid_amount(self):
+        from django.db.models import Sum
+        return InvoiceSettlement.objects.filter(invoice_id=self.pk).aggregate(t=Sum("amount"))["t"] or Decimal("0")
+
+    @property
+    def remaining(self):
+        return max(Decimal("0"), self.total_amount + self.note_delta - self.paid_amount)
+
+    def refresh_status(self):
+        if self.status == self.Status.VOID:
+            return
+        paid = self.paid_amount
+        if paid >= self.total_amount + self.note_delta:
+            self.status = self.Status.PAID
+        elif paid:
+            self.status = self.Status.PARTIAL
+        else:
+            self.status = self.Status.UNPAID
+        self.save(update_fields=["status"])
+
+
+class InvoiceAttachment(models.Model):
+    """Invoice document scans stored in the database so existing backups include them."""
+    invoice = models.ForeignKey(Invoice, on_delete=models.CASCADE, related_name="attachments")
+    filename = models.CharField(max_length=150)
+    content_type = models.CharField(max_length=60)
+    size = models.PositiveIntegerField(default=0)
+    data = models.BinaryField()
+    uploaded_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+
+class InvoiceNote(models.Model):
+    class Kind(models.TextChoices):
+        CREDIT = "credit", _("Credit note")
+        DEBIT = "debit", _("Debit note")
+
+    number = models.CharField(_("Number"), max_length=20, unique=True, blank=True)
+    party = models.ForeignKey(Party, on_delete=models.PROTECT, related_name="adjustment_notes")
+    invoice = models.ForeignKey(Invoice, on_delete=models.PROTECT, null=True, blank=True, related_name="notes_set")
+    direction = models.CharField(_("Balance direction"), max_length=10, choices=Invoice.Direction.choices,
+                                 null=True, blank=True)
+    kind = models.CharField(_("Type"), max_length=6, choices=Kind.choices)
+    date = models.DateField(_("Date"), db_index=True)
+    amount = models.DecimalField(_("Amount"), max_digits=12, decimal_places=2)
+    account = models.ForeignKey(Account, verbose_name=_("Account affected"), on_delete=models.PROTECT,
+                                null=True, blank=True, related_name="invoice_notes")
+    reason = models.CharField(_("Reason"), max_length=255)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True)
+
+    class Meta:
+        ordering = ["-date", "-id"]
+        constraints = [models.CheckConstraint(condition=models.Q(amount__gt=0), name="invoice_note_positive")]
+        permissions = [("print_invoicenote", "Print credit and debit notes"),
+                       ("export_invoicenote", "Export credit and debit notes")]
+
+    @property
+    def signed_amount(self):
+        direction = self.invoice.direction if self.invoice_id else (self.direction or (
+            Invoice.Direction.RECEIVABLE if self.party.party_type == Party.Kind.CREDITOR else Invoice.Direction.PAYABLE))
+        sign = Decimal("1") if direction == Invoice.Direction.RECEIVABLE else Decimal("-1")
+        return sign * self.amount * (1 if self.kind == self.Kind.DEBIT else -1)
+
+    def save(self, *args, **kwargs):
+        if self.invoice_id and self.party_id != self.invoice.party_id:
+            raise ValidationError({"party": _("The note party must match the invoice party.")})
+        if not self.number:
+            from core.numbering import assign
+            return assign(self, "number", "NT", lambda: super(InvoiceNote, self).save(*args, **kwargs))
+        super().save(*args, **kwargs)
+
+
+class PartyPayment(models.Model):
+    """Receipt from a creditor; unallocated amounts remain as an on-account credit."""
+    number = models.CharField(_("Receipt number"), max_length=20, unique=True, blank=True)
+    party = models.ForeignKey(Party, on_delete=models.PROTECT, related_name="payments")
+    date = models.DateField(_("Date"), db_index=True)
+    method = models.ForeignKey("core.PaymentMethod", on_delete=models.PROTECT)
+    cashbox = models.ForeignKey("core.Cashbox", on_delete=models.PROTECT, related_name="party_collections")
+    amount = models.DecimalField(_("Amount"), max_digits=12, decimal_places=2)
+    reference = models.CharField(_("Reference / receipt number"), max_length=100, blank=True)
+    notes = models.CharField(_("Notes"), max_length=255, blank=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-date", "-id"]
+        constraints = [models.CheckConstraint(condition=models.Q(amount__gt=0), name="party_payment_positive")]
+        permissions = [("print_partypayment", "Print creditor collection receipts"),
+                       ("export_partypayment", "Export creditor collections")]
+
+    def save(self, *args, **kwargs):
+        if not self.number:
+            from core.numbering import assign
+            return assign(self, "number", "COL", lambda: super(PartyPayment, self).save(*args, **kwargs))
+        super().save(*args, **kwargs)
+
+    @property
+    def allocated(self):
+        return sum((s.amount for s in self.settlements.all()), Decimal("0"))
+
+
+class InvoiceSettlement(models.Model):
+    invoice = models.ForeignKey(Invoice, on_delete=models.PROTECT, related_name="settlements")
+    party_payment = models.ForeignKey(PartyPayment, on_delete=models.PROTECT, null=True, blank=True, related_name="settlements")
+    expense = models.OneToOneField(Expense, on_delete=models.CASCADE, null=True, blank=True, related_name="invoice_allocation")
+    amount = models.DecimalField(_("Amount"), max_digits=12, decimal_places=2)
+
+    class Meta:
+        constraints = [models.CheckConstraint(condition=models.Q(amount__gt=0), name="invoice_settlement_positive"),
+                       models.CheckConstraint(condition=(models.Q(party_payment__isnull=False, expense__isnull=True)
+                                                          | models.Q(party_payment__isnull=True, expense__isnull=False)),
+                                              name="invoice_settlement_one_source")]
+
+    @property
+    def signed_amount(self):
+        # A collection reduces receivables; an expense reduces payables.
+        if self.party_payment_id:
+            return -self.amount if self.invoice.direction == Invoice.Direction.RECEIVABLE else self.amount
+        return self.amount if self.invoice.direction == Invoice.Direction.PAYABLE else -self.amount
+
+    def clean(self):
+        if self.party_payment_id and self.party_payment.party_id != self.invoice.party_id:
+            raise ValidationError({"invoice": _("The collection party must match the invoice party.")})
+        if self.expense_id and (self.invoice.direction != Invoice.Direction.PAYABLE
+                                or self.expense.party_invoice_id != self.invoice_id):
+            raise ValidationError({"invoice": _("Expenses can only settle their linked payable invoice.")})

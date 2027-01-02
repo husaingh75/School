@@ -14,6 +14,7 @@
   <div class="col-md-2"><label class="form-label" for="id_amount">{{ form.amount.label }}</label>{{ form.amount }}{% for e in form.amount.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
   <div class="col-md-2"><label class="form-label" for="id_vat_amount">{{ form.vat_amount.label }}</label>{{ form.vat_amount }}{% for e in form.vat_amount.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
   <div class="col-md-3"><label class="form-label" for="id_revenue_item">{{ form.revenue_item.label }}</label>{{ form.revenue_item }}</div>
+  <div class="col-md-4"><label class="form-label" for="id_party_invoice">{{ form.party_invoice.label }}</label>{{ form.party_invoice }}{% if form.party_invoice.help_text %}<div class="form-text">{{ form.party_invoice.help_text }}</div>{% endif %}{% for e in form.party_invoice.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
   {% if form.section %}<div class="col-md-3"><label class="form-label" for="id_section">{{ form.section.label }}</label>{{ form.section }}{% for e in form.section.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>{% endif %}
   <div class="col-md-5"><label class="form-label" for="id_description">{% trans "Notes / description" %}</label>{{ form.description }}</div>
   <div class="col-md-4"><label class="form-label" for="id_attachment">{{ form.attachment.label }}</label>{{ form.attachment }}{% for e in form.attachment.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>

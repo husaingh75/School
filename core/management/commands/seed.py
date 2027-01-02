@@ -21,17 +21,46 @@ VIEW_ALL = (P("students", "student", "view") + P("finance", "payment", "view") +
             + P("core", "cashbox", "view") + P("core", "section", "view") + P("core", "feeschedule", "view"))
 ROLES = {   # role -> exact permission codes (only applied when the role is first created)
     "Accountant": (DASH + REPORTS + ["core.view_balances"] + P("students", "student", "view")
+                   + ["core.view_financial_results", "core.view_cashbox_balances"]
+                   + P("finance", "account", "view", "add", "change", "delete", "print", "export")
+                   + P("finance", "revenuesource", "view", "add", "change", "delete", "print", "export")
+                   + P("finance", "revenueentry", "view", "add", "change", "print", "export")
+                   + P("finance", "party", "view", "add", "change", "delete", "print", "export")
+                   + P("finance", "invoice", "view", "add", "change", "delete", "print", "export")
+                   + P("finance", "invoicenote", "view", "add", "change", "delete", "print", "export")
+                   + P("finance", "partypayment", "view", "add", "change", "delete", "print", "export")
+                   + ["reports.view_report_party_balances", "reports.view_report_party_statement",
+                      "reports.view_report_revenue_sources", "reports.view_report_invoice_ageing",
+                      "reports.view_report_account_ledger", "reports.print_report_party_balances",
+                      "reports.export_report_party_balances", "reports.print_report_party_statement",
+                      "reports.export_report_party_statement", "reports.print_report_revenue_sources",
+                      "reports.export_report_revenue_sources", "reports.print_report_invoice_ageing",
+                      "reports.export_report_invoice_ageing", "reports.print_report_account_ledger",
+                      "reports.export_report_account_ledger"]
                    + P("finance", "payment", "view", "add", "change") + P("finance", "receiptbook", "view")
                    + P("finance", "studentcharge", "view", "add", "change") + P("finance", "expense", "view", "add", "change")
                    + P("finance", "cashboxtransfer", "view", "add", "change") + ["finance.confirm_cashboxtransfer"]
                    + P("finance", "advance", "view", "add", "change") + P("finance", "advancesettlement", "view", "add", "change")
                    + P("finance", "cashcount", "view", "add") + P("core", "cashbox", "view")),
-    "Collector": (["core.dash_students"] + P("students", "student", "view") + P("finance", "receiptbook", "view")
+    "Collector": (["core.dash_students", "core.view_own_cashbox_balances"] + P("students", "student", "view") + P("finance", "receiptbook", "view")
                   + P("finance", "payment", "add") + P("finance", "cashcount", "add") + ["reports.view_report_day_sheet"]),
     "Registrar": (["core.dash_students", "core.dash_bus"] + P("students", "student", "view", "add", "change")
                   + P("finance", "studentcharge", "view", "add", "change") + P("core", "gradelevel", "view")),
     # read-only: sees every screen and report, changes nothing
-    "Auditor": DASH + REPORTS + VIEW_ALL + ["core.view_balances", "core.view_audit"],
+    "Auditor": DASH + REPORTS + VIEW_ALL + ["core.view_balances", "core.view_audit", "core.view_financial_results",
+                                             "core.view_cashbox_balances"]
+              + P("finance", "account", "view", "print", "export") + P("finance", "revenuesource", "view", "print", "export")
+              + P("finance", "revenueentry", "view", "print", "export") + P("finance", "party", "view")
+              + P("finance", "invoice", "view", "print", "export") + P("finance", "invoicenote", "view", "print", "export")
+              + P("finance", "partypayment", "view", "print", "export")
+              + ["reports.view_report_party_balances", "reports.view_report_party_statement",
+                 "reports.view_report_revenue_sources", "reports.view_report_invoice_ageing",
+                 "reports.view_report_account_ledger", "reports.print_report_party_balances",
+                 "reports.export_report_party_balances", "reports.print_report_party_statement",
+                 "reports.export_report_party_statement", "reports.print_report_revenue_sources",
+                 "reports.export_report_revenue_sources", "reports.print_report_invoice_ageing",
+                 "reports.export_report_invoice_ageing", "reports.print_report_account_ledger",
+                 "reports.export_report_account_ledger"],
 }
 
 

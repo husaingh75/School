@@ -99,6 +99,19 @@ def cashboxes_for(user, active_only=False):
     return qs.filter(Q(users=user) | Q(section__in=ids)).distinct()
 
 
+def cashboxes_with_balance_access(user, active_only=False):
+    """Cashboxes whose balances the user may see; own-only access excludes section/shared boxes."""
+    from .models import Cashbox
+    qs = Cashbox.objects.all()
+    if active_only:
+        qs = qs.filter(is_active=True)
+    if user.has_perm("core.view_cashbox_balances"):
+        return qs if allowed_ids(user) is None else cashboxes_for(user, active_only=active_only)
+    if user.has_perm("core.view_own_cashbox_balances"):
+        return qs.filter(users=user)
+    return Cashbox.objects.none()
+
+
 def multi_section(user):
     """True when the user should get a Section filter (more than one visible section and not hidden)."""
     a = access(user)

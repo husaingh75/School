@@ -18,6 +18,13 @@
 <table class="table table-sm table-bordered mb-2"><thead><tr><th>{% trans "Receipt" %}</th><th>{% trans "Student" %}</th><th>{% trans "Payment method" %}</th><th class="num">{% trans "Amount" %}</th></tr></thead>
 <tbody>{% for p in s.payments %}<tr><td>{{ p.receipt_book.book_number }}/{{ p.receipt_no }}</td><td>{{ p.student.full_name }}</td><td>{{ p.method }}</td><td class="num">{{ p.t|money }}</td></tr>{% empty %}<tr><td colspan="4" class="text-muted text-center">—</td></tr>{% endfor %}</tbody>
 <tfoot><tr class="fw-bold"><td colspan="3">{% trans "Total" %}{% for m in s.by_method %} · {{ m.method }}: {{ m.amount|money }}{% endfor %}</td><td class="num">{{ s.flows.receipts|money }}</td></tr></tfoot></table>
+{% if s.other_revenues or s.party_collections %}
+<h6 class="mt-3">{% trans "Other revenue & party collections" %}</h6>
+<div class="table-responsive"><table class="table table-sm align-middle"><thead><tr><th>{% trans "Date" %}</th><th>{% trans "Type" %}</th><th>{% trans "Reference" %}</th><th>{% trans "Party / source" %}</th><th class="num">{% trans "Amount" %}</th></tr></thead><tbody>
+{% for r in s.other_revenues %}<tr><td>{{ r.date|date }}</td><td>{% trans "Other revenue" %}</td><td>{{ r.number }}</td><td>{{ r.source }}</td><td class="num">{{ r.amount|money }}</td></tr>{% endfor %}
+{% for p in s.party_collections %}<tr><td>{{ p.date|date }}</td><td>{% trans "Creditor collection" %}</td><td>{{ p.number }}</td><td>{{ p.party }}</td><td class="num">{{ p.amount|money }}</td></tr>{% endfor %}
+</tbody><tfoot><tr class="fw-bold"><td colspan="4">{% trans "Other receipts total" %}</td><td class="num">{{ s.flows.other_revenues|add:s.flows.party_collections|money }}</td></tr></tfoot></table></div>
+{% endif %}
 <h6>{% trans "Expenses" %} ({{ s.expenses|length }})</h6>
 <table class="table table-sm table-bordered mb-2"><thead><tr><th>{% trans "Number" %}</th><th>{% trans "Expense category" %}</th><th>{% trans "Description" %}</th><th class="num">{% trans "Amount" %}</th></tr></thead>
 <tbody>{% for e in s.expenses %}<tr><td>{{ e.number }}</td><td>{{ e.category }}</td><td>{{ e.description }}</td><td class="num">{{ e.amount|money }}</td></tr>{% empty %}<tr><td colspan="4" class="text-muted text-center">—</td></tr>{% endfor %}</tbody>

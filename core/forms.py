@@ -4,6 +4,7 @@ from django.utils.translation import gettext_lazy as _
 from .models import (SchoolSettings, GradeLevel, PaymentMethod, FeeCategory, AcademicYear, ExpenseItem, Cashier, AcademicTerm,
                      Section, FeeSchedule, Cashbox, UserAccess, RoleAccess)
 from . import appearance
+from finance.models import Account
 
 
 class StyledMixin:
@@ -127,17 +128,33 @@ class MethodForm(StyledMixin, forms.ModelForm):
 class CategoryForm(StyledMixin, forms.ModelForm):
     class Meta:
         model = FeeCategory
-        fields = ["kind", "name", "name_en", "default_amount", "monthly_budget", "is_active"]
+        fields = ["kind", "name", "name_en", "default_amount", "monthly_budget", "account", "is_active"]
+
+    def __init__(self, *a, **kw):
+        super().__init__(*a, **kw)
+        self.fields["account"].queryset = Account.objects.filter(
+            account_type__in=[Account.Type.REVENUE, Account.Type.EXPENSE], is_active=True)
+        self.fields["account"].required = False
+
+    def clean(self):
+        c = super().clean()
+        account, kind = c.get("account"), c.get("kind")
+        expected = Account.Type.REVENUE if kind == FeeCategory.Kind.FEE else Account.Type.EXPENSE
+        if account and account.account_type != expected:
+            self.add_error("account", _("Choose an account matching the category type."))
+        return c
 
 
 class ExpenseItemForm(StyledMixin, forms.ModelForm):
     class Meta:
         model = ExpenseItem
-        fields = ["category", "name", "name_en", "is_active"]
+        fields = ["category", "name", "name_en", "account", "is_active"]
 
     def __init__(self, *a, **kw):
         super().__init__(*a, **kw)
         self.fields["category"].queryset = FeeCategory.objects.filter(kind="expense", is_active=True)
+        self.fields["account"].queryset = Account.objects.filter(account_type=Account.Type.EXPENSE, is_active=True)
+        self.fields["account"].required = False
 
 
 class CashierForm(StyledMixin, forms.ModelForm):
@@ -264,7 +281,7 @@ class FeeScheduleForm(StyledMixin, forms.ModelForm):
 class CashboxForm(StyledMixin, forms.ModelForm):
     class Meta:
         model = Cashbox
-        fields = ["name", "name_en", "kind", "opening_balance", "users", "cashier", "method", "section", "sort_order", "is_active"]
+        fields = ["name", "name_en", "kind", "opening_balance", "account", "users", "cashier", "method", "section", "sort_order", "is_active"]
         widgets = {"users": forms.SelectMultiple(attrs={"size": 5})}
 
     def __init__(self, *a, **kw):
@@ -272,6 +289,8 @@ class CashboxForm(StyledMixin, forms.ModelForm):
         self.fields["users"].queryset = User.objects.filter(is_active=True).order_by("username")
         self.fields["users"].widget.attrs["class"] = "form-select"
         self.fields["method"].queryset = PaymentMethod.objects.filter(is_cash=False)
+        self.fields["account"].queryset = Account.objects.filter(account_type=Account.Type.ASSET, is_active=True)
+        self.fields["account"].required = False
         self.fields["opening_balance"].help_text = _("Changing the opening balance changes every balance of this cashbox; it is recorded in the audit log.")
 
     def clean_name(self):

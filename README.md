@@ -6,7 +6,7 @@
     python scripts/build_locale.py        # compile Arabic translations
     python manage.py migrate && python manage.py seed
     python manage.py runserver            # http://127.0.0.1:8000   admin / admin123 (change it!)
-    python manage.py test                 # 108 automated tests (about 1 minute)
+    python manage.py test                 # automated tests
     python manage.py check_integrity      # read-only health check of the accounting data
 
 **Security:** the seeded `admin / admin123` account must change its password at first sign-in. Change it before real use,
@@ -54,6 +54,17 @@ bulk import (students, payments), full Excel export/import, database backup/rest
 - Settings -> Appearance & formats: upload your own **favicon** (browser tab icon).
 - Full Excel export / import repaired (restores into a new installation; respects section limits).
 - Behind a reverse proxy set `TRUST_PROXY=1`. Details: `docs/PHASE6_UPDATE_NOTES.md`.
+
+## Accounting expansion
+- Track other cash/bank revenues by active source; receipts are included in cashbox balances, day sheets, dashboards,
+  daily summaries and income/expense reports.
+- Manage external debtors and creditors, sequential invoices, credit/debit notes, creditor collections with optional
+  invoice allocation, and expense payments linked to payable invoices. Party statements and balances include date filters.
+- Maintain a mini chart of accounts with category/source/cashbox links. Party, revenue-source, invoice-ageing and account
+  ledger reports support Excel export and print controls.
+- Invoice attachments accept validated PDF/JPEG/PNG/WEBP files up to 5 MB and are included in database backups.
+- Financial-results and cashbox-balance permissions are enforced in dashboard widgets, reports and balance screens.
+  Cashbox visibility can be all accessible boxes or assigned boxes only; the latter hides school-wide totals.
 
 ## Cashboxes (phase 3)
 - Every movement of money lands in exactly one **cashbox**: a cashier till, the main safe, a bank account or a wallet

@@ -24,6 +24,10 @@
  <td class="num">{% if perms.finance.view_expense %}<a href="{% url 'expense_page' %}?from={{ d1|date:'Y-m-d' }}&to={{ d2|date:'Y-m-d' }}&revenue={{ r.item.pk }}{% for s in F.sections %}&section={{ s }}{% endfor %}">{{ r.expenses|money }}</a>{% else %}{{ r.expenses|money }}{% endif %}</td>
  <td class="num fw-bold {% if r.net < 0 %}text-danger{% else %}text-success{% endif %}">{{ r.net|money }}</td><td class="num">{% if r.margin is not None %}{{ r.margin|floatformat:1 }}%{% else %}—{% endif %}</td>
  <td class="d-none d-md-table-cell"><div class="cmp"><span class="cmp-in" style="width:{{ r.ih|floatformat:1 }}%"></span></div><div class="cmp"><span class="cmp-out" style="width:{{ r.eh|floatformat:1 }}%"></span></div></td></tr>{% endfor %}
+{% for r in rv.other_rows %}<tr><td class="fw-semibold">{{ r.item }} <span class="badge text-bg-light">{% if r.kind == "source" %}{% trans "Other revenue" %}{% else %}{% trans "Party invoice" %}{% endif %}</span></td>
+ <td class="num">{% if r.kind == "source" %}<a href="{% url 'revenue_entries' %}?from={{ d1|date:'Y-m-d' }}&to={{ d2|date:'Y-m-d' }}">{{ r.income|money }}</a>{% else %}{{ r.income|money }}{% endif %}</td>
+ <td class="num">—</td><td class="num fw-bold text-success">{{ r.net|money }}</td><td class="num">100.0%</td>
+ <td class="d-none d-md-table-cell"><div class="cmp"><span class="cmp-in" style="width:{{ r.ih|floatformat:1 }}%"></span></div></td></tr>{% endfor %}
 <tr class="text-muted"><td>{% trans "Expenses not linked to a revenue item" %}</td><td class="num">—</td>
  <td class="num">{% if perms.finance.view_expense %}<a href="{% url 'expense_page' %}?from={{ d1|date:'Y-m-d' }}&to={{ d2|date:'Y-m-d' }}&revenue=0">{{ rv.unlinked|money }}</a>{% else %}{{ rv.unlinked|money }}{% endif %}</td><td class="num">-{{ rv.unlinked|money }}</td><td></td>
  <td class="d-none d-md-table-cell"><div class="cmp"><span class="cmp-out" style="width:{{ rv.unlinked_h|floatformat:1 }}%"></span></div></td></tr></tbody>
@@ -36,7 +40,8 @@
 
 <div class="row g-3 mb-3">
  <div class="col-md-6"><div class="card h-100"><div class="card-header">{% trans "Income by category" %}</div><table class="table table-sm mb-0"><tbody>
-  {% for c,a in data.income_by_cat %}<tr><td>{{ c }}</td><td class="num">{{ a|money }}</td></tr>{% empty %}<tr><td class="text-muted text-center py-3">—</td></tr>{% endfor %}</tbody></table></div></div>
+  {% for c,a in data.income_by_cat %}<tr><td>{{ c }}</td><td class="num">{{ a|money }}</td></tr>{% endfor %}
+  {% for c,a in data.other_income_by_source %}<tr><td>{{ c }} <span class="badge text-bg-light">{% trans "Other revenue" %}</span></td><td class="num">{{ a|money }}</td></tr>{% empty %}{% if not data.income_by_cat %}<tr><td class="text-muted text-center py-3">—</td></tr>{% endif %}{% endfor %}</tbody></table></div></div>
  <div class="col-md-6"><div class="card h-100"><div class="card-header">{% trans "Expenses by category" %}</div><table class="table table-sm mb-0"><tbody>
   {% for c,a in data.expense_by_cat %}<tr><td>{% if perms.finance.view_expense %}<a href="{% url 'expense_page' %}?from={{ d1|date:'Y-m-d' }}&to={{ d2|date:'Y-m-d' }}&category={{ c.pk }}">{{ c }}</a>{% else %}{{ c }}{% endif %}</td><td class="num">{{ a|money }}</td></tr>{% empty %}<tr><td class="text-muted text-center py-3">—</td></tr>{% endfor %}</tbody></table></div></div>
 </div>

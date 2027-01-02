@@ -216,6 +216,8 @@ class FeeCategory(models.Model):
                                             verbose_name=_("Linked revenue items"))
     monthly_budget = models.DecimalField(_("Monthly budget"), max_digits=12, decimal_places=2, default=0,
                                          help_text=_("Expense categories only. 0 = no budget."))
+    account = models.ForeignKey("finance.Account", verbose_name=_("Chart of accounts"), on_delete=models.PROTECT,
+                                null=True, blank=True, related_name="fee_categories")
 
     class Meta:
         ordering = ["kind", "id"]
@@ -235,6 +237,8 @@ class ExpenseItem(models.Model):
     is_active = models.BooleanField(_("Active"), default=True)
     revenue_items = models.ManyToManyField(FeeCategory, blank=True, related_name="linked_expense_items",
                                            verbose_name=_("Linked revenue items"), limit_choices_to={"kind": "fee"})
+    account = models.ForeignKey("finance.Account", verbose_name=_("Expense account"), on_delete=models.PROTECT,
+                                null=True, blank=True, related_name="expense_items")
 
     class Meta:
         ordering = ["category_id", "name"]
@@ -297,6 +301,9 @@ class AccessRight(models.Model):
             ("view_audit", "View the audit log"),
             ("edit_locked_period", "Edit entries in a locked period"),
             ("rollover_students", "Term rollover (copy students to another term)"),
+            ("view_financial_results", "View financial results (income, expenses and net result)"),
+            ("view_cashbox_balances", "View all cashbox balances"),
+            ("view_own_cashbox_balances", "View assigned cashbox balances only"),
         ]
 
 
@@ -361,6 +368,8 @@ class Cashbox(models.Model):
                                   related_name="cashbox", help_text=_("Non-cash receivables paid with this method land here."))
     section = models.ForeignKey(Section, verbose_name=_("Section"), null=True, blank=True, on_delete=models.SET_NULL,
                                 help_text=_("Optional. Empty = shared by all sections."))
+    account = models.ForeignKey("finance.Account", verbose_name=_("Chart of accounts"), on_delete=models.PROTECT,
+                                null=True, blank=True, related_name="cashboxes")
     sort_order = models.PositiveSmallIntegerField(_("Order"), default=0)
     is_active = models.BooleanField(_("Active"), default=True)
     created_at = models.DateTimeField(auto_now_add=True, null=True)

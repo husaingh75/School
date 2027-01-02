@@ -47,7 +47,19 @@ PERIODS = ("today", "week", "month", "year")
 
 
 def allowed(user):
-    return [w for w in WIDGETS if user.has_perm(f"core.{w[1]}")]
+    sensitive = {"kpis", "today", "mtd", "cashboxes", "trend", "ageing", "revenue_cat", "bus_summary",
+                 "expense_cat", "rate_grade", "rate_section", "debtors", "latest_payments", "latest_expenses"}
+    out = []
+    for w in WIDGETS:
+        if not user.has_perm(f"core.{w[1]}"):
+            continue
+        if w[0] == "cashboxes":
+            if not (user.has_perm("core.view_cashbox_balances") or user.has_perm("core.view_own_cashbox_balances")):
+                continue
+        elif w[0] in sensitive and not user.has_perm("core.view_financial_results"):
+            continue
+        out.append(w)
+    return out
 
 
 # ---- filters ------------------------------------------------------------------------------------
@@ -100,6 +112,11 @@ class DashFilters(Filters):
             qs = qs.filter(section__in=self.sections)
         return qs.filter(date__range=(d1 or self.d1, d2 or self.d2))
 
+    def other_revenues(self, d1=None, d2=None):
+        from finance.models import RevenueEntry
+        qs = RevenueEntry.objects.filter(cashbox__in=scope.cashboxes_for(self.user))
+        return qs.filter(date__range=(d1 or self.d1, d2 or self.d2))
+
     def link_qs(self, dates=True, **extra):
         """Query string for drill-down links (same filters)."""
         from django.http import QueryDict
@@ -143,6 +160,10 @@ def _bars(items, user=None):
 def w_kpis(F):
     u = F.user
     k = S.kpis(F.students(), F.expenses())
+    from reports.services import financial
+    period_results = financial(
+        F.d1, F.d2, "day" if (F.d2 - F.d1).days <= 62 else "month",
+        allocs=F.allocations(), exps=F.expenses(), other_revenues=F.other_revenues())
     cards = []
     if u.has_perm("core.dash_students"):
         cards.append({"label": _("Total students"), "d": str(k["students"]), "icon": "people", "c": "#1f4e79",
@@ -162,19 +183,18 @@ def w_kpis(F):
         {"label": _("Remaining bus balance"), "d": _m(k["remaining_bus"]), "icon": "bus-front", "c": "#0ba5ec"},
         {"label": _("Remaining other fees balance"), "d": _m(k["remaining_other"]), "icon": "collection", "c": "#7a5af8"},
     ]
-    if u.has_perm("core.dash_expenses"):
-        cards.append({"label": _("Total expenses") + " (" + _("period") + ")", "d": _m(k["total_expenses"]), "icon": "wallet2", "c": "#f04438",
-                      "link": _url("expense_page", u, "finance.view_expense", F.link_qs())})
-    if u.has_perm("core.dash_cashboxes"):
-        boxes = [b for b in scope.cashboxes_for(u) if b.is_active]
-        cards.append({"label": _("Cashbox total"), "d": _m(sum((r["balance"] for r in S.cashbox_balances(boxes)), ZERO)), "icon": "safe", "c": "#0e9384",
-                      "link": _url("cashbox_list", u, None)})
-    return {"type": "cards", "cards": cards, "empty": not k["students"] and not k["total_expenses"]}
+    cards.append({"label": _("Total revenues") + " (" + _("period") + ")", "d": _m(period_results["income"]), "icon": "cash-stack", "c": "#12b76a",
+                  "link": _url("financial_report", u, "reports.view_report_financial", F.link_qs(), "monthly")})
+    cards.append({"label": _("Total expenses") + " (" + _("period") + ")", "d": _m(period_results["expenses"]), "icon": "wallet2", "c": "#f04438",
+                  "link": _url("expense_page", u, "finance.view_expense", F.link_qs())})
+    cards.append({"label": _("Net result") + " (" + _("period") + ")", "d": _m(period_results["net"]), "icon": "plus-slash-minus", "c": "#1f4e79",
+                  "link": _url("financial_report", u, "reports.view_report_financial", F.link_qs(), "monthly")})
+    return {"type": "cards", "cards": cards, "empty": not k["students"] and not period_results["expenses"] and not period_results["income"]}
 
 
 def w_today(F):
     t = date.today()
-    inc = S._sum(F.allocations(t, t))
+    inc = S._sum(F.allocations(t, t)) + S._sum(F.other_revenues(t, t))
     exp = S._sum(F.expenses(t, t))
     n = F.allocations(t, t).values("payment_id").distinct().count()
     u, qs = F.user, F.link_qs(dates=False, **{"from": t.isoformat(), "to": t.isoformat()})
@@ -191,8 +211,10 @@ def w_mtd(F):
     p_end = m1 - timedelta(days=1)
     p1 = p_end.replace(day=1)
     p2 = p1.replace(day=min(t.day, p_end.day))
-    cur_i, cur_e = S._sum(F.allocations(m1, t)), S._sum(F.expenses(m1, t))
-    prv_i, prv_e = S._sum(F.allocations(p1, p2)), S._sum(F.expenses(p1, p2))
+    cur_i = S._sum(F.allocations(m1, t)) + S._sum(F.other_revenues(m1, t))
+    cur_e = S._sum(F.expenses(m1, t))
+    prv_i = S._sum(F.allocations(p1, p2)) + S._sum(F.other_revenues(p1, p2))
+    prv_e = S._sum(F.expenses(p1, p2))
 
     def ch(a, b):
         return None if not b else round(float((a - b) / b * 100), 1)
@@ -205,21 +227,25 @@ def w_mtd(F):
 
 def w_cashboxes(F):
     u = F.user
-    boxes = [b for b in scope.cashboxes_for(u).order_by("sort_order", "name") if b.is_active]
+    boxes = [b for b in scope.cashboxes_with_balance_access(u).order_by("sort_order", "name") if b.is_active]
     rows = S.cashbox_balances(boxes)
     items = [{"label": str(r["box"]), "v": r["balance"], "sub": r["box"].get_kind_display(),
               "link": _url("balance_details", u, None, f"account=cashbox:{r['box'].pk}") if (u.has_perm("core.view_balances") or u.has_perm("reports.view_report_cashboxes")) else ""}
              for r in rows]
-    total = sum((r["balance"] for r in rows), ZERO)
-    return {"type": "bars", "items": _bars(items), "total": _m(total), "total_label": _("Total"), "empty": not items}
+    show_total = u.has_perm("core.view_cashbox_balances")
+    total = sum((r["balance"] for r in rows), ZERO) if show_total else None
+    return {"type": "bars", "items": _bars(items), "total": _m(total) if total is not None else "",
+            "total_label": _("Total") if show_total else "", "empty": not items}
 
 
 def w_trend(F):
-    allocs, exps = F.allocations(), F.expenses()
+    allocs, exps, other = F.allocations(), F.expenses(), F.other_revenues()
     days = (F.d2 - F.d1).days
     if days <= 62:
         keys = [F.d1 + timedelta(days=i) for i in range(days + 1)]
         inc = {r["payment__date"]: r["t"] for r in allocs.values("payment__date").annotate(t=Sum("amount"))}
+        for r in other.values("date").annotate(t=Sum("amount")):
+            inc[r["date"]] = inc.get(r["date"], ZERO) + r["t"]
         exp = {r["date"]: r["t"] for r in exps.values("date").annotate(t=Sum("amount"))}
         labels = [k.strftime("%m-%d") for k in keys]
     else:
@@ -229,6 +255,9 @@ def w_trend(F):
             y, m = (y + 1, 1) if m == 12 else (y, m + 1)
         norm = lambda d: {(k.date() if hasattr(k, "date") else k): v for k, v in d.items()}
         inc = norm({r["m"]: r["t"] for r in allocs.annotate(m=TruncMonth("payment__date")).values("m").annotate(t=Sum("amount"))})
+        other_inc = norm({r["m"]: r["t"] for r in other.annotate(m=TruncMonth("date")).values("m").annotate(t=Sum("amount"))})
+        for k, value in other_inc.items():
+            inc[k] = inc.get(k, ZERO) + value
         exp = norm({r["m"]: r["t"] for r in exps.annotate(m=TruncMonth("date")).values("m").annotate(t=Sum("amount"))})
         labels = [k.strftime("%Y-%m") for k in keys]
     a = [float(inc.get(k, ZERO)) for k in keys]
@@ -243,10 +272,17 @@ def w_trend(F):
 
 def w_revenue_cat(F):
     from .models import FeeCategory
+    from finance.models import RevenueSource
     cats = {c.pk: c for c in FeeCategory.objects.all()}
     rows = F.allocations().values("category_id").annotate(t=Sum("amount")).order_by("-t")
     items = [{"label": str(cats[r["category_id"]]), "v": r["t"],
               "link": _url("payment_list", F.user, "finance.view_payment", F.link_qs(category=r["category_id"]))} for r in rows]
+    others = F.other_revenues().values("source_id").annotate(t=Sum("amount")).order_by("-t")
+    sources = {s.pk: s for s in RevenueSource.objects.filter(pk__in=[r["source_id"] for r in others])}
+    items.extend({"label": str(sources[r["source_id"]]), "v": r["t"],
+                  "link": _url("revenue_source_report", F.user, "reports.view_report_revenue_sources", F.link_qs())}
+                 for r in others if r["source_id"] in sources)
+    items.sort(key=lambda x: -x["v"])
     return {"type": "bars", "items": _bars(items), "color": "#12b76a", "empty": not items}
 
 
@@ -345,7 +381,7 @@ def w_latest_expenses(F):
 def compute(request, key, use_cache=True):
     """-> dict for one widget, or None when the user may not see it."""
     w = WIDGET_KEYS.get(key)
-    if not w or not request.user.has_perm(f"core.{w[1]}"):
+    if not w or w not in allowed(request.user):
         return None
     F = DashFilters(request)
     raw = "|".join([str(request.user.pk), key, request.get_full_path(), str(date.today()), request.LANGUAGE_CODE if hasattr(request, "LANGUAGE_CODE") else ""])

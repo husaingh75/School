@@ -1,7 +1,7 @@
 from django.urls import path
 from django.views.generic import RedirectView
 
-from . import views, views_cash
+from . import views, views_cash, accounting_views
 
 urlpatterns = [
     path("payments/", RedirectView.as_view(pattern_name="payment_list", query_string=True, permanent=True)),   # old bookmarks
@@ -41,4 +41,28 @@ urlpatterns = [
     path("cashboxes/report/balances/", views_cash.cashbox_balances_report, name="cashbox_balances"),
     path("cashboxes/report/counts/", views_cash.count_report, name="count_report"),
     path("cashboxes/report/performance/", views_cash.cashier_performance, name="cashier_performance"),
+    path("accounting/accounts/", accounting_views.accounts, name="account_list"),
+    path("accounting/accounts/<int:pk>/delete/", accounting_views.account_delete, name="account_delete"),
+    path("accounting/revenue-sources/", accounting_views.revenue_sources, name="revenue_sources"),
+    path("accounting/revenue-sources/<int:pk>/delete/", accounting_views.revenue_source_delete, name="revenue_source_delete"),
+    path("accounting/revenues/", accounting_views.revenue_entries, name="revenue_entries"),
+    path("accounting/revenues/<int:pk>/delete/", accounting_views.revenue_entry_delete, name="revenue_entry_delete"),
+    path("accounting/parties/", accounting_views.parties, name="party_list"),
+    path("accounting/parties/<int:pk>/delete/", accounting_views.party_delete, name="party_delete"),
+    path("accounting/parties/<int:pk>/statement/", accounting_views.party_statement, name="party_statement"),
+    path("accounting/invoices/", accounting_views.invoices, name="invoice_list"),
+    path("accounting/invoices/<int:pk>/void/", accounting_views.invoice_void, name="invoice_void"),
+    path("accounting/invoices/<int:pk>/print/", accounting_views.invoice_print, name="invoice_print"),
+    path("accounting/invoices/<int:pk>/attachments/<int:attachment_pk>/", accounting_views.invoice_attachment_view,
+         name="invoice_attachment_view"),
+    path("accounting/invoices/<int:pk>/attachments/<int:attachment_pk>/delete/", accounting_views.invoice_attachment_delete,
+         name="invoice_attachment_delete"),
+    path("accounting/notes/", accounting_views.invoice_notes, name="invoice_notes"),
+    path("accounting/notes/<int:pk>/delete/", accounting_views.invoice_note_delete, name="invoice_note_delete"),
+    path("accounting/collections/", accounting_views.collections, name="party_collections"),
+    path("accounting/collections/<int:pk>/receipt/", accounting_views.collection_receipt, name="collection_receipt"),
+    path("accounting/reports/party-balances/", accounting_views.party_balances_report, name="party_balances_report"),
+    path("accounting/reports/revenue-sources/", accounting_views.revenue_source_report, name="revenue_source_report"),
+    path("accounting/reports/invoice-ageing/", accounting_views.invoice_ageing, name="invoice_ageing"),
+    path("accounting/reports/accounts/", accounting_views.account_ledger_report, name="account_ledger_report"),
 ]

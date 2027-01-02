@@ -18,13 +18,16 @@ class AccountMiddleware:
 
     def __call__(self, request):
         audit.set_request(request)
-        user = getattr(request, "user", None)
-        if user is not None and user.is_authenticated:
-            r = self._idle(request) or self._password(request)
-            if r:
-                return r
-            self._auto_backup()
-        return self.get_response(request)
+        try:
+            user = getattr(request, "user", None)
+            if user is not None and user.is_authenticated:
+                r = self._idle(request) or self._password(request)
+                if r:
+                    return r
+                self._auto_backup()
+            return self.get_response(request)
+        finally:
+            audit.set_request(None)
 
     def _idle(self, request):
         from .models import SchoolSettings

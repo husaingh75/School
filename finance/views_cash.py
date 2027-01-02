@@ -25,7 +25,10 @@ def _need_any(user, *perms):
 
 
 def _box(request, pk):
-    return get_object_or_404(scope.cashboxes_for(request.user), pk=pk)
+    if not (request.user.has_perm("core.view_cashbox_balances")
+            or request.user.has_perm("core.view_own_cashbox_balances")):
+        raise PermissionDenied
+    return get_object_or_404(scope.cashboxes_with_balance_access(request.user), pk=pk)
 
 
 @login_required
@@ -34,15 +37,23 @@ def cashbox_list(request):
     u = request.user
     _need_any(u, "core.view_cashbox", "core.view_balances", "finance.view_cashcount", "finance.add_cashcount")
     boxes = list(scope.cashboxes_for(u).prefetch_related("users"))
+    can_balance = u.has_perm("core.view_cashbox_balances") or u.has_perm("core.view_own_cashbox_balances")
+    visible_balances = scope.cashboxes_with_balance_access(u) if can_balance else Cashbox.objects.none()
+    balance_ids = set(visible_balances.values_list("pk", flat=True))
+    boxes = [b for b in boxes if can_balance is False or b.pk in balance_ids]
     today = _date.today()
-    bal = {r["box"].pk: r["balance"] for r in S.cashbox_balances(boxes)}
+    bal = {r["box"].pk: r["balance"] for r in S.cashbox_balances(boxes)} if can_balance else {}
     last = {}
     for c in CashCount.objects.filter(cashbox__in=boxes, status=CashCount.Status.CLOSED).order_by("cashbox_id", "-date"):
         last.setdefault(c.cashbox_id, c)
-    rows = [{"box": b, "balance": bal[b.pk], "pending": S.pending_out(b), "last": last.get(b.pk),
+    rows = [{"box": b, "balance": bal.get(b.pk), "pending": S.pending_out(b) if can_balance else None,
+             "last": last.get(b.pk) if can_balance else None,
              "closed_today": bool(last.get(b.pk) and last[b.pk].date >= today)} for b in boxes]
-    total = sum((r["balance"] for r in rows if r["box"].is_active), S.ZERO)
-    return render(request, "finance/cashboxes.html", {"rows": rows, "total": total, "today": today})
+    total = sum((r["balance"] for r in rows if r["box"].is_active), S.ZERO) if u.has_perm("core.view_cashbox_balances") else None
+    return render(request, "finance/cashboxes.html", {"rows": rows, "total": total, "today": today,
+                                                       "show_balances": can_balance,
+                                                       "show_total": u.has_perm("core.view_cashbox_balances"),
+                                                       "own_only": can_balance and not u.has_perm("core.view_cashbox_balances")})
 
 
 @login_required
@@ -128,6 +139,9 @@ def day_sheet(request, pk):
              [_("Closing balance"), sheet["closing"]]]),
             (_("Receivables"), [_("Receipt"), _("Student"), _("Payment method"), _("Amount")],
              [[f"{p.receipt_book.book_number}/{p.receipt_no}", p.student.full_name, str(p.method), p.t] for p in sheet["payments"]]),
+            (_("Other receipts"), [_("Receipt"), _("Date"), _("Type"), _("Party / source"), _("Amount")],
+             [[r.number, r.date, _("Other revenue"), str(r.source), r.amount] for r in sheet["other_revenues"]]
+             + [[p.number, p.date, _("Creditor collection"), str(p.party), p.amount] for p in sheet["party_collections"]]),
             (_("Expenses"), [_("Number"), _("Expense category"), _("Description"), _("Amount")],
              [[e.number, str(e.category), e.description, e.amount] for e in sheet["expenses"]])])
     return render(request, "finance/day_sheet.html", {"s": sheet, "box": box, "d": d, "prev": d - timedelta(days=1), "next": d + timedelta(days=1),
@@ -139,8 +153,12 @@ def day_sheet(request, pk):
 def cashbox_balances_report(request):
     """Balance of every cashbox at any date (totals reconcile with the dashboard's cashbox total)."""
     _need_any(request.user, "reports.view_report_cashboxes", "core.view_balances")
+    if not (request.user.has_perm("core.view_cashbox_balances")
+            or request.user.has_perm("core.view_own_cashbox_balances")):
+        raise PermissionDenied
     at = _date_param(request, "date", _date.today())
-    boxes = scope.cashboxes_for(request.user)
+    boxes = scope.cashboxes_with_balance_access(request.user)
+    own_only = request.user.has_perm("core.view_own_cashbox_balances") and not request.user.has_perm("core.view_cashbox_balances")
     kinds = strs(request.GET, "kind", set(Cashbox.Kind.values))
     sel = qids(request.GET, "cashbox")
     if kinds:
@@ -154,22 +172,28 @@ def cashbox_balances_report(request):
     for r in rows:
         k = by_kind.setdefault(r["box"].kind, {"label": r["box"].get_kind_display(), "amount": S.ZERO, "count": 0})
         k["amount"] += r["balance"]; k["count"] += 1
-    total = sum((r["balance"] for r in rows), S.ZERO)
+    total = sum((r["balance"] for r in rows), S.ZERO) if not own_only else None
     if request.GET.get("export") == "xlsx":
         from core.excel import tables_response
-        return tables_response(f"cashbox_balances_{at}.xlsx", [(_("Cashbox balances"), [_("Cashbox"), _("Type"), _("Opening balance"), _("Balance")],
-            [[str(r["box"]), r["box"].get_kind_display(), r["opening"], r["balance"]] for r in rows] + [[_("Total"), "", "", total]])])
+        data = [[str(r["box"]), r["box"].get_kind_display(), r["opening"], r["balance"]] for r in rows]
+        if not own_only:
+            data.append([_("Total"), "", "", total])
+        return tables_response(f"cashbox_balances_{at}.xlsx", [(_("Cashbox balances"), [_("Cashbox"), _("Type"), _("Opening balance"), _("Balance")], data)])
     return render(request, "finance/report_cashbox_balances.html", {
         "rows": rows, "total": total, "by_kind": list(by_kind.values()), "at": at, "kinds": kinds, "sel": sel,
-        "kind_choices": Cashbox.Kind.choices, "boxes": scope.cashboxes_for(request.user)})
+        "kind_choices": Cashbox.Kind.choices, "boxes": boxes, "own_only": own_only})
 
 
 @login_required
 def count_report(request):
     """Cash count / closing history with shortages and overages."""
     _need_any(request.user, "reports.view_report_cashcounts", "finance.view_cashcount")
+    if not (request.user.has_perm("core.view_cashbox_balances")
+            or request.user.has_perm("core.view_own_cashbox_balances")):
+        raise PermissionDenied
     d1, d2 = _period(request, _date.today().replace(day=1))
-    qs = CashCount.objects.filter(cashbox__in=scope.cashboxes_for(request.user), date__range=(d1, d2)).select_related("cashbox", "closed_by", "reopened_by")
+    boxes = scope.cashboxes_with_balance_access(request.user)
+    qs = CashCount.objects.filter(cashbox__in=boxes, date__range=(d1, d2)).select_related("cashbox", "closed_by", "reopened_by")
     sel = qids(request.GET, "cashbox")
     if sel:
         qs = qs.filter(cashbox__in=sel)
@@ -194,13 +218,15 @@ def count_report(request):
             [[r.date, str(r.cashbox), r.expected, r.counted, r.difference, r.reason, r.get_status_display(), r.closed_by.username if r.closed_by else ""] for r in rows]
             + [["", _("Total"), "", "", tot["net"], "", "", ""]])])
     return render(request, "finance/report_counts.html", {"rows": rows, "tot": tot, "d1": d1, "d2": d2, "sel": sel, "kinds": kinds, "st": st,
-                                                          "boxes": scope.cashboxes_for(request.user), "statuses": CashCount.Status.choices,
+                                                          "boxes": boxes, "statuses": CashCount.Status.choices,
                                                           "kind_choices": [("short", _("Shortage")), ("over", _("Overage")), ("ok", _("No difference"))]})
 
 
 @login_required
 def cashier_performance(request):
     _need_any(request.user, "reports.view_report_cashier_perf")
+    if not request.user.has_perm("core.view_financial_results"):
+        raise PermissionDenied
     from django.contrib.auth.models import User
     F = Filters(request)
     d1, d2 = _period(request, _date.today().replace(day=1))

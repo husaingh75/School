@@ -10,7 +10,7 @@ from core import appearance as _ap
 from core import scope
 from core.models import Cashbox, FeeCategory, PaymentMethod, Section
 from students.models import Student
-from .models import ReceiptBook, Payment, StudentCharge
+from .models import ReceiptBook, Payment, StudentCharge, Invoice
 
 
 class ReceiptBookForm(StyledMixin, forms.ModelForm):
@@ -155,12 +155,14 @@ class ExpenseForm(StyledMixin, forms.Form):
     vat_amount = forms.DecimalField(label=_("VAT included"), min_value=Decimal("0"), max_digits=12, decimal_places=2, required=False)
     section = forms.ModelChoiceField(Section.objects.none(), label=_("Section"), required=False)
     revenue_item = forms.ModelChoiceField(FeeCategory.objects.none(), label=_("Revenue item"), required=False)
+    party_invoice = forms.ModelChoiceField(Invoice.objects.none(), label=_("Payable invoice"), required=False,
+                                            help_text=_("Optional. The expense amount will be applied to this debtor invoice."))
     description = forms.CharField(label=_("Description"), required=False, max_length=255)
     attachment = forms.FileField(label=_("Invoice / receipt (PDF or image)"), required=False)
 
-    def __init__(self, *a, user=None, **kw):
+    def __init__(self, *a, user=None, linked_expense=None, **kw):
         super().__init__(*a, **kw)
-        self.user, self.warning = user, None
+        self.user, self.warning, self.linked_expense = user, None, linked_expense
         self.fields["category"].queryset = FeeCategory.objects.filter(kind="expense", is_active=True)
         self.fields["item"].queryset = ExpenseItem.objects.filter(is_active=True).select_related("category")
         self.fields["method"].queryset = PaymentMethod.objects.filter(is_active=True)
@@ -169,6 +171,11 @@ class ExpenseForm(StyledMixin, forms.Form):
         self.fields["section"].empty_label = _("General / shared")
         self.fields["revenue_item"].queryset = FeeCategory.objects.filter(kind="fee", is_active=True)
         self.fields["revenue_item"].empty_label = _("Default from the expense item")
+        self.fields["party_invoice"].queryset = Invoice.objects.filter(
+            direction=Invoice.Direction.PAYABLE, status__in=[Invoice.Status.UNPAID, Invoice.Status.PARTIAL]
+        ).select_related("party").prefetch_related("settlements", "notes_set")
+        if linked_expense and linked_expense.party_invoice_id:
+            self.fields["party_invoice"].queryset |= Invoice.objects.filter(pk=linked_expense.party_invoice_id)
         a = scope.access(user)
         if a["hide_section"]:
             self.fields.pop("section")
@@ -201,6 +208,17 @@ class ExpenseForm(StyledMixin, forms.Form):
             c["section"] = Section.objects.filter(pk=d).first() if d else None
         if c.get("revenue_item") is None and item is not None:
             c["revenue_item"] = item.default_revenue_item()
+        invoice = c.get("party_invoice")
+        if invoice:
+            if invoice.direction != Invoice.Direction.PAYABLE:
+                self.add_error("party_invoice", _("Expenses can only be linked to payable invoices."))
+            else:
+                remaining = invoice.remaining
+                if self.linked_expense and self.linked_expense.party_invoice_id == invoice.pk:
+                    remaining += self.linked_expense.amount
+                if c.get("amount") is not None and c["amount"] > remaining:
+                    self.add_error("amount", _("The expense exceeds the invoice's remaining balance (%(amount)s).") %
+                                   {"amount": remaining})
         return c
 
 

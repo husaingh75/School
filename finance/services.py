@@ -262,7 +262,8 @@ def default_cashbox_for_expense(method, user=None):
     return Cashbox.objects.filter(cashier__user=user, is_active=True).first() if user else None
 
 
-FLOW_KEYS = ("receipts", "transfers_in", "advances_back", "adjust_in", "expenses", "transfers_out", "advances_out", "adjust_out")
+FLOW_KEYS = ("receipts", "other_revenues", "party_collections", "transfers_in", "advances_back", "adjust_in",
+             "expenses", "transfers_out", "advances_out", "adjust_out")
 
 
 def _grouped(qs, key, field="amount"):
@@ -271,12 +272,14 @@ def _grouped(qs, key, field="amount"):
 
 def box_flows(boxes, d1=None, d2=None):
     """{box_id: {flow: amount, ..., "in", "out", "net"}} for many cashboxes with a handful of grouped queries."""
-    from .models import Expense, CashboxTransfer, Advance, AdvanceSettlement, CashCount
+    from .models import Expense, CashboxTransfer, Advance, AdvanceSettlement, CashCount, RevenueEntry, PartyPayment
     ids = [b.pk if hasattr(b, "pk") else b for b in boxes]
     confirmed = CashboxTransfer.objects.filter(status=CashboxTransfer.Status.CONFIRMED)
     posted = CashCount.objects.filter(status=CashCount.Status.CLOSED, adjustment_posted=True, cashbox_id__in=ids)
     parts = {
         "receipts": _grouped(_rng(allocations().filter(payment__cashbox_id__in=ids), "payment__date", d1, d2), "payment__cashbox_id"),
+        "other_revenues": _grouped(_rng(RevenueEntry.objects.filter(cashbox_id__in=ids), "date", d1, d2), "cashbox_id"),
+        "party_collections": _grouped(_rng(PartyPayment.objects.filter(cashbox_id__in=ids), "date", d1, d2), "cashbox_id"),
         "transfers_in": _grouped(_rng(confirmed.filter(to_box_id__in=ids), "date", d1, d2), "to_box_id"),
         "transfers_out": _grouped(_rng(confirmed.filter(from_box_id__in=ids), "date", d1, d2), "from_box_id"),
         "expenses": _grouped(_rng(Expense.objects.filter(cashbox_id__in=ids), "date", d1, d2), "cashbox_id"),
@@ -289,7 +292,7 @@ def box_flows(boxes, d1=None, d2=None):
     out = {}
     for i in ids:
         f = {k: parts[k].get(i, ZERO) for k in FLOW_KEYS}
-        f["in"] = f["receipts"] + f["transfers_in"] + f["advances_back"] + f["adjust_in"]
+        f["in"] = f["receipts"] + f["other_revenues"] + f["party_collections"] + f["transfers_in"] + f["advances_back"] + f["adjust_in"]
         f["out"] = f["expenses"] + f["transfers_out"] + f["advances_out"] + f["adjust_out"]
         f["net"] = f["in"] - f["out"]
         out[i] = f
@@ -420,7 +423,7 @@ def balances_report(d1, d2, boxes=None):
 def ledger(kind, obj, d1, d2):
     """Every transaction of one cashbox ('cashbox'), cashier till ('cashier'), bank/wallet method ('method') or advance
     holder ('custody'), with a running balance. Returns (opening, rows, closing, totals); rows are limited to d1..d2."""
-    from .models import Payment, Expense, CashboxTransfer, Advance, AdvanceSettlement, CashCount
+    from .models import Payment, Expense, CashboxTransfer, Advance, AdvanceSettlement, CashCount, RevenueEntry, PartyPayment
     ev = []  # (date, order, id, type, ref, desc, incoming, outgoing)
 
     def exp_events(qs):
@@ -438,6 +441,10 @@ def ledger(kind, obj, d1, d2):
         for p in (Payment.objects.valid().filter(cashbox=obj).select_related("student", "receipt_book")
                   .annotate(t=Sum("allocations__amount"))):
             ev.append((p.date, 0, p.pk, "payment", f"{p.receipt_book.book_number}/{p.receipt_no}", p.student.full_name, p.t or ZERO, ZERO))
+        for r in RevenueEntry.objects.filter(cashbox=obj).select_related("source"):
+            ev.append((r.date, 0, r.pk, "other_revenue", r.number, str(r.source), r.amount, ZERO))
+        for p in PartyPayment.objects.filter(cashbox=obj).select_related("party"):
+            ev.append((p.date, 0, p.pk, "party_collection", p.number, str(p.party), p.amount, ZERO))
         tr = CashboxTransfer.objects.filter(status=CashboxTransfer.Status.CONFIRMED)
         for t in tr.filter(to_box=obj).select_related("from_box"):
             ev.append((t.date, 1, t.pk, "transfer_in", t.number, f"{t.from_box}" + (f" — {t.note}" if t.note else ""), t.amount, ZERO))
@@ -472,7 +479,7 @@ def ledger(kind, obj, d1, d2):
 
 def day_sheet(box, d):
     """Everything that happened in one cashbox on one day (prints on one page)."""
-    from .models import Payment, Expense, CashboxTransfer, Advance, AdvanceSettlement, CashCount
+    from .models import Payment, Expense, CashboxTransfer, Advance, AdvanceSettlement, CashCount, RevenueEntry, PartyPayment
     opening = cashbox_balance(box, d - timedelta(days=1))
     f = box_flows([box], d, d)[box.pk]
     pays = Payment.objects.valid().filter(cashbox=box, date=d).select_related("student", "receipt_book", "method").annotate(t=Sum("allocations__amount"))
@@ -483,6 +490,8 @@ def day_sheet(box, d):
     return {
         "box": box, "date": d, "opening": opening, "flows": f, "closing": opening + f["net"],
         "payments": list(pays.order_by("receipt_book__book_number", "receipt_no")),
+        "other_revenues": list(RevenueEntry.objects.filter(cashbox=box, date=d).select_related("source", "method")),
+        "party_collections": list(PartyPayment.objects.filter(cashbox=box, date=d).select_related("party", "method")),
         "by_method": sorted(({"method": k, **v} for k, v in by_method.items()), key=lambda r: -r["amount"]),
         "expenses": list(Expense.objects.filter(cashbox=box, date=d).select_related("category", "item")),
         "transfers": list(tr), "advances": list(Advance.objects.filter(cashbox=box, date=d).select_related("custodian")),

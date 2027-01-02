@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load i18n ui %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3 no-print"><h4>{% trans "Collection receipt" %} {{ payment.number }}</h4>{% if can_print %}<button class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer"></i> {% trans "Print" %}</button>{% endif %}</div>
+<div class="card mx-auto" style="max-width:760px"><div class="card-body p-4">
+ <div class="text-center border-bottom pb-3 mb-3"><h3>{{ school.school_name }}</h3>{% if school.school_name_en %}<div>{{ school.school_name_en }}</div>{% endif %}<div class="fw-bold mt-2">{% trans "Payment receipt" %}</div></div>
+ <div class="row g-3 mb-4"><div class="col-6"><span class="text-muted">{% trans "Receipt number" %}:</span> <strong>{{ payment.number }}</strong></div><div class="col-6 text-end"><span class="text-muted">{% trans "Date" %}:</span> <strong>{{ payment.date|date }}</strong></div>
+ <div class="col-6"><span class="text-muted">{% trans "Received from" %}:</span> <strong>{{ payment.party }}</strong></div><div class="col-6 text-end"><span class="text-muted">{% trans "Payment method" %}:</span> <strong>{{ payment.method }}</strong></div>
+ <div class="col-6"><span class="text-muted">{% trans "Cashbox" %}:</span> <strong>{{ payment.cashbox }}</strong></div><div class="col-6 text-end"><span class="text-muted">{% trans "Reference" %}:</span> <strong>{{ payment.reference|default:"—" }}</strong></div></div>
+ <div class="border rounded p-3 d-flex justify-content-between fs-5"><span>{% trans "Amount received" %}</span><strong>{{ payment.amount|money }} {{ school.currency_symbol }}</strong></div>
+ {% if payment.settlements.exists %}<h6 class="mt-4">{% trans "Invoice allocation" %}</h6><table class="table table-sm"><thead><tr><th>{% trans "Invoice" %}</th><th>{% trans "Party" %}</th><th class="num">{% trans "Allocated" %}</th></tr></thead><tbody>{% for item in payment.settlements.all %}<tr><td>{{ item.invoice.number }}</td><td>{{ item.invoice.party }}</td><td class="num">{{ item.amount|money }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+ {% if payment.notes %}<p class="mt-3">{{ payment.notes }}</p>{% endif %}<div class="text-muted small mt-5">{{ school.receipt_footer }}</div>
+</div></div>
+{% endblock %}

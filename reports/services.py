@@ -1,5 +1,5 @@
 from calendar import monthrange
-from collections import OrderedDict
+from collections import OrderedDict, defaultdict
 from datetime import date
 from decimal import Decimal
 
@@ -7,7 +7,7 @@ from django.db.models import Count, Max, Q, Sum
 from django.db.models.functions import TruncMonth
 
 from core.models import AcademicYear, FeeCategory, PaymentMethod
-from finance.models import Payment, PaymentAllocation
+from finance.models import Payment, PaymentAllocation, RevenueEntry
 from finance.services import student_balances
 from students.models import Student
 
@@ -133,7 +133,7 @@ def report_allocations(F, pc, students, d1, d2):
     return allocs
 
 
-def summary(d1, d2, q, grade, group, term=None, allocs=None):
+def summary(d1, d2, q, grade, group, term=None, allocs=None, other_revenues=None):
     """Collections between d1 and d2. group: 'none' | 'day' | 'month'. Pass `allocs` (already filtered) from new callers."""
     if allocs is None:
         pays = Payment.objects.valid().filter(date__range=(d1, d2), student__in=filtered_students(q, grade))
@@ -154,9 +154,15 @@ def summary(d1, d2, q, grade, group, term=None, allocs=None):
         series = [(r["m"], r["t"], r["n"]) for r in allocs.annotate(m=TruncMonth("payment__date")).values("m").annotate(
             t=Sum("amount"), n=Count("payment", distinct=True)).order_by("m")]
     total = allocs.aggregate(t=Sum("amount"))["t"] or ZERO
+    other_revenues = other_revenues if other_revenues is not None else RevenueEntry.objects.none()
+    other_revenues = other_revenues.filter(date__range=(d1, d2))
+    other_total = other_revenues.aggregate(t=Sum("amount"))["t"] or ZERO
+    other_by_source = list(other_revenues.values(
+        "source_id", "source__name", "source__name_en").annotate(t=Sum("amount")).order_by("-t"))
     pays = pays.select_related("student__grade", "student__section", "method", "receipt_book").annotate(
         sel_total=Sum("allocations__amount", filter=Q(allocations__in=allocs))).order_by("date", "receipt_book__book_number", "receipt_no")
-    return {"total": total, "count": pays.count(), "by_cat": by_cat, "by_method": by_method, "series": series, "payments": pays}
+    return {"total": total, "other_total": other_total, "other_by_source": other_by_source,
+            "count": pays.count(), "by_cat": by_cat, "by_method": by_method, "series": series, "payments": pays}
 
 
 def arrears(q=None, grade=None, year=None, term=None, students=None):
@@ -199,21 +205,59 @@ def grade_summary(year=None, term=None, students=None, by_section=False):
     return rows, tot
 
 
-def financial(d1, d2, group, allocs=None, exps=None):
+def financial(d1, d2, group, allocs=None, exps=None, other_revenues=None):
     """Income (fees collected) vs expenses. group: 'day' -> one row per day, 'month' -> one row per month.
     Every day/month in the range is listed, including those with no activity."""
-    from finance.models import Expense
+    from finance.models import Expense, RevenueEntry, Invoice, InvoiceNote
     allocs = allocs if allocs is not None else PaymentAllocation.objects.valid().filter(payment__date__range=(d1, d2))
     exps = exps if exps is not None else Expense.objects.filter(date__range=(d1, d2))
+    operating_expenses = exps.filter(party_invoice__isnull=True)
+    receivable_invoices = Invoice.objects.filter(direction=Invoice.Direction.RECEIVABLE, date__range=(d1, d2)).exclude(status=Invoice.Status.VOID)
+    payable_invoices = Invoice.objects.filter(direction=Invoice.Direction.PAYABLE, date__range=(d1, d2)).exclude(status=Invoice.Status.VOID)
+    note_rows = InvoiceNote.objects.filter(date__range=(d1, d2)).filter(
+        Q(invoice__isnull=True) | ~Q(invoice__status=Invoice.Status.VOID)).select_related("invoice", "party")
+    invoice_income = {r["date"]: r["t"] for r in receivable_invoices.values("date").annotate(t=Sum("total_amount"))}
+    invoice_expense = {r["date"]: r["t"] for r in payable_invoices.values("date").annotate(t=Sum("total_amount"))}
+    note_income, note_expense = defaultdict(lambda: ZERO), defaultdict(lambda: ZERO)
+    for note in note_rows:
+        direction = note.invoice.direction if note.invoice_id else (note.direction or (
+            Invoice.Direction.RECEIVABLE if note.party.party_type == "creditor" else Invoice.Direction.PAYABLE))
+        signed = note.signed_amount
+        if direction == Invoice.Direction.RECEIVABLE:
+            note_income[note.date] += signed
+        else:
+            note_expense[note.date] -= signed
     pays = Payment.objects.filter(pk__in=allocs.values("payment_id"))
+    other = (other_revenues if other_revenues is not None else RevenueEntry.objects.all()).filter(date__range=(d1, d2))
     if group == "day":
         inc = {r["payment__date"]: r["t"] for r in allocs.values("payment__date").annotate(t=Sum("amount"))}
-        exp = {r["date"]: r["t"] for r in exps.values("date").annotate(t=Sum("amount"))}
+        extra_inc = {r["date"]: r["t"] for r in other.values("date").annotate(t=Sum("amount"))}
+        exp = {r["date"]: r["t"] for r in operating_expenses.values("date").annotate(t=Sum("amount"))}
+        exp.update({k: exp.get(k, ZERO) + v for k, v in invoice_expense.items()})
         cnt = {r["date"]: r["n"] for r in pays.values("date").annotate(n=Count("id"))}
         keys = [date.fromordinal(o) for o in range(d1.toordinal(), d2.toordinal() + 1)]
     else:
         inc = {r["m"]: r["t"] for r in allocs.annotate(m=TruncMonth("payment__date")).values("m").annotate(t=Sum("amount"))}
-        exp = {r["m"]: r["t"] for r in exps.annotate(m=TruncMonth("date")).values("m").annotate(t=Sum("amount"))}
+        extra_inc = {r["m"]: r["t"] for r in other.annotate(m=TruncMonth("date")).values("m").annotate(t=Sum("amount"))}
+        exp = {r["m"]: r["t"] for r in operating_expenses.annotate(m=TruncMonth("date")).values("m").annotate(t=Sum("amount"))}
+        month_bucket = lambda d: d.replace(day=1)
+        for dt, value in invoice_expense.items():
+            k = month_bucket(dt); exp[k] = exp.get(k, ZERO) + value
+    if group == "day":
+        for dt, value in invoice_income.items():
+            inc[dt] = inc.get(dt, ZERO) + value
+            extra_inc[dt] = extra_inc.get(dt, ZERO)
+        for dt, value in note_income.items():
+            inc[dt] = inc.get(dt, ZERO) + value
+        for dt, value in note_expense.items():
+            exp[dt] = exp.get(dt, ZERO) + value
+    else:
+        for dt, value in invoice_income.items():
+            k = dt.replace(day=1); inc[k] = inc.get(k, ZERO) + value
+        for dt, value in note_income.items():
+            k = dt.replace(day=1); inc[k] = inc.get(k, ZERO) + value
+        for dt, value in note_expense.items():
+            k = dt.replace(day=1); exp[k] = exp.get(k, ZERO) + value
         cnt = {r["m"]: r["n"] for r in pays.annotate(m=TruncMonth("date")).values("m").annotate(n=Count("id"))}
         keys, y, m = [], d1.year, d1.month
         while (y, m) <= (d2.year, d2.month):
@@ -221,23 +265,29 @@ def financial(d1, d2, group, allocs=None, exps=None):
             y, m = (y + 1, 1) if m == 12 else (y, m + 1)
     # TruncMonth may return datetime on some backends -> normalise to date
     norm = lambda d: {(k.date() if hasattr(k, "date") else k): v for k, v in d.items()}
-    inc, exp, cnt = norm(inc), norm(exp), norm(cnt)
+    inc, extra_inc, exp, cnt = norm(inc), norm(extra_inc), norm(exp), norm(cnt)
     rows = []
     for k in keys:
-        i, e = inc.get(k, ZERO), exp.get(k, ZERO)
+        i, e = inc.get(k, ZERO) + extra_inc.get(k, ZERO), exp.get(k, ZERO)
         rows.append({"key": k, "income": i, "expenses": e, "net": i - e, "receipts": cnt.get(k, 0)})
     ti, te = sum((r["income"] for r in rows), ZERO), sum((r["expenses"] for r in rows), ZERO)
     cats = {c.pk: c for c in FeeCategory.objects.all()}
     inc_cat = [(cats[r["category_id"]], r["t"]) for r in allocs.values("category_id").annotate(t=Sum("amount")).order_by("-t")]
-    exp_cat = [(cats[r["category_id"]], r["t"]) for r in exps.values("category_id").annotate(t=Sum("amount")).order_by("-t")]
+    exp_cat = [(cats[r["category_id"]], r["t"]) for r in operating_expenses.values("category_id").annotate(t=Sum("amount")).order_by("-t")]
+    other_by_source = list(other.values("source_id", "source__name", "source__name_en").annotate(t=Sum("amount")).order_by("-t"))
+    from finance.models import RevenueSource
+    sources = {s.pk: s for s in RevenueSource.objects.filter(pk__in=[r["source_id"] for r in other_by_source])}
+    other_cat = [(sources[r["source_id"]], r["t"]) for r in other_by_source]
     active = [r for r in rows if r["income"] or r["expenses"]]
     return {"rows": rows, "income": ti, "expenses": te, "net": ti - te, "receipts": sum(cnt.values()),
-            "income_by_cat": inc_cat, "expense_by_cat": exp_cat, "max": max([max(r["income"], r["expenses"]) for r in rows] or [ZERO]) or Decimal("1"),
+            "income_by_cat": inc_cat, "other_income_by_source": other_cat, "expense_by_cat": exp_cat,
+            "max": max([max(r["income"], r["expenses"]) for r in rows] or [ZERO]) or Decimal("1"),
             "best": max(active, key=lambda r: r["net"], default=None), "active_periods": len(active),
-            "by_revenue": revenue_vs_expenses(allocs, exps), "budget": budget_vs_actual(exps, d1, d2)}
+            "by_revenue": revenue_vs_expenses(allocs, operating_expenses, other, receivable_invoices,
+                                               payable_invoices, note_rows), "budget": budget_vs_actual(operating_expenses, d1, d2)}
 
 
-def revenue_vs_expenses(allocs, exps):
+def revenue_vs_expenses(allocs, exps, other=None, receivable_invoices=None, payable_invoices=None, notes=None):
     """Per revenue item (fee category): collected, linked expenses, net, margin %. Expenses with no revenue item go to an
     'unlinked' row, so the grand total always equals total collected minus total expenses."""
     collected = {r["category_id"]: r["t"] for r in allocs.values("category_id").annotate(t=Sum("amount"))}
@@ -247,12 +297,41 @@ def revenue_vs_expenses(allocs, exps):
         i, e = collected.get(c.pk, ZERO), spent.get(c.pk, ZERO)
         rows.append({"item": c, "income": i, "expenses": e, "net": i - e, "margin": ((i - e) / i * 100) if i else None})
     unlinked = spent.get(None, ZERO)
-    ti, te = sum(collected.values(), ZERO), sum(spent.values(), ZERO)
+    extra = []
+    for r in (other.values("source_id").annotate(t=Sum("amount")).order_by("-t") if other is not None else []):
+        from finance.models import RevenueSource
+        source = RevenueSource.objects.get(pk=r["source_id"])
+        extra.append({"item": source, "kind": "source", "income": r["t"], "expenses": ZERO, "net": r["t"],
+                      "margin": Decimal("100"), "ih": 0, "eh": 0})
+    party_income = defaultdict(lambda: ZERO)
+    for r in (receivable_invoices.values("party_id", "party__name").annotate(t=Sum("total_amount"))
+              if receivable_invoices is not None else []):
+        party_income[r["party_id"]] += r["t"]
+    party_expense = (payable_invoices.aggregate(t=Sum("total_amount"))["t"] or ZERO
+                     if payable_invoices is not None else ZERO)
+    for note in notes or []:
+        direction = note.invoice.direction if note.invoice_id else (note.direction or (
+            "receivable" if note.party.party_type == "creditor" else "payable"))
+        if direction == "receivable":
+            party_income[note.party_id] += note.signed_amount
+        else:
+            party_expense -= note.signed_amount
+    from finance.models import Party
+    party_map = {p.pk: p for p in Party.objects.filter(pk__in=party_income)}
+    extra.extend({"item": party_map[pid], "kind": "invoice", "income": value, "expenses": ZERO, "net": value,
+                  "margin": Decimal("100") if value else None, "ih": 0, "eh": 0}
+                 for pid, value in party_income.items() if value)
+    ti = sum(collected.values(), ZERO) + sum((r["income"] for r in extra), ZERO)
+    te = sum(spent.values(), ZERO) + party_expense
+    # Expense invoices are not linked to fee revenue, so include them in the unlinked expense line.
+    unlinked += party_expense
     top = max([max(r["income"], r["expenses"]) for r in rows] + [unlinked, Decimal("1")])
     for r in rows:
         r["ih"], r["eh"] = float(r["income"] / top * 100), float(r["expenses"] / top * 100)
+    for r in extra:
+        r["ih"], r["eh"] = float(r["income"] / top * 100), 0
     return {"rows": rows, "unlinked": unlinked, "unlinked_h": float(unlinked / top * 100), "income": ti, "expenses": te, "net": ti - te,
-            "margin": ((ti - te) / ti * 100) if ti else None}
+            "margin": ((ti - te) / ti * 100) if ti else None, "other_rows": extra}
 
 
 def budget_vs_actual(exps, d1, d2):

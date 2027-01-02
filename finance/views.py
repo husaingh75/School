@@ -20,7 +20,7 @@ from core.numbers import parse_decimal
 from students.models import Student
 from .forms import (ReceiptBookForm, PaymentForm, ExpenseForm, TransferForm, AdvanceForm, CashCountForm)
 from .models import (ReceiptBook, Payment, PaymentAllocation, Expense, ExpenseAttachment, CashboxTransfer, CashCount,
-                     Advance, AdvanceSettlement)
+                     Advance, AdvanceSettlement, Invoice, InvoiceSettlement)
 from . import services as S
 
 
@@ -264,11 +264,23 @@ def _expense_ctx_common(user):
 def _save_expense(request, form, inst=None):
     c = form.cleaned_data
     e = inst or Expense(created_by=request.user)
+    old_invoice = Invoice.objects.filter(pk=e.party_invoice_id).first() if e.party_invoice_id else None
     e.date, e.category, e.item, e.amount = c["date"], c["category"], c["item"], c["amount"]
     e.method, e.cashbox, e.description = c["method"], c["cashbox"], c["description"]
     e.cashier = e.cashbox.cashier if (e.cashbox and e.cashbox.cashier_id) else None
     e.section, e.revenue_item, e.vat_amount = c.get("section"), c.get("revenue_item"), c.get("vat_amount") or Decimal("0")
-    e.save()
+    e.party_invoice = c.get("party_invoice")
+    with transaction.atomic():
+        e.save()
+        if e.party_invoice_id:
+            InvoiceSettlement.objects.update_or_create(
+                expense=e, defaults={"invoice": e.party_invoice, "amount": e.amount})
+        else:
+            InvoiceSettlement.objects.filter(expense=e).delete()
+        if old_invoice:
+            old_invoice.refresh_status()
+        if e.party_invoice_id:
+            e.party_invoice.refresh_status()
     f = c.get("attachment")
     if f:
         ExpenseAttachment.objects.create(expense=e, filename=f.name[:150], content_type=form.attachment_type, size=f.size,
@@ -354,9 +366,14 @@ def expense_page(request):
     visible = scope.cashboxes_for(request.user, active_only=True)
     page = Paginator(expenses.prefetch_related("attachments"), 100).get_page(request.GET.get("page")) if not print_mode else None
     sec_opts = ([("0", _("General / shared"))] + [(s.pk, str(s)) for s in scope.sections_for(request.user)])
+    show_results = request.user.has_perm("core.view_financial_results")
+    show_cash_balances = request.user.has_perm("core.view_cashbox_balances") or request.user.has_perm("core.view_own_cashbox_balances")
     ctx = {"form": form, "expenses": expenses if print_mode else page, "page": page, "print_mode": print_mode, "x": x, "F": F,
-           "qs_keep": F.querystring(), "total": S._sum(expenses), "month_total": month_total,
-           "balances": S.cashbox_balances(visible), "categories": FeeCategory.objects.filter(kind="expense"),
+           "qs_keep": F.querystring(), "total": S._sum(expenses) if show_results else None,
+           "month_total": month_total if show_results else None,
+           "show_results": show_results,
+           "balances": S.cashbox_balances(scope.cashboxes_with_balance_access(request.user)) if show_cash_balances else [],
+           "categories": FeeCategory.objects.filter(kind="expense"),
            "all_items": ExpenseItem.objects.select_related("category"), "cashboxes": scope.cashboxes_for(request.user),
            "methods": PaymentMethod.objects.all(), "sec_opts": sec_opts,
            "rev_opts": [("0", _("Not linked"))] + [(c.pk, str(c)) for c in FeeCategory.objects.filter(kind="fee")]}
@@ -378,7 +395,8 @@ def expense_edit(request, pk):
         return redirect("advance_list")
     init = {"category": e.category_id, "item": e.item_id, "method": e.method_id, "cashbox": e.cashbox_id, "section": e.section_id,
             "revenue_item": e.revenue_item_id, "vat_amount": e.vat_amount, "date": e.date, "amount": e.amount, "description": e.description}
-    form = ExpenseForm(request.POST or None, request.FILES or None, initial=init, user=request.user)
+    init["party_invoice"] = e.party_invoice_id
+    form = ExpenseForm(request.POST or None, request.FILES or None, initial=init, user=request.user, linked_expense=e)
     if request.method == "POST" and form.is_valid() and _expense_guard(request, form, e):
         _save_expense(request, form, e)
         messages.success(request, _("Saved."))
@@ -399,7 +417,11 @@ def expense_delete(request, pk):
         elif err:
             messages.error(request, err)
         else:
-            e.delete(); messages.success(request, _("Deleted."))
+            invoice = e.party_invoice
+            e.delete()
+            if invoice:
+                invoice.refresh_status()
+            messages.success(request, _("Deleted."))
     return redirect("expense_page")
 
 
@@ -719,20 +741,32 @@ def settlement_delete(request, pk):
 @login_required
 @permission_required("core.view_balances", raise_exception=True)
 def balances(request):
+    if not (request.user.has_perm("core.view_cashbox_balances")
+            or request.user.has_perm("core.view_own_cashbox_balances")):
+        raise PermissionDenied
     d1, d2 = _period(request)
-    visible = list(scope.cashboxes_for(request.user))
+    own_only = (request.user.has_perm("core.view_own_cashbox_balances")
+                and not request.user.has_perm("core.view_cashbox_balances"))
+    visible = list(scope.cashboxes_with_balance_access(request.user))
     boxes, btot = S.cashbox_report(visible, d1, d2)
-    all_boxes = scope.allowed_ids(request.user) is None
+    all_boxes = not own_only and scope.allowed_ids(request.user) is None
     cash, accounts, custody = S.balances_report(d1, d2, None if all_boxes else visible)
     if request.GET.get("export") == "xlsx":
         from core.excel import tables_response
-        return tables_response(f"balances_{d1}_{d2}.xlsx", [
-            (_("Cashboxes"), [_("Cashbox"), _("Type"), _("Opening balance"), _("Receivables"), _("Transfers in"), _("Advances returned"),
-                              _("Count adjustments"), _("Expenses"), _("Transfers sent"), _("Advances issued"), _("Closing balance")],
-             [[str(r["box"]), r["box"].get_kind_display(), r["opening"], r["move"]["receipts"], r["move"]["transfers_in"], r["move"]["advances_back"],
-               r["move"]["adjust_in"] - r["move"]["adjust_out"], r["move"]["expenses"], r["move"]["transfers_out"], r["move"]["advances_out"], r["closing"]] for r in boxes]
-             + [[_("Total"), "", btot["opening"], btot["receipts"], btot["transfers_in"], btot["advances_back"], btot["adjust_in"] - btot["adjust_out"],
-                 btot["expenses"], btot["transfers_out"], btot["advances_out"], btot["closing"]]]),
+        cashbox_rows = [[str(r["box"]), r["box"].get_kind_display(), r["opening"], r["move"]["receipts"],
+                         r["move"]["other_revenues"], r["move"]["party_collections"], r["move"]["transfers_in"],
+                         r["move"]["advances_back"], r["move"]["adjust_in"] - r["move"]["adjust_out"], r["move"]["expenses"],
+                         r["move"]["transfers_out"], r["move"]["advances_out"], r["closing"]] for r in boxes]
+        if not own_only:
+            cashbox_rows.append([_("Total"), "", btot["opening"], btot["receipts"], btot["other_revenues"],
+                                 btot["party_collections"], btot["transfers_in"], btot["advances_back"],
+                                 btot["adjust_in"] - btot["adjust_out"], btot["expenses"], btot["transfers_out"],
+                                 btot["advances_out"], btot["closing"]])
+        sheets = [(_("Cashboxes"), [_("Cashbox"), _("Type"), _("Opening balance"), _("Student receipts"), _("Other revenues"),
+                                     _("Party collections"), _("Transfers in"), _("Advances returned"), _("Count adjustments"),
+                                     _("Expenses"), _("Transfers sent"), _("Advances issued"), _("Closing balance")], cashbox_rows)]
+        if not own_only:
+            sheets += [
             (_("Cashiers"), [_("Cashier"), _("User"), _("Opening balance"), _("Cash received"), _("Transfers in"), _("Transfers sent"), _("Spent on expenses"),
                              _("Advances issued"), _("Advances returned"), _("Closing balance")],
              [[r["cashier"].name, r["cashier"].user.username if r["cashier"].user else "", r["opening"], r["move"]["received"], r["move"]["transfers_in"],
@@ -740,9 +774,10 @@ def balances(request):
             (_("Bank & wallets"), [_("Payment method"), _("Opening balance"), _("Incoming"), _("Outgoing"), _("Closing balance")],
              [[str(a["method"]), a["opening"], a["incoming"], a["outgoing"], a["closing"]] for a in accounts]),
             (_("Advances held"), [_("User"), _("Opening balance"), _("Issued"), _("Spent"), _("Returned"), _("Closing balance")],
-             [[c["user"].get_full_name() or c["user"].username, c["opening"], c["issued"], c["spent"], c["returned"], c["closing"]] for c in custody])])
+             [[c["user"].get_full_name() or c["user"].username, c["opening"], c["issued"], c["spent"], c["returned"], c["closing"]] for c in custody])]
+        return tables_response(f"balances_{d1}_{d2}.xlsx", sheets)
     return render(request, "finance/balances.html", {"d1": d1, "d2": d2, "boxes": boxes, "btot": btot, "cash": cash,
-                                                     "accounts": accounts, "custody": custody})
+                                                     "accounts": accounts, "custody": custody, "own_only": own_only})
 
 
 LEDGER_LABELS = lambda: {"payment": _("Fee collection"), "expense": _("Expense"), "transfer_in": _("Transfer received"),
@@ -758,9 +793,11 @@ def balance_details(request):
     u = request.user
     if not (u.has_perm("core.view_balances") or u.has_perm("reports.view_report_cashboxes")):
         raise PermissionDenied
+    if not (u.has_perm("core.view_cashbox_balances") or u.has_perm("core.view_own_cashbox_balances")):
+        raise PermissionDenied
     d1, d2 = _period(request)
-    boxes = scope.cashboxes_for(u).order_by("sort_order", "kind", "name")
-    all_scope = scope.allowed_ids(u) is None
+    boxes = scope.cashboxes_with_balance_access(u).order_by("sort_order", "kind", "name")
+    all_scope = scope.allowed_ids(u) is None and u.has_perm("core.view_cashbox_balances")
     cashiers = Cashier.objects.select_related("user").filter(cashbox__in=boxes).order_by("name")
     methods = PaymentMethod.objects.filter(is_cash=False, cashbox__in=boxes)
     holders = User.objects.filter(advances__isnull=False).distinct() if all_scope else User.objects.none()

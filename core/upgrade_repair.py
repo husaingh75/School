@@ -40,15 +40,20 @@ EXPECTED_MIGRATIONS = {
              "0006_terms_bus_appearance", "0007_backfill_terms", "0008_phase3_sections_cashboxes",
              "0009_phase3_backfill", "0010_phase4_required_fields_rollover", "0011_phase5_themes_fonts",
              "0012_login_lockout_receipt_delete",
-             "0013_site_icon", "0014_userpreference_dash_layout"},
+             "0013_site_icon", "0014_userpreference_dash_layout", "0015_alter_accessright_options",
+             "0016_cashbox_account_expenseitem_account_and_more", "0017_financial_visibility_permissions"},
     "students": {"0001_initial", "0002_student_bus_start_date", "0003_fill_bus_start_date",
                  "0004_alter_student_status", "0005_terms_bus_appearance", "0006_backfill_term1",
                  "0007_phase3_section", "0008_backfill_section", "0009_section_required",
                  "0010_phase4_term_ledgers", "0011_phase5_bus_discount", "0012_student_admission_date"},
     "finance": {"0001_initial", "0002_expense_cashier_expense_item_cashiertransfer",
                 "0003_alter_receiptbook_collector_advance_expense_advance_and_more", "0004_terms_bus_appearance",
-                "0005_backfill_payment_term", "0006_phase3_cashboxes", "0007_phase3_backfill"},
-    "reports": {"0001_initial", "0002_alter_reportaccess_options"},
+                "0005_backfill_payment_term", "0006_phase3_cashboxes", "0007_phase3_backfill",
+                "0008_party_account_invoice_expense_party_invoice_and_more",
+                "0009_alter_account_options_alter_invoice_options_and_more",
+                "0010_invoicenote_direction", "0011_invoiceattachment"},
+    "reports": {"0001_initial", "0002_alter_reportaccess_options", "0003_alter_reportaccess_options",
+                "0004_alter_reportaccess_options"},
 }
 
 
